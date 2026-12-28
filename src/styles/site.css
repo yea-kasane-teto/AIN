@@ -1,7 +1,7 @@
 @layer legacy, original-site, ain, site-design;
 @import url("./fonts.css");
 @import url("./main.css") layer(original-site);
-@import url("./learning-design.css") layer(site-design);
+@import url("./learning-design.css?v=full-width-20261229") layer(site-design);
 
 @layer ain {
   :root {
