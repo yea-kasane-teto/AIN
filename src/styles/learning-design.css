@@ -163,6 +163,7 @@ body.site-ready.sidebar-collapsed { padding-inline-start: var(--sidebar-rail-wid
 .area-lessons .lesson-card-meta { justify-items: end; }
 .area-lessons .lesson-card-number, .area-lessons [data-lesson-state], .area-lessons .lesson-card-arrow { color: var(--accent); font-weight: 700; }
 .area-lessons [data-lesson-state]:empty { display: none; }
+body[data-page="lesson"] .site-width { max-width: 1180px; }
 .course-start { max-width: none; }
 .course-banner {
   grid-template-columns: minmax(0, 1fr) minmax(140px, .38fr); min-height: 0;
@@ -175,7 +176,6 @@ body.site-ready.sidebar-collapsed { padding-inline-start: var(--sidebar-rail-wid
 .course-banner .learning-art .hero-visual-card { width: min(74%, 145px); border-radius: 19px; }
 .course-banner .hero-category-icon { width: clamp(46px, 5vw, 63px); height: clamp(46px, 5vw, 63px); }
 .course-banner .learning-art .hero-visual-name { font-size: .94rem; }
-.course-tools details { border-radius: 12px; box-shadow: 0 3px 14px rgb(26 70 117 / 5%); }
 .lesson-content .lesson-section {
   background: white; border: 1px solid var(--border); border-radius: var(--radius);
   padding: clamp(14px, 2.2vw, 24px); margin-bottom: 16px; box-shadow: 0 3px 13px rgb(26 70 117 / 4%);
@@ -185,8 +185,6 @@ body.site-ready.sidebar-collapsed { padding-inline-start: var(--sidebar-rail-wid
 .question { background: #f9fbff; }
 
 @media (max-width: 1100px) {
-  .learning-layout { display: block; }
-  .course-tools { position: static; max-height: none; margin-bottom: 16px; }
   .home-areas .area-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {

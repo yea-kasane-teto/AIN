@@ -112,8 +112,10 @@ export const lessonById = (id) => lessons.find((lesson) => lesson.id === id);
 export const areaLessons = (id) => lessons.filter((lesson) => lesson.areaId === id);
 export const areaLink = (id) => './roadmap.html#area-' + id;
 
-export function lessonLink(lesson, anchor = '') {
-  return './' + areaById(lesson.areaId).file + '?lesson=' + lesson.id + (anchor ? '#' + anchor : '');
+export function lessonLink(lesson, anchor = '', context = new URLSearchParams()) {
+  const query = new URLSearchParams({ lesson: lesson.id });
+  for (const [key, value] of context) query.append(key, value);
+  return './' + areaById(lesson.areaId).file + '?' + query + (anchor ? '#' + encodeURIComponent(anchor) : '');
 }
 
 export function hasAnchor(lesson, anchor) {
