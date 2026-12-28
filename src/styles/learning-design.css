@@ -165,6 +165,8 @@ body.site-ready.sidebar-collapsed { padding-inline-start: var(--sidebar-rail-wid
 .area-lessons [data-lesson-state]:empty { display: none; }
 body[data-page="lesson"] { --gutter: clamp(16px, 2vw, 36px); }
 body[data-page="lesson"] :is(.site-width, .top-inner) { width: 100%; }
+body[data-page="lesson"] .site-width { padding-inline: 0; }
+.course-start > :is(.breadcrumb, p), .course-start + .return-row { margin-inline: var(--gutter); }
 .course-start { max-width: none; }
 .course-banner {
   grid-template-columns: minmax(0, 1fr) minmax(140px, .38fr); min-height: 0;
