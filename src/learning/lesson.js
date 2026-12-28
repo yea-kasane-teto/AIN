@@ -2,7 +2,6 @@ import { areaById, areaLessons, areaLink, hasAnchor, lessonById, lessonLink, les
 import { quizzes } from '../data/quizzes.js';
 import { prerequisites } from '../data/prerequisites.js';
 import { assignments } from '../data/assignments.js';
-import { learningArtwork } from '../components/learningTheme.js';
 import { getProgress, observeProgress, saveProgress, updateLesson } from './progress.js';
 import { mountQuiz } from './quiz.js';
 import { mountSearch } from './search.js';
@@ -88,15 +87,10 @@ export function mountLesson(progressText) {
   document.title = lesson.title + ' | AIN';
   main.insertAdjacentHTML('afterbegin', `
     <div class="course-start" id="lesson-start" tabindex="-1">
-      <nav class="breadcrumb" aria-label="현재 위치"><a href="./">홈</a><span aria-hidden="true">/</span><a href="${areaLink(area.id)}">${area.title}</a><span aria-hidden="true">/</span><span aria-current="page">${lesson.title}</span></nav>
-      <section class="course-banner hero-slide hero-theme-${area.id}" aria-labelledby="lesson-title">
-        <div class="hero-copy">
-          <p class="lesson-meta">${area.title} ${areaLessons(area.id).indexOf(lesson) + 1}차시 · 약 ${lesson.minutes}분 (추정)</p>
-          <h1 id="lesson-title">${lesson.title}</h1>
-          <dl class="lesson-goals"><div><dt>학습 목표</dt><dd>${lesson.goal}</dd></div><div><dt>선수 개념</dt><dd>${lesson.prerequisite}</dd></div></dl>
-        </div>
-        ${learningArtwork(area)}
-      </section>
+      <nav class="breadcrumb" aria-label="현재 위치"><a href="./index.html">홈</a><span aria-hidden="true">/</span><a href="${areaLink(area.id)}">${area.title}</a><span aria-hidden="true">/</span><span aria-current="page">${lesson.title}</span></nav>
+      <h1>${lesson.title}</h1>
+      <p class="lesson-meta">${area.title} ${areaLessons(area.id).indexOf(lesson) + 1}차시 · 약 ${lesson.minutes}분 (추정)</p>
+      <dl class="lesson-goals"><div><dt>학습 목표</dt><dd>${lesson.goal}</dd></div><div><dt>선수 개념</dt><dd>${lesson.prerequisite}</dd></div></dl>
       ${invalidLesson || invalidAnchor ? '<p class="storage-message">요청한 차시 또는 소주제를 찾을 수 없어 이 차시의 시작을 열었어요. <a href="./roadmap.html">공개 차시 목록</a></p>' : ''}
       ${params.has('from') && !returnLink ? '<p class="storage-message">원래 학습 위치를 찾을 수 없어요. <a href="./roadmap.html">공개 차시 목록</a>에서 이어서 학습할 수 있어요.</p>' : ''}
       ${progressText()}
@@ -192,7 +186,7 @@ function setupReadingPosition(lesson, topics, initialAnchor) {
   const header = document.querySelector('[data-site-header]');
   const links = [...document.querySelectorAll('[data-topic]')];
   const targets = topics.map(({ id }) => document.getElementById(id));
-  const compact = matchMedia('(max-width: 1100px)');
+  const compact = matchMedia('(max-width: 860px)');
   const toc = document.querySelector('.topic-menu');
   const currentLabel = toc.querySelector('.current-topic');
   const syncMenu = () => { toc.open = !compact.matches; };
