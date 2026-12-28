@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const examples = () => [{x:1,y:40},{x:2,y:49},{x:3,y:59},{x:4,y:66},{x:5,y:76}];
   let data = examples(), fitted = null, w = 0, b = 0, epoch = 0, history = [], timer = null, updateText = '학습을 시작하면 수정량을 보여줘요.';
-  try { const saved = JSON.parse(localStorage.getItem('ain-ml-data')); if (Array.isArray(saved) && saved.length <= 500 && saved.every(p => Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.x <= 24 && p.y >= 0 && p.y <= 100)) data = saved; } catch {}
+  try { const saved = JSON.parse(localStorage.getItem('ain-ml-data')); if (Array.isArray(saved) && saved.length <= 500 && saved.every(p => p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.x <= 24 && p.y >= 0 && p.y <= 100)) data = saved; } catch {}
   const fmt = n => Number.isFinite(n) ? n.toFixed(3) : '—';
   const loss = () => data.length ? data.reduce((s,p) => s + (w*p.x+b-p.y)**2,0)/data.length : 0;
   const identifiable = () => data.length >= 2 && data.some(p => p.x !== data[0].x);
@@ -29,7 +29,7 @@
   }
   function stop(message){if(timer!==null)clearTimeout(timer);timer=null;$('start').disabled=false;$('pause').disabled=true;if(message)$('trainingStatus').textContent=message;}
   function reset(){stop();w=0;b=0;epoch=0;history=data.length?[{x:0,y:loss()}]:[];updateText='학습을 시작하면 수정량을 보여줘요.';$('trainingStatus').textContent='학습 준비 · 초기 가중치와 편향은 0이에요.';renderTraining();}
-  function changed(){reset();fitted=null;$('prediction').textContent='데이터가 바뀌었어요. 다시 학습해 주세요.';$('fitFormula').textContent='학습 전 · 새 데이터로 학습해 주세요.';$('dataMessage').textContent='변경한 데이터가 03-2에도 반영됐어요.';try{localStorage.setItem('ain-ml-data',JSON.stringify(data));}catch{}renderData();}
+  function changed(){reset();fitted=null;$('prediction').textContent='데이터가 바뀌었어요. 다시 학습해 주세요.';$('fitFormula').textContent='학습 전 · 새 데이터로 학습해 주세요.';$('dataMessage').textContent='변경한 데이터가 아래 학습 과정에도 반영됐어요.';try{localStorage.setItem('ain-ml-data',JSON.stringify(data));}catch{}renderData();}
   function renderData(){ $('count').textContent=`(${data.length}개)`;$('dataRows').innerHTML=data.map((p,i)=>`<tr><td>${p.x} h</td><td>${p.y}점</td><td><button type="button" data-index="${i}" aria-label="${i+1}번째 데이터 삭제">×</button></td></tr>`).join('');graph('patternGraph',fitted); }
   $('dataForm').addEventListener('submit',e=>{e.preventDefault();if(data.length>=500){$('dataMessage').textContent='데이터는 최대 500개까지 추가할 수 있어요.';return;}const x=Number($('hours').value),y=Number($('score').value);if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>24||y<0||y>100)return;data.push({x,y});changed();});
   $('dataRows').addEventListener('click',e=>{const button=e.target.closest('button[data-index]');if(button){data.splice(Number(button.dataset.index),1);changed();}});
@@ -45,6 +45,6 @@
     if(Math.abs(old-current)<1e-9){stop(`학습 완료 · ${epoch}회 반복, 최종 MSE ${fmt(current)}. 직선이 데이터에 맞춰졌어요.`);return;}if(epoch>=10000){stop('10,000회 학습 완료 · 최종 직선과 손실을 확인해 주세요.');return;}
     $('trainingStatus').textContent=`학습 중 · ${epoch}회 · 손실 ${fmt(old)} → ${fmt(current)}`;timer=setTimeout(tick,Number($('speed').value));
   }
-  $('start').onclick=()=>{if(!identifiable()){$('trainingStatus').textContent='03-1에서 서로 다른 공부 시간의 데이터를 2개 이상 추가해 주세요.';return;}if(epoch>=10000)reset();$('start').disabled=true;$('pause').disabled=false;tick();};$('pause').onclick=()=>stop(`일시정지 · ${epoch}회, MSE ${fmt(loss())}. 현재 직선이 유지돼요. 학습 시작을 누르면 이어서 학습해요.`);$('reset').onclick=reset;
+  $('start').onclick=()=>{if(!identifiable()){$('trainingStatus').textContent='위 데이터 입력에서 서로 다른 공부 시간을 2개 이상 추가해 주세요.';return;}if(epoch>=10000)reset();$('start').disabled=true;$('pause').disabled=false;tick();};$('pause').onclick=()=>stop(`일시정지 · ${epoch}회, MSE ${fmt(loss())}. 현재 직선이 유지돼요. 학습 시작을 누르면 이어서 학습해요.`);$('reset').onclick=reset;
   renderData();reset();
 })();

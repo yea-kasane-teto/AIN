@@ -1,117 +1,22 @@
 <!doctype html>
 <html lang="ko">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f9fc" />
-    <meta name="description" content="AI를 처음 만나는 사람을 위한 인터랙티브 학습 로드맵, AIN." />
-    <title>메인페이지</title>
-    <link rel="icon" type="image/png" href="./assets/ain-logo.png?v=2" />
-    <link rel="stylesheet" href="./src/styles/fonts.css" />
-    <link rel="stylesheet" href="./src/styles/main.css?v=local-fonts-20261224" />
-  </head>
-  <body>
-    <div class="app-shell" id="appShell">
-      <aside class="sidebar" id="sidebar" aria-label="학습 메뉴">
-        <div class="sidebar-header">
-          <a class="brand" id="sidebarBrand" href="#home" aria-label="AIN 홈" title="AIN 홈">
-            <img src="./assets/ain-logo.png" alt="AIN 로고" />
-            <span class="brand-copy"><strong>AIN</strong><small>AI에 들어가다</small></span>
-          </a>
-          <button class="sidebar-toggle-button" id="sidebarToggle" type="button" aria-expanded="true" aria-controls="sidebar" aria-label="사이드바 접기" title="사이드바 접기">
-            <span class="side-icon" aria-hidden="true">‹</span>
-          </button>
-        </div>
-        <div class="sidebar-label">학습 공간</div>
-        <a class="side-link is-active" href="#home" aria-current="page"><span class="side-icon">⌂</span><span>홈</span></a>
-        <a class="side-link" href="./roadmap.html"><span class="side-icon">↗</span><span>학습 로드맵</span></a>
-        <a class="side-link" href="./about.html"><span class="side-icon">ⓘ</span><span>웹사이트 소개</span></a>
-        <div class="sidebar-note"><span class="note-dot"></span><span>학습 메뉴는 차근차근 채워갈게요.</span></div>
-        <div class="sidebar-bottom">처음이라도 괜찮아요.<br />AIN과 함께 시작해요.</div>
-      </aside>
-
-      <main class="main-area" id="home">
-        <header class="topbar">
-          <div class="topbar-left">
-            <div class="breadcrumb"><span>AIN</span><span class="crumb-divider">/</span><strong>학습 로드맵</strong></div>
-          </div>
-          <div class="search-wrap">
-            <span class="search-icon" aria-hidden="true">⌕</span>
-            <input id="searchInput" type="search" placeholder="무엇을 배우고 싶나요?" aria-label="학습 단원 검색" autocomplete="off" />
-            <kbd>Enter</kbd>
-            <button class="icon-button hamburger" id="menuButton" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menuPanel"><span></span><span></span><span></span></button>
-          </div>
-          <div class="topbar-end"><span class="topbar-caption">AI를 처음 만나는 순간</span></div>
-        </header>
-
-        <section class="menu-panel" id="menuPanel" aria-label="전체 메뉴" aria-hidden="true" inert>
-          <div class="menu-panel-content">
-            <div class="menu-panel-kicker">AIN MENU</div>
-            <h2>전체 메뉴</h2>
-            <p>AI 학습 목차와 관련 메뉴가 이곳에 표시됩니다.</p>
-          </div>
-        </section>
-
-        <div class="page-content">
-          <section class="hero" id="heroCarousel" aria-label="AI 학습 카테고리 소개" aria-roledescription="carousel">
-            <div class="hero-stage">
-              <div class="hero-slides" id="heroSlides" aria-live="off"></div>
-              <div class="hero-side-controls">
-                <button class="hero-arrow hero-previous" id="heroPrevious" type="button" aria-label="이전 카테고리">‹</button>
-                <button class="hero-arrow hero-next" id="heroNext" type="button" aria-label="다음 카테고리">›</button>
-              </div>
-            </div>
-            <div class="hero-carousel-controls">
-              <div class="hero-pagination" id="heroPagination" role="group" aria-label="카테고리 선택"></div>
-              <span class="hero-slide-count" id="heroSlideCount" aria-hidden="true"></span>
-            </div>
-          </section>
-
-          <section class="roadmap-section" id="roadmap" aria-labelledby="roadmapTitle">
-            <div class="section-heading">
-              <div><div class="section-kicker">LEARNING ROADMAP</div><h2 id="roadmapTitle">AI 학습 로드맵</h2><p>기초부터 한 단계씩, 나만의 속도로 배워보세요.</p></div>
-              <div class="roadmap-count"><span class="count-dot"></span><span id="unitCount">6개의 학습 영역</span></div>
-            </div>
-            <div class="filter-row" id="filterRow" aria-label="학습 영역 필터"></div>
-            <div class="unit-grid" id="unitGrid" aria-live="polite">
-              <a class="unit-card" data-unit-id="base" href="./base.html" aria-label="AI 기초 학습 페이지로 이동">
-                <span class="unit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6.5C10.5 4.7 7.7 4 4 4v14c3.7 0 6.5.7 8 2.5"/><path d="M12 6.5C13.5 4.7 16.3 4 20 4v14c-3.7 0-6.5.7-8 2.5"/><path d="M12 6.5v14"/></svg></span>
-                <div class="unit-content"><div class="unit-title-wrap"><span class="unit-number">01</span><h3>AI 기초</h3></div><p class="unit-description">AI·ML·DL, 데이터, 학습 방식을 배웁니다.</p></div>
-              </a>
-              <a class="unit-card" data-unit-id="math" href="./math.html" aria-label="필수 수학 학습 페이지로 이동">
-                <span class="unit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.5 4.5h-13l7 7.5-7 7.5h13"/></svg></span>
-                <div class="unit-content"><div class="unit-title-wrap"><span class="unit-number">02</span><h3>필수 수학</h3></div><p class="unit-description">벡터와 행렬 연산, 텐서, 편미분을 배웁니다.</p></div>
-              </a>
-              <a class="unit-card" data-unit-id="ml" href="./machine-learning.html" aria-label="머신러닝 학습 페이지로 이동">
-                <span class="unit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19v-5"/><path d="M10 19V9"/><path d="M15 19V5"/><path d="M20 19v-8"/></svg></span>
-                <div class="unit-content"><div class="unit-title-wrap"><span class="unit-number">03</span><h3>머신러닝</h3></div><p class="unit-description">머신러닝의 핵심 개념과 대표적인 학습 방법을 배웁니다.</p></div>
-              </a>
-              <a class="unit-card" data-unit-id="dl" href="./deep-learning.html" aria-label="딥러닝 학습 페이지로 이동">
-                <span class="unit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="m10.8 7.2-4.6 8.6M13.2 7.2l4.6 8.6M7.5 18h9"/></svg></span>
-                <div class="unit-content"><div class="unit-title-wrap"><span class="unit-number">04</span><h3>딥러닝</h3></div><p class="unit-description">신경망과 딥러닝의 기본 구조와 학습 원리를 배웁니다.</p></div>
-              </a>
-              <article class="unit-card" data-unit-id="model">
-                <span class="unit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg></span>
-                <div class="unit-content"><div class="unit-title-wrap"><span class="unit-number">05</span><h3>모델</h3></div><p class="unit-description">CNN, RNN, LSTM, Attention, Transformer를 배웁니다.</p></div>
-              </article>
-              <article class="unit-card" data-unit-id="depth">
-                <span class="unit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M8.2 14.5a7 7 0 1 1 7.6 0c-.9.7-1.3 1.5-1.4 2.5h-4.8c-.1-1-.5-1.8-1.4-2.5Z"/></svg></span>
-                <div class="unit-content"><div class="unit-title-wrap"><span class="unit-number">06</span><h3>심화</h3></div><p class="unit-description">LLM, 생성형 AI, 강화학습, 이상탐지를 배웁니다.</p></div>
-              </article>
-            </div>
-            <div class="empty-state" id="emptyState" hidden><span>⌕</span><strong>검색 결과가 없어요</strong><p>다른 단어로 다시 찾아보세요.</p></div>
-          </section>
-        </div>
-
-        <footer class="site-footer">
-          <a class="footer-brand" href="#home" aria-label="AIN 홈"><img src="./assets/ain-logo.png" alt="AIN 로고" /></a>
-          <div class="footer-contacts"><a href="mailto:sehyeongim119@gmail.com"><strong>김세현</strong><span>sehyeongim119@gmail.com</span></a><a href="mailto:s26025@gsm.hs.kr"><strong>나상효</strong><span>s26025@gsm.hs.kr</span></a></div>
-        </footer>
-      </main>
-    </div>
-    <script src="./src/modules/navigation.js"></script>
-    <script src="./src/modules/menuPanel.js"></script>
-    <script src="./src/modules/heroCarousel.js?v=hero-carousel-learning-20261224"></script>
-    <script type="module" src="./src/main.js"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AI를 처음 배우는 학습자를 위한 AIN의 공개 학습 과정">
+  <title>홈 | AIN</title>
+  <link rel="icon" type="image/png" href="./assets/ain-logo.png">
+  <link rel="stylesheet" href="./src/styles/site.css">
+</head>
+<body data-page="home">
+  <header class="site-header" data-site-header><a href="./index.html">AIN 홈</a></header>
+  <main id="main-content" class="site-width" tabindex="-1">
+    <h1>AI에 들어가다</h1>
+    <p>데이터에서 시작해 모델이 배우는 원리를 직접 확인해 보세요.</p>
+    <a class="ain-button" href="./base.html?lesson=base-01">처음 시작하기</a>
+    <a href="./roadmap.html">학습 로드맵</a>
+  </main>
+  <footer class="ain-footer"><a href="./index.html">AIN</a><a href="./about.html">사이트 소개</a></footer>
+  <script type="module" src="./src/site.js"></script>
+</body>
 </html>

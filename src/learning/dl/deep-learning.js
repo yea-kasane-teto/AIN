@@ -2,8 +2,6 @@
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const sections = [...document.querySelectorAll('[data-searchable]')];
-  const navLinks = [...document.querySelectorAll('[data-nav-section]')];
   const fmt = (value, digits = 2) => Number.isFinite(value) ? value.toFixed(digits) : '0.00';
 
   function valueY(count, top, bottom) {
@@ -60,6 +58,12 @@
     return { minY: 0, maxY: 5, describe: '음수 신호는 0으로, 양수 신호는 그대로 전달해요.' };
   }
 
+  function slope(name, input, output) {
+    if (name === 'relu') return input > 0 ? 1 : 0;
+    if (name === 'tanh') return 1 - output ** 2;
+    return output * (1 - output);
+  }
+
   function renderActivation() {
     const name = $('activationSelect').value;
     const input = Number($('activationInput').value);
@@ -80,10 +84,17 @@
     }
     const zeroY = settings.minY <= 0 && settings.maxY >= 0 ? mapY(0) : bottom;
     const markerX = mapX(input), markerY = mapY(output);
-    $('activationGraph').innerHTML = `${grid.join('')}<line class="dl-chart-grid" x1="${left}" y1="${mapY(settings.maxY)}" x2="${right}" y2="${mapY(settings.maxY)}"/><line class="dl-chart-axis" x1="${left}" y1="${zeroY}" x2="${right}" y2="${zeroY}"/><line class="dl-chart-axis" x1="${mapX(0)}" y1="${top}" x2="${mapX(0)}" y2="${bottom}"/><path class="dl-chart-path" d="${path.join(' ')}"/><circle class="dl-chart-marker" cx="${markerX}" cy="${markerY}" r="6"/><text class="dl-chart-tick" x="${right - 3}" y="${bottom + 20}" text-anchor="end">입력 신호</text>`;
+    const ticks = [settings.minY, (settings.minY + settings.maxY) / 2, settings.maxY];
+    const yGrid = ticks.map((value) => {
+      const y = mapY(value);
+      return `<line class="dl-chart-grid" x1="${left}" x2="${right}" y1="${y}" y2="${y}"/><text class="dl-chart-tick" x="31" y="${y + 4}">${value}</text>`;
+    });
+    $('activationGraph').innerHTML = `${[...grid, ...yGrid].join('')}<line class="dl-chart-axis" x1="${left}" y1="${zeroY}" x2="${right}" y2="${zeroY}"/><line class="dl-chart-axis" x1="${mapX(0)}" y1="${top}" x2="${mapX(0)}" y2="${bottom}"/><path class="dl-chart-path" d="${path.join(' ')}"/><circle class="dl-chart-marker" cx="${markerX}" cy="${markerY}" r="6"/><text class="dl-chart-tick" x="${right - 3}" y="270" text-anchor="end">입력 z (단위 없음)</text><text class="dl-chart-tick" x="80" y="14">출력 a</text>`;
     $('activationInputValue').textContent = fmt(input, 1);
     $('activationName').textContent = `${name === 'relu' ? 'ReLU' : name === 'tanh' ? 'Tanh' : 'Sigmoid'} 출력`;
-    $('activationOutput').textContent = fmt(output);
+    $('activationOutput').textContent = fmt(output, 3);
+    $('activationSlope').textContent = name === 'relu' && input === 0 ?
+      '정의되지 않음 (구현은 0 사용)' : fmt(slope(name, input, output), 4);
     $('activationDescription').textContent = settings.describe;
     $('activationGraph').setAttribute('aria-label', `${name} 활성화 함수 그래프. 입력 ${fmt(input, 1)}의 출력은 ${fmt(output)}입니다.`);
   }
@@ -203,7 +214,7 @@
     const name = $('gradientActivation').value;
     const z = Number($('gradientSignal').value);
     const activation = activate(name, z);
-    const derivative = name === 'relu' ? (z > 0 ? 1 : 0) : name === 'tanh' ? 1 - activation ** 2 : activation * (1 - activation);
+    const derivative = slope(name, z, activation);
     const ratio = derivative ** depth;
     const percent = 100 * ratio;
     const precise = value => value !== 0 && Math.abs(value) < 0.001 ? value.toExponential(3) : fmt(value, 4);
@@ -278,88 +289,6 @@
     renderDescent();
   }
 
-  function setComplete(isComplete = null) {
-    let complete = Boolean(isComplete);
-    const key = 'ain-progress:dl-01';
-    try {
-      complete = isComplete === null ? localStorage.getItem(key) === 'done' : isComplete;
-      if (isComplete !== null) localStorage.setItem(key, complete ? 'done' : '');
-    } catch {
-      if (isComplete === null) complete = false;
-    }
-    const value = complete ? 100 : 0;
-    $('progressTrack').setAttribute('aria-valuenow', String(value));
-    $('progressFill').style.width = `${value}%`;
-    $('progressLabel').textContent = complete ? '학습 완료' : '학습 진행도';
-    $('progressPercent').textContent = `${value}%`;
-    $('completeLesson').textContent = complete ? '완료 표시 해제' : '이 차시 학습 완료';
-    $('completeLesson').setAttribute('aria-pressed', String(complete));
-  }
-
-  const detailsBeforeSearch = new Map();
-  function applySearch() {
-    const query = $('Search-bar').value.trim().toLocaleLowerCase('ko');
-    const details = [...document.querySelectorAll('.dl-supplement')];
-    if (query && detailsBeforeSearch.size === 0) details.forEach(detail => detailsBeforeSearch.set(detail, detail.open));
-    let visibleCount = 0;
-    sections.forEach(section => {
-      const matches = !query || section.textContent.toLocaleLowerCase('ko').includes(query);
-      section.hidden = !matches;
-      visibleCount += Number(matches);
-    });
-    details.forEach(detail => {
-      if (query) detail.open = detail.textContent.toLocaleLowerCase('ko').includes(query);
-      else if (detailsBeforeSearch.has(detail)) detail.open = detailsBeforeSearch.get(detail);
-    });
-    if (!query) detailsBeforeSearch.clear();
-    navLinks.forEach(link => {
-      link.hidden = Boolean(query && $(link.dataset.navSection)?.hidden);
-    });
-    $('searchEmpty').hidden = !query || visibleCount > 0;
-    updateActiveSection();
-  }
-
-  function updateActiveSection() {
-    const visible = sections.filter(section => !section.hidden);
-    const readingLine = Math.max(120, document.querySelector('.topbar').getBoundingClientRect().bottom + 24);
-    const current = visible.filter(section => section.getBoundingClientRect().top <= readingLine).at(-1) || visible[0];
-    navLinks.forEach(link => {
-      const active = link.dataset.navSection === current?.id;
-      link.classList.toggle('is-active', active);
-      if (active) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
-  }
-
-  let scrollQueued = false;
-  window.addEventListener('scroll', () => {
-    if (scrollQueued) return;
-    scrollQueued = true;
-    window.requestAnimationFrame(() => { updateActiveSection(); scrollQueued = false; });
-  }, { passive: true });
-  window.addEventListener('resize', updateActiveSection);
-  $('Search-bar').addEventListener('input', applySearch);
-  document.addEventListener('keydown', event => {
-    const target = event.target;
-    const typing = target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
-    if ((event.key === '/' || (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey))) && !typing) {
-      event.preventDefault();
-      $('Search-bar').focus();
-    }
-    if (event.key === 'Escape' && document.activeElement === $('Search-bar')) {
-      $('Search-bar').value = '';
-      applySearch();
-      $('Search-bar').blur();
-    }
-  });
-  navLinks.forEach(link => link.addEventListener('click', () => {
-    const target = document.getElementById(link.dataset.navSection);
-    if (target?.hidden) {
-      $('Search-bar').value = '';
-      applySearch();
-    }
-  }));
-
   $('depthControl').addEventListener('input', renderArchitecture);
   $('widthControl').addEventListener('input', renderArchitecture);
   $('activationSelect').addEventListener('change', renderActivation);
@@ -380,7 +309,6 @@
   $('descentReset').addEventListener('click', resetDescent);
   $('dropoutRate').addEventListener('input', () => updateDropout(true));
   $('dropoutResample').addEventListener('click', () => updateDropout(true));
-  $('completeLesson').addEventListener('click', () => setComplete($('completeLesson').getAttribute('aria-pressed') !== 'true'));
 
   renderArchitecture();
   renderActivation();
@@ -388,7 +316,5 @@
   updateBackprop();
   updateGradientFlow();
   updateDropout(true);
-  setComplete();
   renderDescent();
-  updateActiveSection();
 })();
