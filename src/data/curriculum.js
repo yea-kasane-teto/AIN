@@ -1,0 +1,124 @@
+import { assignments } from './assignments.js';
+import { quizzes } from './quizzes.js';
+
+const topic = (id, title, description, keywords = '') => ({ id, title, description, keywords });
+
+export const areas = [
+  { id: 'base', title: 'AI 기초', file: 'base.html', description: '인공지능, 머신러닝, 딥러닝의 관계와 데이터로 배우는 과정을 살펴봐요.', prerequisite: '사칙연산으로 시작할 수 있어요.', outcome: 'AI와 머신러닝, 딥러닝을 구분하고 예측·손실·가중치 갱신을 설명할 수 있어요.' },
+  { id: 'math', title: '필수 수학', file: 'math.html', description: '벡터, 행렬, 텐서, 미분, 확률로 모델의 계산을 읽어요.', prerequisite: '사칙연산과 좌표의 기본을 알면 도움이 돼요.', outcome: '데이터의 모양을 해석하고 내적, 변화율, 확률을 모델에 연결할 수 있어요.' },
+  { id: 'ml', title: '머신러닝', file: 'machine-learning.html', description: '데이터로 선형회귀 모델을 만들고 학습 과정과 예측을 관찰해요.', prerequisite: '일차식과 기울기를 알면 도움이 돼요.', outcome: '예측 직선을 학습하고 새로운 데이터에서 예측이 어긋나는 이유를 설명할 수 있어요.' },
+  { id: 'dl', title: '딥러닝', file: 'deep-learning.html', description: '신경망의 구성부터 순전파, 역전파, 최적화, 일반화까지 이어요.', prerequisite: '벡터·미분과 예측·손실 개념을 먼저 읽어 보세요.', outcome: '신경망의 학습 한 번을 설명하고 안정화와 일반화의 차이를 구분할 수 있어요.' },
+  { id: 'models', title: '대표 모델', description: '문제에 따라 달라지는 신경망 구조를 다뤄요.' },
+  { id: 'advanced', title: '심화 학습', description: '모델 평가와 학습 방법을 더 깊이 살펴봐요.' },
+];
+
+export const lessons = [
+  {
+    id: 'base-01', areaId: 'base', title: 'AI의 큰 그림', minutes: 18,
+    goal: '인공지능·머신러닝·딥러닝의 관계를 설명하고, 손실을 줄이는 가중치 갱신을 확인해요.',
+    prerequisite: '기본적인 곱셈과 뺄셈으로 시작할 수 있어요.',
+    topics: [
+      topic('concepts', 'AI · ML · DL, 무엇이 다를까요?', '인공지능, 머신러닝, 딥러닝이 이루는 포함 관계', '인공지능 AI 머신러닝 ML 딥러닝 DL 지도학습'),
+      topic('features', '특징을 찾는 방법이 달라요', '직접 특징을 설계하는 방법과 신경망의 표현 학습', '특징 공학 표현 학습'),
+      topic('pipeline', 'AI는 데이터를 이렇게 배워요', '입력과 정답, 모델의 학습, 새 데이터 평가의 순서', '지도학습 학습 데이터 평가 데이터'),
+      topic('experiment', '가중치를 한 번 업데이트해 봐요', '학습률에 따른 예측과 제곱 오차의 변화', '가중치 경사하강법 손실 학습률'),
+    ],
+  },
+  {
+    id: 'math-01', areaId: 'math', title: '벡터와 텐서로 표현하기', minutes: 14,
+    goal: '벡터의 내적과 방향 유사도를 구분하고, 행렬의 입력과 출력 모양을 읽어요.',
+    prerequisite: '곱셈, 덧셈과 좌표의 기본을 알면 도움이 돼요.',
+    topics: [
+      topic('vectors', '벡터는 방향과 크기를 함께 담아요', '벡터 성분의 곱으로 내적을 구하고 코사인 유사도와 비교해요.', '내적 방향 크기 정규화 코사인 유사도'),
+      topic('tensors', '행렬과 텐서는 숫자를 변환하고 정리해요', '행과 열, 텐서의 축, 신경망 층의 가중치 행렬을 읽어요.', '행렬 텐서 차원 모양 matrix tensor'),
+    ],
+  },
+  {
+    id: 'math-02', areaId: 'math', title: '미분과 기울기로 이동하기', minutes: 12,
+    goal: '현재 위치의 기울기 부호로 경사하강법의 이동 방향을 예상해요.',
+    prerequisite: '포물선과 그래프의 축을 읽을 수 있으면 도움이 돼요.',
+    topics: [topic('calculus', '미분은 오차를 줄일 방향을 알려줘요', '미분과 경사하강법으로 이차함수의 최솟값을 찾아가요.', '미분 편미분 도함수 기울기 gradient derivative 경사하강법 연쇄법칙')],
+  },
+  {
+    id: 'math-03', areaId: 'math', title: '확률과 분산 읽기', minutes: 9,
+    goal: '확률과 분산이 각각 가능성과 데이터의 퍼짐을 표현하는 방법을 설명해요.',
+    prerequisite: '분수, 평균과 제곱을 알면 도움이 돼요.',
+    topics: [topic('probability', '확률은 예측의 불확실성을 다뤄요', '분포, 평균, 분산으로 결과의 가능성과 데이터의 퍼짐을 읽어요.', '확률 분포 평균 분산 통계 불확실성')],
+  },
+  {
+    id: 'ml-01', areaId: 'ml', title: '예측 직선과 손실 이해하기', minutes: 11,
+    goal: '공부 시간으로 점수를 예측하는 일차식과 평균제곱오차를 계산해요.',
+    prerequisite: '일차식과 평균을 알면 도움이 돼요.',
+    topics: [
+      topic('intro', '머신러닝이란?', '데이터에서 패턴을 찾아 새로운 결과를 예측하는 방법', '지도학습 훈련 데이터'),
+      topic('principle', '예측하고, 비교하고, 조금씩 수정해요', '선형회귀의 가중치, 편향, 오차와 평균제곱오차', '선형 회귀 선형회귀 손실 MSE'),
+    ],
+  },
+  {
+    id: 'ml-02', areaId: 'ml', title: '내 데이터로 선형회귀 학습하기', minutes: 18,
+    goal: '공부 시간과 점수로 직선을 학습하고, 데이터가 바뀌면 예측과 손실이 어떻게 달라지는지 실험해요.',
+    prerequisite: '예측 직선의 가중치·편향과 평균제곱오차를 살펴보면 좋아요.',
+    topics: [
+      topic('patterns', '직접 AI 학습시키기: 데이터에서 패턴 찾기', '직접 만든 데이터로 최소제곱 직선을 구하고 새 공부 시간의 점수를 예측해요.', '데이터 입력 이상치 선형회귀 외삽'),
+      topic('training', '직선이 배우는 과정을 따라가 보세요', '같은 데이터에서 경사하강법의 반복에 따른 가중치·손실 변화를 읽어요.', '학습 경사하강법 손실 MSE'),
+    ],
+  },
+  {
+    id: 'dl-01', areaId: 'dl', title: '신경망의 구성과 활성화', minutes: 17,
+    goal: '층이 가중합과 활성화 함수를 이용해 입력을 변환하는 이유를 설명해요.',
+    prerequisite: '벡터와 행렬, 일차식의 가중치와 편향을 알면 도움이 돼요.',
+    topics: [
+      topic('network', '신경망은 무엇을 배우는 걸까요?', '입력층, 은닉층, 출력층과 연결·파라미터 수를 읽어요.', 'ANN 뉴런 아키텍처 가중치 편향'),
+      topic('activation', '층 사이에 비선형성이 필요한 이유', '같은 입력에서 ReLU, Sigmoid, Tanh의 출력과 기울기를 비교해요.', '활성화 함수 비선형 렐루 시그모이드 탄젠트'),
+    ],
+  },
+  {
+    id: 'dl-02', areaId: 'dl', title: '순전파와 손실 계산', minutes: 16,
+    goal: '현재 파라미터로 예측을 만들고, 손실 함수가 예측을 어떻게 평가하는지 설명해요.',
+    prerequisite: '가중합과 활성화 함수에 익숙하면 계산을 따라가기 쉬워요.',
+    topics: [
+      topic('forward', '순전파는 현재 파라미터로 예측하는 과정이에요', '가중합, 활성화, 출력값을 신경망의 순서대로 계산해요.', '순전파 forward pass 추론 예측'),
+      topic('loss', '손실 함수는 예측을 어떻게 평가할까요?', '제곱 오차와 교차 엔트로피가 보는 값과 정확도의 차이', '손실 정확도 평균제곱오차 교차 엔트로피'),
+    ],
+  },
+  {
+    id: 'dl-03', areaId: 'dl', title: '경사하강법과 역전파', minutes: 19,
+    goal: '역전파로 기울기를 구하는 단계와 경사하강법으로 파라미터를 갱신하는 단계를 구분해요.',
+    prerequisite: '순전파, 손실, 미분과 기울기를 알면 도움이 돼요.',
+    topics: [
+      topic('gradient-descent', '경사하강법은 파라미터를 어떻게 바꿀까요?', '학습률에 따른 파라미터 이동과 손실을 비교해요.', '경사하강법 gradient descent 업데이트 갱신 학습률'),
+      topic('backprop', '역전파는 각 파라미터의 기울기를 계산해요', '연쇄법칙으로 손실의 기울기를 각 연결에 전달해요.', '역전파 backpropagation 역전파법 미분 연쇄법칙'),
+    ],
+  },
+  {
+    id: 'dl-04', areaId: 'dl', title: '반복 학습과 최적화', minutes: 16,
+    goal: '미니배치 단위의 반복 학습을 설명하고 깊이에 따라 기울기가 달라지는 이유를 찾아요.',
+    prerequisite: '한 번의 순전파·역전파·파라미터 갱신을 이해하면 좋아요.',
+    topics: [
+      topic('training', '여러 데이터를 반복해서 학습하는 방법', '배치, 에포크, 반복 횟수와 최적화 방법을 구분해요.', 'epoch 배치 에포크 SGD Adam 학습률 옵티마이저 최적화'),
+      topic('stability', '깊은 신경망에서 기울기를 안정적으로 전달해요', '기울기 소실·폭발과 초기화·잔차 연결 등 안정화 방법', '기울기 소실 폭발 정규화 초기화 클리핑 잔차 연결'),
+    ],
+  },
+  {
+    id: 'dl-05', areaId: 'dl', title: '일반화와 드롭아웃', minutes: 13,
+    goal: '학습 데이터 밖의 성능을 평가하고 드롭아웃의 학습 모드와 추론 모드를 구분해요.',
+    prerequisite: '학습과 추론, 손실과 정확도의 차이를 알면 도움이 돼요.',
+    topics: [topic('generalization', '학습한 데이터 밖에서도 잘 작동해야 해요', '훈련·검증·테스트를 구분하고 드롭아웃의 두 모드를 비교해요.', '일반화 과적합 dropout 드롭아웃 훈련 검증 테스트 추론 정규화')],
+  },
+];
+
+export const areaById = (id) => areas.find((area) => area.id === id);
+export const lessonById = (id) => lessons.find((lesson) => lesson.id === id);
+export const areaLessons = (id) => lessons.filter((lesson) => lesson.areaId === id);
+export const areaLink = (id) => './roadmap.html#area-' + id;
+
+export function lessonLink(lesson, anchor = '') {
+  return './' + areaById(lesson.areaId).file + '?lesson=' + lesson.id + (anchor ? '#' + anchor : '');
+}
+
+export function hasAnchor(lesson, anchor) {
+  return ['', 'lesson-start', 'completion'].includes(anchor) ||
+    (anchor === 'quiz' && Boolean(quizzes[lesson.id]?.length)) ||
+    (anchor === 'assignment' && Boolean(assignments[lesson.id])) ||
+    lesson.topics.some((item) => item.id === anchor);
+}
