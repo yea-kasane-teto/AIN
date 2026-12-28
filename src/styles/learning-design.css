@@ -163,7 +163,8 @@ body.site-ready.sidebar-collapsed { padding-inline-start: var(--sidebar-rail-wid
 .area-lessons .lesson-card-meta { justify-items: end; }
 .area-lessons .lesson-card-number, .area-lessons [data-lesson-state], .area-lessons .lesson-card-arrow { color: var(--accent); font-weight: 700; }
 .area-lessons [data-lesson-state]:empty { display: none; }
-body[data-page="lesson"] .site-width { max-width: 1180px; }
+body[data-page="lesson"] { --gutter: clamp(16px, 2vw, 36px); }
+body[data-page="lesson"] :is(.site-width, .top-inner) { width: 100%; }
 .course-start { max-width: none; }
 .course-banner {
   grid-template-columns: minmax(0, 1fr) minmax(140px, .38fr); min-height: 0;
