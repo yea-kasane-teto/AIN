@@ -91,9 +91,16 @@ export function mountExperiments(lesson) {
       return [...conditions, ...outputs];
     };
 
-    control.before(Object.assign(document.createElement('p'), {
+    const instruction = Object.assign(document.createElement('p'), {
       className: 'mission', textContent: mission.task,
-    }));
+    });
+    if (control.matches('.experiment-card')) {
+      const heading = control.querySelector('.card-heading');
+      if (heading) heading.after(instruction);
+      else control.prepend(instruction);
+    } else {
+      control.before(instruction);
+    }
     lab.insertAdjacentHTML('beforeend', `
       <div class="experiment-comparison">
         <h3>조건과 결과 비교</h3>
