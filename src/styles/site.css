@@ -41,13 +41,13 @@
   .ain-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 1.22rem; font-weight: 750; text-decoration: none; }
   .ain-brand img { display: block; object-fit: contain; }
   .global-links { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
-  .global-links a, .mobile-menu a, .course-tools nav a {
+  .global-links a, .mobile-menu a {
     display: block; padding: 9px 12px; border-radius: 7px; color: var(--ink); text-decoration: none;
   }
-  .global-links a:hover, .mobile-menu a:hover, .course-tools nav a:hover { background: #eef2f7; }
-  a[aria-current], .course-tools nav a[aria-current] { color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .global-links a:hover, .mobile-menu a:hover { background: #eef2f7; }
+  a[aria-current] { color: var(--accent); background: var(--accent-soft); font-weight: 700; }
   .mobile-menu { display: none; position: relative; }
-  .mobile-menu summary, .course-tools summary { padding: 9px 12px; font-weight: 650; min-height: 44px; }
+  .mobile-menu summary { padding: 9px 12px; font-weight: 650; min-height: 44px; }
   .mobile-menu nav {
     position: absolute; right: 0; top: 100%; min-width: 165px; background: var(--surface);
     border: 1px solid var(--border); border-radius: var(--radius); padding: 6px;
@@ -90,12 +90,6 @@
   .lesson-goals > div { display: flex; align-items: baseline; gap: 12px; }
   .lesson-goals dt { flex: 0 0 auto; }
   .storage-message { padding: 10px 13px; background: #fff7e4; border-left: 3px solid #a15a13; color: #713f12; }
-  .learning-layout { display: grid; grid-template-columns: minmax(185px, 245px) minmax(0, 1fr); gap: clamp(14px, 3vw, 40px); align-items: start; }
-  .course-tools { position: sticky; top: calc(var(--header-height) + 12px); max-height: calc(100dvh - var(--header-height) - 24px); overflow: auto; }
-  .course-tools details { background: white; border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; }
-  .course-tools nav { padding: 0 7px 7px; }
-  .course-tools nav a { padding: 7px 10px; font-size: .95rem; overflow-wrap: anywhere; }
-  .current-topic { display: block; color: var(--muted); font-size: .84rem; font-weight: 500; margin-left: 16px; }
   .lesson-content { width: 100%; min-width: 0; background: transparent; border: 0; padding: 0; margin: 0; }
   .lesson-content .lesson-section {
     display: block; background: transparent; padding: 0 0 28px; margin: 0 0 25px;
@@ -138,8 +132,6 @@
   .prerequisite { background: #eef2f7; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; max-width: 780px; }
   .prerequisite ul { padding-left: 20px; margin: 3px 0 0; }
   #search-content { max-width: 780px; }
-  .lesson-search > div { padding: 7px; }
-  .lesson-search .study-search > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .search-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .study-search > label { font-weight: 700; }
   .study-search input { min-height: 44px; background: white; border: 1px solid #8495aa; border-radius: 8px; padding: 7px 10px; color: var(--ink); flex: 1 1 180px; min-width: 0; }
@@ -165,8 +157,6 @@
     .area-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 860px) {
-    .learning-layout { display: block; }
-    .course-tools { position: static; max-height: none; margin-bottom: 20px; }
     .lesson-content :is(.experiment-body, .ml-lab, .ml-charts, .dl-lab-layout, .dl-lab-grid) { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 620px) {

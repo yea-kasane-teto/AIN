@@ -76,10 +76,11 @@ async function run() {
     const wait = (expression) => until(() => js(expression).catch(() => false)).catch((error) => {
       throw new Error(expression + ' ' + errors.join('\n'), { cause: error });
     });
-    const navigate = async (relative, selector) => {
+    const navigate = async (relative, selector, destination = relative) => {
       const url = new URL(relative, base).href;
+      const expected = new URL(destination, base).href;
       await send('Page.navigate', { url });
-      await wait('location.href === ' + JSON.stringify(url) + ' && document.readyState === "complete" && !!document.querySelector(' + JSON.stringify(selector) + ')');
+      await wait('location.href === ' + JSON.stringify(expected) + ' && document.readyState === "complete" && !!document.querySelector(' + JSON.stringify(selector) + ')');
     };
     const click = (selector) => js('document.querySelector(' + JSON.stringify(selector) + ').click()');
     const capture = async (name) => {
@@ -110,7 +111,7 @@ async function run() {
     assert.ok(await js('document.querySelector("#area-math summary").getBoundingClientRect().top >= document.querySelector(".site-header").getBoundingClientRect().bottom'));
     await capture('roadmap');
     await click('#area-math .area-lessons li:nth-child(2) a');
-    await wait('!!document.querySelector(".course-banner") && location.search.includes("math-02")');
+    await wait('!!document.querySelector(".course-banner") && location.pathname === "/AIN/math-02.html"');
     assert.equal(await js('document.querySelector(".course-banner h1").textContent'), '미분과 기울기로 이동하기');
     assert.match(await js('document.querySelector(".sidebar .side-link.is-active").textContent'), /학습 로드맵/);
     await capture('lesson');
@@ -139,20 +140,38 @@ async function run() {
     await wait('document.readyState === "complete" && !!document.querySelector("#area-dl")?.open');
     const pages = await js('[...document.querySelectorAll(".area-lessons a")].map(a => a.getAttribute("href"))');
     assert.equal(pages.length, 11);
+    assert.equal(new Set(pages).size, 11);
+    for (const page of pages) {
+      assert.match(page, /^\.\/(base|math|ml|dl)-\d\d\.html$/);
+      const response = await fetch(new URL(page, base));
+      assert.equal(response.status, 200, page);
+      const html = await response.text();
+      assert.ok(html.includes('data-lesson="' + path.basename(page, '.html') + '"'), page);
+      assert.match(html, /<section class="lesson-section"/, page);
+    }
 
-    await navigate('deep-learning.html?lesson=dl-03#backprop', '.course-banner');
-    await wait('document.querySelector("[aria-current=location]")?.getAttribute("href") === "#backprop"');
+    await navigate('deep-learning.html#backprop', '.course-banner', 'dl-03.html#backprop');
+    await wait('JSON.parse(localStorage.getItem("ain-learning-v1")).last.anchor === "backprop"');
     assert.equal(await js('document.querySelector("#backprop").hidden'), false);
+    assert.equal(await js('document.querySelector("#forward")'), null);
     await click('#backprop .prerequisite a');
-    await wait('location.hash === "#calculus" && !!document.querySelector("#calculus .return-row")');
+    await wait('location.pathname === "/AIN/math-02.html" && location.hash === "#calculus" && !!document.querySelector("#calculus .return-row")');
     await click('#calculus .return-row a');
-    await wait('location.hash === "#backprop" && !!document.querySelector(".course-banner")');
-    await navigate('base.html?lesson=base-01#experiment', '.course-banner');
+    await wait('location.pathname === "/AIN/dl-03.html" && location.hash === "#backprop" && !!document.querySelector(".course-banner")');
+    await navigate('math.html?lesson=math-02&from=dl-03&at=backprop#calculus', '#calculus .return-row',
+      'math-02.html?from=dl-03&at=backprop#calculus');
+    await navigate('machine-learning.html?lesson=missing', '.storage-message',
+      'ml-01.html?unavailable=lesson');
+    await navigate('search.html?q=역전파', '.search-results a');
+    assert.match(await js('document.querySelector(".search-results a").getAttribute("href")'), /dl-03\.html#backprop$/);
+    await navigate('base.html?lesson=base-01#experiment', '.course-banner', 'base-01.html#experiment');
     assert.equal(await js('document.querySelector("#beforeLoss").textContent'), '16.00');
     await js('document.querySelectorAll("#quiz fieldset").forEach((q) => q.querySelector("input").click())');
     await click('#quiz button');
     await click('[data-explain]');
     assert.equal(await js('document.querySelector("#completeLesson").disabled'), false);
+    await click('#completion nav a[href="./math-01.html"]');
+    await wait('location.pathname === "/AIN/math-01.html" && !!document.querySelector("#vectors")');
 
     for (const width of [320, 360, 390, 768, 1024, 1280]) {
       await send('Emulation.setDeviceMetricsOverride', { width, height: 850, deviceScaleFactor: 1, mobile: width < 600 });
@@ -166,11 +185,15 @@ async function run() {
           elements: [...document.querySelectorAll('main, main *')].filter(e => e.scrollWidth > e.clientWidth + 3 && e.clientWidth && getComputedStyle(e).overflowX === 'visible').slice(0, 10).map(e => [e.id || e.className, e.scrollWidth, e.clientWidth])
         })`);
         assert.ok(result.width <= width + 1, width + 'px ' + target + ' ' + JSON.stringify(result));
-        if (target.includes('lesson=')) assert.equal(await js('document.querySelector(".course-banner").getAttribute("aria-labelledby")'), 'lesson-title');
+        if (pages.includes(target)) {
+          assert.equal(await js('document.querySelector(".course-banner").getAttribute("aria-labelledby")'), 'lesson-title');
+          assert.equal(await js('document.querySelectorAll(".course-tools, .topic-menu, .lesson-search").length'), 0);
+          assert.ok(await js('Math.abs(document.querySelector("#lessonContent").getBoundingClientRect().width - document.querySelector(".course-banner").getBoundingClientRect().width) < 1'));
+        }
       }
     }
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 850, deviceScaleFactor: 1, mobile: true });
-    await navigate('machine-learning.html?lesson=ml-02', '.course-banner');
+    await navigate('ml-02.html', '.course-banner');
     await capture('mobile');
     assert.equal(await js('getComputedStyle(document.querySelector(".sidebar")).display'), 'none');
     const tap = await js('(() => {const r = document.querySelector(".mobile-menu summary").getBoundingClientRect();return { x: r.x + r.width / 2, y: r.y + r.height / 2 }})()');
@@ -181,7 +204,7 @@ async function run() {
     await wait('location.pathname === "/AIN/" && !!document.querySelector(".hero-slide")');
     assert.deepEqual(errors, []);
     assert.deepEqual(missing, []);
-    console.log('PASS: same home at / and /index.html, shared navigation and banners in 11 lessons, four roadmap disclosures with deep links and reload, progress and quiz, prerequisite round trip, 320/360/390/768/1024/1280px, keyboard and touch.');
+    console.log('PASS: 11 independent HTML lessons with shared design and full-width content, old links, roadmap navigation, quiz and resume, search and prerequisite links, 320/360/390/768/1024/1280px, keyboard and touch.');
   } finally {
     socket?.close();
     browser.kill();

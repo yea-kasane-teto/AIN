@@ -289,32 +289,45 @@
     renderDescent();
   }
 
-  $('depthControl').addEventListener('input', renderArchitecture);
-  $('widthControl').addEventListener('input', renderArchitecture);
-  $('activationSelect').addEventListener('change', renderActivation);
-  $('forwardActivation').addEventListener('change', updateForward);
-  $('activationInput').addEventListener('input', renderActivation);
-  ['inputA', 'inputB'].forEach(id => $(id).addEventListener('input', updateForward));
-  ['backpropA', 'backpropB', 'backpropTarget'].forEach(id => $(id).addEventListener('input', () => {
-    lastGradients = null;
-    $('backpropMessage').textContent = '입력이나 목표가 바뀌었어요. 현재 가중치는 유지돼요. 새 조건에서 역전파를 계산하거나 초기 상태로 되돌려 비교해 보세요.';
+  if ($('network')) {
+    $('depthControl').addEventListener('input', renderArchitecture);
+    $('widthControl').addEventListener('input', renderArchitecture);
+    renderArchitecture();
+  }
+  if ($('activation')) {
+    $('activationSelect').addEventListener('change', renderActivation);
+    $('activationInput').addEventListener('input', renderActivation);
+    renderActivation();
+  }
+  if ($('forward')) {
+    $('forwardActivation').addEventListener('change', updateForward);
+    ['inputA', 'inputB'].forEach(id => $(id).addEventListener('input', updateForward));
+    updateForward();
+  }
+  if ($('gradient-descent')) {
+    $('descentRate').addEventListener('change', resetDescent);
+    $('descentStep').addEventListener('click', stepDescent);
+    $('descentReset').addEventListener('click', resetDescent);
+    renderDescent();
+  }
+  if ($('backprop')) {
+    ['backpropA', 'backpropB', 'backpropTarget'].forEach(id => $(id).addEventListener('input', () => {
+      lastGradients = null;
+      $('backpropMessage').textContent = '입력이나 목표가 바뀌었어요. 현재 가중치는 유지돼요. 새 조건에서 역전파를 계산하거나 초기 상태로 되돌려 비교해 보세요.';
+      updateBackprop();
+    }));
+    $('backpropStep').addEventListener('click', doBackpropStep);
+    $('backpropReset').addEventListener('click', resetBackprop);
     updateBackprop();
-  }));
-  $('backpropStep').addEventListener('click', doBackpropStep);
-  $('backpropReset').addEventListener('click', resetBackprop);
-  ['gradientDepth', 'gradientActivation', 'gradientSignal'].forEach(id => $(id).addEventListener('input', updateGradientFlow));
-  $('dropoutMode').addEventListener('change', () => updateDropout());
-  $('descentRate').addEventListener('change', resetDescent);
-  $('descentStep').addEventListener('click', stepDescent);
-  $('descentReset').addEventListener('click', resetDescent);
-  $('dropoutRate').addEventListener('input', () => updateDropout(true));
-  $('dropoutResample').addEventListener('click', () => updateDropout(true));
-
-  renderArchitecture();
-  renderActivation();
-  updateForward();
-  updateBackprop();
-  updateGradientFlow();
-  updateDropout(true);
-  renderDescent();
+  }
+  if ($('stability')) {
+    ['gradientDepth', 'gradientActivation', 'gradientSignal'].forEach(id => $(id).addEventListener('input', updateGradientFlow));
+    updateGradientFlow();
+  }
+  if ($('generalization')) {
+    $('dropoutMode').addEventListener('change', () => updateDropout());
+    $('dropoutRate').addEventListener('input', () => updateDropout(true));
+    $('dropoutResample').addEventListener('click', () => updateDropout(true));
+    updateDropout(true);
+  }
 })();

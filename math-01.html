@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="벡터의 내적과 방향 유사도를 구분하고, 행렬의 입력과 출력 모양을 읽어요.">
+  <title>벡터와 텐서로 표현하기 | AIN</title>
+  <link rel="icon" type="image/png" href="./assets/ain-logo.png">
+  <link rel="stylesheet" href="./src/styles/site.css">
+  <link rel="stylesheet" href="./src/styles/math-page.css">
+</head>
+<body data-page="lesson" data-area="math" data-lesson="math-01">
+  <header class="site-header" data-site-header><a href="./">AIN 홈</a></header>
+  <main id="main-content" class="site-width" tabindex="-1">
+    <noscript><h1>벡터와 텐서로 표현하기</h1><p>실험과 학습 기록을 이용하려면 자바스크립트를 켜 주세요.</p></noscript>
+    <article class="lesson-content" id="lessonContent">
+      <section class="lesson-section" id="vectors" data-searchable aria-labelledby="vectorsTitle">
+            <div class="section-title-row"><div><h2 id="vectorsTitle">벡터는 방향과 크기를 함께 담아요</h2><p>숫자 묶음으로 데이터를 나타내고, 두 데이터의 관계를 비교해요.</p></div></div>
+            <div class="lesson-grid">
+              <article class="concept-card"><p>벡터는 여러 숫자를 순서대로 모은 값이에요. 예를 들어 <strong>(3, 2)</strong>는 오른쪽으로 3, 위로 2만큼 움직이는 화살표로 볼 수 있어요.</p><div class="formula-block"><span>두 벡터의 내적</span><strong>a · b = a₁b₁ + a₂b₂</strong></div><p class="small-copy">내적은 두 벡터의 크기와 각도에 모두 영향을 받아요. 0이 아닌 두 벡터의 방향만 비교하려면 내적을 두 크기의 곱으로 나눈 코사인 유사도를 사용해요. 두 벡터를 단위 벡터로 정규화한 뒤 내적해도 같아요.</p></article>
+              <article class="experiment-card" aria-labelledby="vectorPlayTitle">
+                <div class="card-heading"><div><h4 id="vectorPlayTitle">벡터 내적 실험</h4></div><span class="play-badge">PLAY</span></div>
+                <div class="vector-inputs">
+                  <div class="vector-field field-a"><span>a =</span><input id="vectorA1" type="number" value="3" min="-9" max="9" step="1" aria-label="벡터 a의 첫 번째 성분" /><span>,</span><input id="vectorA2" type="number" value="2" min="-9" max="9" step="1" aria-label="벡터 a의 두 번째 성분" /><span class="field-arrow" aria-hidden="true">→</span></div>
+                  <div class="vector-field field-b"><span>b =</span><input id="vectorB1" type="number" value="1" min="-9" max="9" step="1" aria-label="벡터 b의 첫 번째 성분" /><span>,</span><input id="vectorB2" type="number" value="3" min="-9" max="9" step="1" aria-label="벡터 b의 두 번째 성분" /><span class="field-arrow" aria-hidden="true">→</span></div>
+                </div>
+                <div class="graph-wrap"><svg class="vector-graph" id="vectorGraph" viewBox="0 0 280 156" role="img" aria-label="두 벡터의 방향과 크기를 보여주는 좌표 평면">
+                  <defs><marker id="arrowA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#347fcf"></path></marker><marker id="arrowB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#42a98f"></path></marker></defs>
+                  <g class="grid-lines"><path d="M22 78H258M140 12V146M60 74V82M100 74V82M180 74V82M220 74V82M136 38H144M136 118H144"></path></g><line id="lineA" class="vector-line vector-a" x1="140" y1="78" x2="140" y2="78" marker-end="url(#arrowA)"></line><line id="lineB" class="vector-line vector-b" x1="140" y1="78" x2="140" y2="78" marker-end="url(#arrowB)"></line><text id="labelA" class="vector-label label-a" x="146" y="72">a</text><text id="labelB" class="vector-label label-b" x="146" y="72">b</text>
+                </svg></div>
+                <div class="result-row"><span>내적 <strong id="dotResult">9</strong></span><span class="result-divider"></span><span>코사인 유사도 <strong id="directionResult">0.789</strong></span></div>
+              </article>
+            </div>
+          </section>
+      <section class="lesson-section" id="tensors" data-searchable aria-labelledby="tensorTitle">
+            <div class="section-title-row"><div><h2 id="tensorTitle">행렬과 텐서는 숫자를 변환하고 정리해요</h2><p>신경망은 행렬 계산을 반복해 입력을 새로운 특징으로 바꿔요.</p></div></div>
+            <div class="tensor-layout">
+              <article class="concept-card"><p>행렬은 숫자를 행과 열로 정리한 표예요. 벡터에 행렬을 곱하면 좌표를 늘리거나, 돌리거나, 다른 특징으로 바꿀 수 있어요.</p><div class="formula-block"><span>신경망 한 층의 선형 변환</span><strong>y = Wx + b</strong></div><p class="small-copy">여기서 <em>x</em>는 입력, <em>W</em>는 학습되는 가중치 행렬, <em>b</em>는 편향이에요. 사진이나 문장처럼 차원이 더 많은 숫자 묶음은 텐서라고 불러요.</p></article>
+              <article class="shape-card"><div class="card-heading"><div><h4>차원에 따라 모양이 달라져요</h4></div></div><div class="shape-list">
+                <div class="shape-item"><span class="shape-visual scalar-visual">7</span><span class="shape-text"><strong>스칼라</strong><small>숫자 하나 · 0차원</small></span><code>shape: ()</code></div>
+                <div class="shape-item"><span class="shape-visual vector-visual"><i></i><i></i><i></i></span><span class="shape-text"><strong>벡터</strong><small>숫자 줄 · 1차원</small></span><code>shape: (3,)</code></div>
+                <div class="shape-item"><span class="shape-visual matrix-visual"><i></i><i></i><i></i><i></i></span><span class="shape-text"><strong>행렬</strong><small>숫자 표 · 2차원</small></span><code>shape: (2, 2)</code></div>
+                <div class="shape-item"><span class="shape-visual tensor-visual"><i></i><i></i><i></i><i></i></span><span class="shape-text"><strong>텐서</strong><small>다차원 숫자 묶음</small></span><code>shape: (2, 3, 4)</code></div>
+              </div><p class="shape-note">사진 한 장은 높이 × 너비 × 색상 채널로 표현할 수 있어요.</p></article>
+            </div>
+          </section>
+    </article>
+  </main>
+  <footer class="ain-footer"><a href="./">AIN</a><a href="./about.html">사이트 소개</a></footer>
+  <script defer src="./src/learning/math/app.js"></script>
+  <script type="module" src="./src/site.js"></script>
+</body>
+</html>

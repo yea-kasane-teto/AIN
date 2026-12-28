@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="현재 위치의 기울기 부호로 경사하강법의 이동 방향을 예상해요.">
+  <title>미분과 기울기로 이동하기 | AIN</title>
+  <link rel="icon" type="image/png" href="./assets/ain-logo.png">
+  <link rel="stylesheet" href="./src/styles/site.css">
+  <link rel="stylesheet" href="./src/styles/math-page.css">
+</head>
+<body data-page="lesson" data-area="math" data-lesson="math-02">
+  <header class="site-header" data-site-header><a href="./">AIN 홈</a></header>
+  <main id="main-content" class="site-width" tabindex="-1">
+    <noscript><h1>미분과 기울기로 이동하기</h1><p>실험과 학습 기록을 이용하려면 자바스크립트를 켜 주세요.</p></noscript>
+    <article class="lesson-content" id="lessonContent">
+      <section class="lesson-section" id="calculus" data-searchable aria-labelledby="calculusTitle">
+            <div class="section-title-row"><div><h2 id="calculusTitle">미분은 오차를 줄일 방향을 알려줘요</h2><p>기울기를 보고 모델의 가중치를 조금씩 조정하는 과정을 살펴봐요.</p></div></div>
+            <div class="lesson-grid calculus-layout">
+              <article class="concept-card"><p>미분값은 그래프의 한 지점에서 기울기가 얼마나 가파른지 알려줘요. 입력을 아주 조금 바꿨을 때 결과가 어느 방향으로 변하는지를 나타내요.</p><div class="formula-block"><span>기울기의 반대 방향으로 이동</span><strong>w ← w − η · f′(w)</strong></div><p class="small-copy">모델은 예측 오차가 작아지는 쪽으로 가중치를 반복해서 바꿔요. 이 과정을 <strong>경사하강법</strong>이라고 해요.</p></article>
+              <article class="experiment-card descent-card" aria-labelledby="descentTitle">
+                <div class="card-heading"><div><h4 id="descentTitle">경사하강법 미니 실험</h4></div><span class="equation-badge">f(w) = (w − 2)² + 1</span></div>
+                <div class="descent-chart-wrap"><svg id="descentChart" class="descent-chart" viewBox="0 0 360 150" role="img" aria-label="포물선 그래프 위에서 최솟값을 향해 이동하는 과정"><path class="chart-grid" d="M35 25H344M35 65H344M35 105H344M75 18V128M145 18V128M215 18V128M285 18V128"></path><path class="chart-axis" d="M35 18V128H344"></path><path class="loss-curve" id="descentCurve"></path><g id="descentTrail"></g><circle id="descentPoint" class="descent-point" cx="260" cy="0" r="6"></circle><text class="axis-label" x="337" y="143">w</text><text class="axis-label" x="18" y="22">오차</text></svg></div>
+                <div class="slider-row"><label for="startWeight">시작 위치 w</label><input id="startWeight" type="range" min="-1" max="5" step="0.1" value="4.5" /></div>
+                <p>현재 위치 <output id="weightValue">w = 4.50</output> · 함수값 f(w) <output id="descentLoss">7.250</output></p>
+                <div class="descent-bottom"><p id="descentMessage" aria-live="polite">시작점에서 최솟값까지 이동 경로를 확인해보세요.</p><button class="button button-primary step-button" id="stepButton" type="button">한 번 학습하기 <span aria-hidden="true">→</span></button></div>
+              </article>
+            </div>
+          </section>
+    </article>
+  </main>
+  <footer class="ain-footer"><a href="./">AIN</a><a href="./about.html">사이트 소개</a></footer>
+  <script defer src="./src/learning/math/app.js"></script>
+  <script type="module" src="./src/site.js"></script>
+</body>
+</html>
