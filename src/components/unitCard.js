@@ -1,4 +1,4 @@
-const iconMarkup = {
+export const iconMarkup = {
   book: '<path d="M12 6.5C10.5 4.7 7.7 4 4 4v14c3.7 0 6.5.7 8 2.5"/><path d="M12 6.5C13.5 4.7 16.3 4 20 4v14c-3.7 0-6.5.7-8 2.5"/><path d="M12 6.5v14"/>',
   sigma: '<path d="M18.5 4.5h-13l7 7.5-7 7.5h13"/>',
   chart: '<path d="M5 19v-5"/><path d="M10 19V9"/><path d="M15 19V5"/><path d="M20 19v-8"/>',
