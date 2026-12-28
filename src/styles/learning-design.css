@@ -80,7 +80,7 @@ body.site-ready.sidebar-collapsed { padding-inline-start: var(--sidebar-rail-wid
   text-decoration: none; margin-block-start: 20px; gap: 14px;
 }
 .hero-slide .primary-button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
-.hero-arrow { min-width: 40px; min-height: 44px; }
+.hero-arrow { width: 42px; height: 72px; font-size: 1.85rem; line-height: 1; }
 .hero-dot { position: relative; min-height: 26px; min-width: 30px; padding: 0; background: transparent; }
 .hero-dot[aria-current="true"] { background: transparent; }
 .hero-dot::after {
@@ -125,7 +125,10 @@ body.site-ready.sidebar-collapsed { padding-inline-start: var(--sidebar-rail-wid
 }
 .roadmap-heading p:last-child { margin-bottom: 0; }
 .roadmap-list { max-width: none; gap: 12px; }
-.roadmap-area { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius); background: white; }
+.roadmap-area {
+  min-width: 0; border: 1px solid var(--border); border-radius: var(--radius); background: white;
+  scroll-margin-top: calc(var(--header-height) + 16px);
+}
 .roadmap-area.pending { background: #f1f5fb; }
 .roadmap-summary {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 13px;
@@ -190,6 +193,9 @@ body.site-ready.sidebar-collapsed { padding-inline-start: var(--sidebar-rail-wid
   body.site-ready, body.site-ready.sidebar-collapsed { padding-inline-start: 0; }
   .sidebar, .top-path { display: none; }
   .top-mobile-brand, .mobile-menu { display: inline-flex; }
+}
+@media (max-width: 740px) {
+  .hero-arrow { width: 44px; height: 44px; font-size: 1.55rem; }
 }
 @media (max-width: 620px) {
   :root { --header-height: 63px; }

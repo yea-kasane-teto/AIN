@@ -83,6 +83,7 @@ async function run() {
     };
     const click = (selector) => js('document.querySelector(' + JSON.stringify(selector) + ').click()');
     const capture = async (name) => {
+      if (!process.argv.includes('--screenshots')) return;
       await js('document.fonts.ready.then(() => true)');
       const screenshot = await send('Page.captureScreenshot', { format: 'png' });
       fs.writeFileSync('.ain-design-' + name + '.png', Buffer.from(screenshot.data, 'base64'));
@@ -106,12 +107,16 @@ async function run() {
     await wait('location.hash === "#area-math" && document.querySelector("#area-math")?.open');
     assert.equal(await js('document.querySelector("#area-math").querySelectorAll(".area-lessons li").length'), 3);
     assert.equal(await js('document.querySelectorAll(".roadmap-area[open]").length'), 1);
+    assert.ok(await js('document.querySelector("#area-math summary").getBoundingClientRect().top >= document.querySelector(".site-header").getBoundingClientRect().bottom'));
     await capture('roadmap');
     await click('#area-math .area-lessons li:nth-child(2) a');
     await wait('!!document.querySelector(".course-banner") && location.search.includes("math-02")');
     assert.equal(await js('document.querySelector(".course-banner h1").textContent'), '미분과 기울기로 이동하기');
     assert.match(await js('document.querySelector(".sidebar .side-link.is-active").textContent'), /학습 로드맵/);
     await capture('lesson');
+    await click('#quiz input');
+    await click('#quiz button');
+    await click('[data-explain]');
     await click('#completeLesson');
     await click('.course-start .breadcrumb a[href="./"]');
     await wait('location.pathname === "/AIN/" && document.querySelector("[data-home-action]")?.textContent === "이어서 학습하기"');
