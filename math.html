@@ -3,22 +3,73 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="필수 수학 차시 안내">
+  <meta name="description" content="벡터, 행렬, 미분, 확률을 모델 계산에 연결해요.">
   <title>필수 수학 | AIN</title>
   <link rel="icon" type="image/png" href="./assets/ain-logo.png">
   <link rel="stylesheet" href="./src/styles/site.css">
+  <link rel="stylesheet" href="./src/styles/math-page.css">
 </head>
-<body data-page="legacy-lesson" data-area="math">
+<body data-page="lesson" data-area="math">
   <header class="site-header" data-site-header><a href="./">AIN 홈</a></header>
   <main id="main-content" class="site-width" tabindex="-1">
-    <h1>필수 수학</h1>
-    <p>차시별 학습 페이지를 열 수 있어요.</p>
-    <div class="action-row">
-      <a class="ain-button" href="./math-01.html">첫 차시 열기</a>
-      <a class="ain-button secondary" href="./roadmap.html#area-math">이 영역의 차시 목록</a>
-    </div>
+    <article class="lesson-content" id="lessonContent">
+<section class="lesson-section" id="vectors" data-searchable aria-labelledby="vectorsTitle">
+            <div class="section-title-row"><div><h3 id="vectorsTitle">벡터는 방향과 크기를 함께 담아요</h3><p>숫자 묶음으로 데이터를 나타내고, 두 데이터의 관계를 비교해요.</p></div></div>
+            <div class="lesson-grid">
+              <article class="concept-card"><p>벡터는 여러 숫자를 순서대로 모은 값이에요. 예를 들어 <strong>(3, 2)</strong>는 오른쪽으로 3, 위로 2만큼 움직이는 화살표로 볼 수 있어요.</p><div class="formula-block"><span>두 벡터의 내적</span><strong>a · b = a₁b₁ + a₂b₂</strong></div><p class="small-copy">내적은 두 벡터의 크기와 각도에 모두 영향을 받아요. 0이 아닌 두 벡터의 방향만 비교하려면 내적을 두 크기의 곱으로 나눈 코사인 유사도를 사용해요. 두 벡터를 단위 벡터로 정규화한 뒤 내적해도 같아요.</p></article>
+              <article class="experiment-card" aria-labelledby="vectorPlayTitle">
+                <div class="card-heading"><div><h4 id="vectorPlayTitle">벡터 내적 실험</h4></div><span class="play-badge">PLAY</span></div>
+                <div class="vector-inputs">
+                  <div class="vector-field field-a"><span>a =</span><input id="vectorA1" type="number" value="3" min="-9" max="9" step="1" aria-label="벡터 a의 첫 번째 성분" /><span>,</span><input id="vectorA2" type="number" value="2" min="-9" max="9" step="1" aria-label="벡터 a의 두 번째 성분" /><span class="field-arrow" aria-hidden="true">→</span></div>
+                  <div class="vector-field field-b"><span>b =</span><input id="vectorB1" type="number" value="1" min="-9" max="9" step="1" aria-label="벡터 b의 첫 번째 성분" /><span>,</span><input id="vectorB2" type="number" value="3" min="-9" max="9" step="1" aria-label="벡터 b의 두 번째 성분" /><span class="field-arrow" aria-hidden="true">→</span></div>
+                </div>
+                <div class="graph-wrap"><svg class="vector-graph" id="vectorGraph" viewBox="0 0 280 156" role="img" aria-label="두 벡터의 방향과 크기를 보여주는 좌표 평면">
+                  <defs><marker id="arrowA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#347fcf"></path></marker><marker id="arrowB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#42a98f"></path></marker></defs>
+                  <g class="grid-lines"><path d="M22 78H258M140 12V146M60 74V82M100 74V82M180 74V82M220 74V82M136 38H144M136 118H144"></path></g><line id="lineA" class="vector-line vector-a" x1="140" y1="78" x2="140" y2="78" marker-end="url(#arrowA)"></line><line id="lineB" class="vector-line vector-b" x1="140" y1="78" x2="140" y2="78" marker-end="url(#arrowB)"></line><text id="labelA" class="vector-label label-a" x="146" y="72">a</text><text id="labelB" class="vector-label label-b" x="146" y="72">b</text>
+                </svg></div>
+                <div class="result-row"><span>내적 <strong id="dotResult">9</strong></span><span class="result-divider"></span><span>코사인 유사도 <strong id="directionResult">0.789</strong></span></div>
+              </article>
+            </div>
+          </section>
+          <section class="lesson-section" id="tensors" data-searchable aria-labelledby="tensorTitle">
+            <div class="section-title-row"><div><h3 id="tensorTitle">행렬과 텐서는 숫자를 변환하고 정리해요</h3><p>신경망은 행렬 계산을 반복해 입력을 새로운 특징으로 바꿔요.</p></div></div>
+            <div class="tensor-layout">
+              <article class="concept-card"><p>행렬은 숫자를 행과 열로 정리한 표예요. 벡터에 행렬을 곱하면 좌표를 늘리거나, 돌리거나, 다른 특징으로 바꿀 수 있어요.</p><div class="formula-block"><span>신경망 한 층의 선형 변환</span><strong>y = Wx + b</strong></div><p class="small-copy">여기서 <em>x</em>는 입력, <em>W</em>는 학습되는 가중치 행렬, <em>b</em>는 편향이에요. 사진이나 문장처럼 차원이 더 많은 숫자 묶음은 텐서라고 불러요.</p></article>
+              <article class="shape-card"><div class="card-heading"><div><h4>차원에 따라 모양이 달라져요</h4></div></div><div class="shape-list">
+                <div class="shape-item"><span class="shape-visual scalar-visual">7</span><span class="shape-text"><strong>스칼라</strong><small>숫자 하나 · 0차원</small></span><code>shape: ()</code></div>
+                <div class="shape-item"><span class="shape-visual vector-visual"><i></i><i></i><i></i></span><span class="shape-text"><strong>벡터</strong><small>숫자 줄 · 1차원</small></span><code>shape: (3,)</code></div>
+                <div class="shape-item"><span class="shape-visual matrix-visual"><i></i><i></i><i></i><i></i></span><span class="shape-text"><strong>행렬</strong><small>숫자 표 · 2차원</small></span><code>shape: (2, 2)</code></div>
+                <div class="shape-item"><span class="shape-visual tensor-visual"><i></i><i></i><i></i><i></i></span><span class="shape-text"><strong>텐서</strong><small>다차원 숫자 묶음</small></span><code>shape: (2, 3, 4)</code></div>
+              </div><p class="shape-note">사진 한 장은 높이 × 너비 × 색상 채널로 표현할 수 있어요.</p></article>
+            </div>
+          </section>
+          <section class="lesson-section" id="calculus" data-searchable aria-labelledby="calculusTitle">
+            <div class="section-title-row"><div><h3 id="calculusTitle">미분은 오차를 줄일 방향을 알려줘요</h3><p>기울기를 보고 모델의 가중치를 조금씩 조정하는 과정을 살펴봐요.</p></div></div>
+            <div class="lesson-grid calculus-layout">
+              <article class="concept-card"><p>미분값은 그래프의 한 지점에서 기울기가 얼마나 가파른지 알려줘요. 입력을 아주 조금 바꿨을 때 결과가 어느 방향으로 변하는지를 나타내요.</p><div class="formula-block"><span>기울기의 반대 방향으로 이동</span><strong>w ← w − η · f′(w)</strong></div><p class="small-copy">모델은 예측 오차가 작아지는 쪽으로 가중치를 반복해서 바꿔요. 이 과정을 <strong>경사하강법</strong>이라고 해요.</p></article>
+              <article class="experiment-card descent-card" aria-labelledby="descentTitle">
+                <div class="card-heading"><div><h4 id="descentTitle">경사하강법 미니 실험</h4></div><span class="equation-badge">f(w) = (w − 2)² + 1</span></div>
+                <div class="descent-chart-wrap"><svg id="descentChart" class="descent-chart" viewBox="0 0 360 150" role="img" aria-label="포물선 그래프 위에서 최솟값을 향해 이동하는 과정"><path class="chart-grid" d="M35 25H344M35 65H344M35 105H344M75 18V128M145 18V128M215 18V128M285 18V128"></path><path class="chart-axis" d="M35 18V128H344"></path><path class="loss-curve" id="descentCurve"></path><g id="descentTrail"></g><circle id="descentPoint" class="descent-point" cx="260" cy="0" r="6"></circle><text class="axis-label" x="337" y="143">w</text><text class="axis-label" x="18" y="22">오차</text></svg></div>
+                <div class="slider-row"><label for="startWeight">시작 위치 w</label><input id="startWeight" type="range" min="-1" max="5" step="0.1" value="4.5" /></div>
+                <p>현재 위치 <output id="weightValue">w = 4.50</output> · 함수값 f(w) <output id="descentLoss">7.250</output></p>
+                <div class="descent-bottom"><p id="descentMessage" aria-live="polite">시작점에서 최솟값까지 이동 경로를 확인해보세요.</p><button class="button button-primary step-button" id="stepButton" type="button">한 번 학습하기 <span aria-hidden="true">→</span></button></div>
+              </article>
+            </div>
+          </section>
+          <section class="lesson-section" id="probability" data-searchable aria-labelledby="probabilityTitle">
+            <div class="section-title-row"><div><h3 id="probabilityTitle">확률은 예측의 불확실성을 다뤄요</h3><p>모델의 출력과 데이터의 분포를 읽는 데 필요한 통계 기초예요.</p></div></div>
+            <div class="definition-grid probability-grid">
+              <article class="definition-card probability-card"><div class="concept-label"><span class="probability-icon">P</span><div><strong>확률과 분포</strong><small>가능성을 숫자로 나타내기</small></div></div><p>확률은 어떤 결과가 나타날 가능성을 0과 1 사이의 숫자로 표현해요. 확률 분포는 여러 결과의 가능성을 한꺼번에 보여줘요.</p><div class="formula-inline">0 ≤ P(A) ≤ 1</div></article>
+              <article class="definition-card probability-card"><div class="concept-label"><span class="probability-icon stat-icon">μ</span><div><strong>평균과 분산</strong><small>데이터의 중심과 퍼짐</small></div></div><p>평균은 데이터의 중심을, 분산은 값이 평균에서 얼마나 흩어져 있는지를 요약해요. 데이터 정리와 모델 학습을 이해할 때 쓰여요.</p><div class="formula-inline">분산 = 평균 (값 − 평균)²</div></article>
+            </div>
+            <div class="callout"><span aria-hidden="true">✳</span><span><strong>AI와 연결하기:</strong> 분류 모델은 각 답이 정답일 가능성을 점수로 내고, 그 점수를 확률처럼 비교해요.</span></div>
+            <p>간단한 예로 두 결과가 각각 0과 2이고 확률이 모두 ½이면 평균은 1, 분산은 ((0−1)² + (2−1)²) ÷ 2 = 1이에요.</p>
+            <details class="worked-check"><summary>두 결과가 모두 1이면 분산은 어떻게 바뀔까요?</summary><p>평균은 여전히 1이고 분산은 0이에요. 값이 전부 평균에 모여 있기 때문이에요.</p></details>
+          </section>
+    </article>
   </main>
   <footer class="ain-footer"><a href="./">AIN</a><a href="./about.html">사이트 소개</a></footer>
-  <script type="module" src="./src/learning/legacy-lesson.js"></script>
+  <script defer src="./src/learning/math/app.js"></script>
+  <script type="module" src="./src/site.js"></script>
 </body>
 </html>

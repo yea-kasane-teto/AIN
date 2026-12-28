@@ -4,10 +4,10 @@ import { quizzes } from './quizzes.js';
 const topic = (id, title, description, keywords = '') => ({ id, title, description, keywords });
 
 export const areas = [
-  { id: 'base', title: 'AI 기초', description: '인공지능, 머신러닝, 딥러닝의 관계와 데이터로 배우는 과정을 살펴봐요.', prerequisite: '사칙연산으로 시작할 수 있어요.', outcome: 'AI와 머신러닝, 딥러닝을 구분하고 예측·손실·가중치 갱신을 설명할 수 있어요.' },
-  { id: 'math', title: '필수 수학', description: '벡터, 행렬, 텐서, 미분, 확률로 모델의 계산을 읽어요.', prerequisite: '사칙연산과 좌표의 기본을 알면 도움이 돼요.', outcome: '데이터의 모양을 해석하고 내적, 변화율, 확률을 모델에 연결할 수 있어요.' },
-  { id: 'ml', title: '머신러닝', description: '데이터로 선형회귀 모델을 만들고 학습 과정과 예측을 관찰해요.', prerequisite: '일차식과 기울기를 알면 도움이 돼요.', outcome: '예측 직선을 학습하고 새로운 데이터에서 예측이 어긋나는 이유를 설명할 수 있어요.' },
-  { id: 'dl', title: '딥러닝', description: '신경망의 구성부터 순전파, 역전파, 최적화, 일반화까지 이어요.', prerequisite: '벡터·미분과 예측·손실 개념을 먼저 읽어 보세요.', outcome: '신경망의 학습 한 번을 설명하고 안정화와 일반화의 차이를 구분할 수 있어요.' },
+  { id: 'base', title: 'AI 기초', file: 'base.html', description: '인공지능, 머신러닝, 딥러닝의 관계와 데이터로 배우는 과정을 살펴봐요.', prerequisite: '사칙연산으로 시작할 수 있어요.', outcome: 'AI와 머신러닝, 딥러닝을 구분하고 예측·손실·가중치 갱신을 설명할 수 있어요.' },
+  { id: 'math', title: '필수 수학', file: 'math.html', description: '벡터, 행렬, 텐서, 미분, 확률로 모델의 계산을 읽어요.', prerequisite: '사칙연산과 좌표의 기본을 알면 도움이 돼요.', outcome: '데이터의 모양을 해석하고 내적, 변화율, 확률을 모델에 연결할 수 있어요.' },
+  { id: 'ml', title: '머신러닝', file: 'machine-learning.html', description: '데이터로 선형회귀 모델을 만들고 학습 과정과 예측을 관찰해요.', prerequisite: '일차식과 기울기를 알면 도움이 돼요.', outcome: '예측 직선을 학습하고 새로운 데이터에서 예측이 어긋나는 이유를 설명할 수 있어요.' },
+  { id: 'dl', title: '딥러닝', file: 'deep-learning.html', description: '신경망의 구성부터 순전파, 역전파, 최적화, 일반화까지 이어요.', prerequisite: '벡터·미분과 예측·손실 개념을 먼저 읽어 보세요.', outcome: '신경망의 학습 한 번을 설명하고 안정화와 일반화의 차이를 구분할 수 있어요.' },
   { id: 'models', title: '대표 모델', description: '문제에 따라 달라지는 신경망 구조를 다뤄요.' },
   { id: 'advanced', title: '심화 학습', description: '모델 평가와 학습 방법을 더 깊이 살펴봐요.' },
 ];
@@ -113,8 +113,9 @@ export const areaLessons = (id) => lessons.filter((lesson) => lesson.areaId === 
 export const areaLink = (id) => './roadmap.html#area-' + id;
 
 export function lessonLink(lesson, anchor = '', context = new URLSearchParams()) {
-  const query = context.toString();
-  return './' + lesson.id + '.html' + (query ? '?' + query : '') + (anchor ? '#' + encodeURIComponent(anchor) : '');
+  const query = new URLSearchParams({ lesson: lesson.id });
+  for (const [key, value] of context) query.append(key, value);
+  return './' + areaById(lesson.areaId).file + '?' + query + (anchor ? '#' + encodeURIComponent(anchor) : '');
 }
 
 export function hasAnchor(lesson, anchor) {

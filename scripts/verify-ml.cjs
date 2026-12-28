@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const html = fs.readFileSync(path.join(__dirname, '..', 'ml-02.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'machine-learning.html'), 'utf8');
 const ids = [...html.matchAll(/id="([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(ids).size, ids.length, 'HTML IDs must be unique');
 const nodes = Object.fromEntries(ids.map(id => [id, {value: '', textContent:'', innerHTML:'', listeners:{}, disabled:false, addEventListener(type, fn){this.listeners[type]=fn;},checkValidity(){return this.value!=='' && Number(this.value)>=0 && Number(this.value)<=24;}}]));

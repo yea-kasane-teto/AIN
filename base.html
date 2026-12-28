@@ -3,22 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="AI 기초 차시 안내">
-  <title>AI 기초 | AIN</title>
+  <meta name="description" content="인공지능, 머신러닝, 딥러닝의 관계와 학습의 기본 원리">
+  <title>AI의 큰 그림 | AIN</title>
   <link rel="icon" type="image/png" href="./assets/ain-logo.png">
   <link rel="stylesheet" href="./src/styles/site.css">
+  <link rel="stylesheet" href="./src/styles/base-page.css">
 </head>
-<body data-page="legacy-lesson" data-area="base">
+<body data-page="lesson" data-area="base">
   <header class="site-header" data-site-header><a href="./">AIN 홈</a></header>
   <main id="main-content" class="site-width" tabindex="-1">
-    <h1>AI 기초</h1>
-    <p>차시별 학습 페이지를 열 수 있어요.</p>
-    <div class="action-row">
-      <a class="ain-button" href="./base-01.html">첫 차시 열기</a>
-      <a class="ain-button secondary" href="./roadmap.html#area-base">이 영역의 차시 목록</a>
-    </div>
+    <noscript><p>AI 기초 학습에는 자바스크립트가 필요해요.</p></noscript>
+    <article class="lesson-content" id="lessonContent"></article>
   </main>
   <footer class="ain-footer"><a href="./">AIN</a><a href="./about.html">사이트 소개</a></footer>
-  <script type="module" src="./src/learning/legacy-lesson.js"></script>
+  <script defer src="./src/learning/base/lessons/base-01.js"></script>
+  <script type="module" src="./src/site.js"></script>
 </body>
 </html>

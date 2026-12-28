@@ -18,13 +18,32 @@ function reviewLink(target, anchor, origin, originAnchor) {
 
 export function mountLesson(progressText) {
   const main = document.querySelector('#main-content');
-  const lesson = lessonById(document.body.dataset.lesson);
-  if (!lesson) return;
-  const area = areaById(lesson.areaId);
-  const content = document.querySelector('#lessonContent');
-
+  const area = areaById(document.body.dataset.area);
+  const availableLessons = areaLessons(area.id);
   const params = new URLSearchParams(location.search);
   const anchor = anchorFromUrl();
+  const requested = params.get('lesson');
+  const selected = availableLessons.find((item) => item.id === requested);
+  const linked = !requested && availableLessons.find((item) => item.topics.some((topic) => topic.id === anchor));
+  const lesson = selected || linked || availableLessons[0];
+  if (!lesson) return;
+  const content = document.querySelector('#lessonContent');
+
+  if (area.id === 'base') window.AINBaseLesson.render(content);
+  for (const section of content.querySelectorAll('[data-searchable]')) {
+    if (!lesson.topics.some((topic) => topic.id === section.id)) {
+      section.hidden = true;
+      continue;
+    }
+    const title = section.querySelector('.section-title-row h3');
+    if (title) {
+      const heading = document.createElement('h2');
+      heading.id = title.id;
+      heading.innerHTML = title.innerHTML;
+      title.replaceWith(heading);
+    }
+  }
+
   const origin = lessonById(params.get('from'));
   const originAnchor = params.get('at') || 'lesson-start';
   const returnLink = origin && hasAnchor(origin, originAnchor) ?
@@ -55,16 +74,17 @@ export function mountLesson(progressText) {
   const previous = lessons[index - 1];
   const next = lessons[index + 1];
   const nextInArea = next?.areaId === lesson.areaId;
-  const unavailable = params.get('unavailable') === 'lesson' ||
+  const unavailable = (requested && !selected) ||
     (anchor && !hasAnchor(lesson, anchor) && !['top', 'main-content'].includes(anchor));
   const requestedAnchor = unavailable ? 'lesson-start' : anchor;
 
+  document.title = lesson.title + ' | AIN';
   main.insertAdjacentHTML('afterbegin', `
     <div class="course-start" id="lesson-start" tabindex="-1">
       <nav class="breadcrumb" aria-label="현재 위치"><a href="./">홈</a><span aria-hidden="true">/</span><a href="${areaLink(area.id)}">${area.title}</a><span aria-hidden="true">/</span><span aria-current="page">${lesson.title}</span></nav>
       <section class="course-banner hero-slide hero-theme-${area.id}" aria-labelledby="lesson-title">
         <div class="hero-copy">
-          <p class="lesson-meta">${area.title} ${areaLessons(area.id).indexOf(lesson) + 1}차시 · 약 ${lesson.minutes}분 (추정)</p>
+          <p class="lesson-meta">${area.title} ${availableLessons.indexOf(lesson) + 1}차시 · 약 ${lesson.minutes}분 (추정)</p>
           <h1 id="lesson-title">${lesson.title}</h1>
           <dl class="lesson-goals"><div><dt>학습 목표</dt><dd>${lesson.goal}</dd></div><div><dt>선수 개념</dt><dd>${lesson.prerequisite}</dd></div></dl>
         </div>
