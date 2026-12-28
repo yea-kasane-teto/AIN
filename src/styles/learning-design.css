@@ -163,10 +163,17 @@ body.site-ready.sidebar-collapsed { padding-inline-start: var(--sidebar-rail-wid
 .area-lessons .lesson-card-meta { justify-items: end; }
 .area-lessons .lesson-card-number, .area-lessons [data-lesson-state], .area-lessons .lesson-card-arrow { color: var(--accent); font-weight: 700; }
 .area-lessons [data-lesson-state]:empty { display: none; }
-body[data-page="lesson"] { --gutter: clamp(16px, 2vw, 36px); }
+body[data-page="lesson"] {
+  --gutter: clamp(16px, 2vw, 36px);
+  --lesson-inset: clamp(8px, 0.9vw, 16px);
+  --lesson-copy: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --lesson-detail: clamp(0.9375rem, 0.9rem + 0.24vw, 1.0625rem);
+}
 body[data-page="lesson"] :is(.site-width, .top-inner) { width: 100%; }
 body[data-page="lesson"] .site-width { padding-inline: 0; }
-.course-start > :is(.breadcrumb, p), .course-start + .return-row { margin-inline: var(--gutter); }
+.course-start > .breadcrumb { margin-inline: var(--gutter); }
+.course-start > p, .course-start + .return-row { margin-inline: var(--lesson-inset); }
+.course-start > p { font-size: var(--lesson-detail); }
 .course-start { max-width: none; }
 .course-banner {
   grid-template-columns: minmax(0, 1fr) minmax(140px, .38fr); min-height: 0;
@@ -174,16 +181,46 @@ body[data-page="lesson"] .site-width { padding-inline: 0; }
 }
 .course-banner h1 { color: white; font-size: clamp(2rem, 4vw, 3.5rem); }
 .course-banner :is(dt, dd, .lesson-meta) { color: #f2f7ff; }
+.course-banner :is(dt, dd) { font-size: var(--lesson-copy); }
+.course-banner .lesson-meta { font-size: var(--lesson-detail); }
 .course-banner .lesson-goals { margin-bottom: 0; }
 .course-banner .learning-art { height: clamp(120px, 13vw, 177px); }
 .course-banner .learning-art .hero-visual-card { width: min(74%, 145px); border-radius: 19px; }
 .course-banner .hero-category-icon { width: clamp(46px, 5vw, 63px); height: clamp(46px, 5vw, 63px); }
 .course-banner .learning-art .hero-visual-name { font-size: .94rem; }
+.lesson-content { padding-inline: var(--lesson-inset); font-size: var(--lesson-copy); }
 .lesson-content .lesson-section {
   background: white; border: 1px solid var(--border); border-radius: var(--radius);
   padding: clamp(14px, 2.2vw, 24px); margin-bottom: 16px; box-shadow: 0 3px 13px rgb(26 70 117 / 4%);
 }
+.lesson-content h2 { font-size: clamp(1.45rem, 2vw, 2rem); }
 .lesson-content .section-title-row h2 { color: var(--ink); }
+.lesson-content .lesson-section :is(p, li) { font-size: var(--lesson-copy); line-height: 1.72; }
+.lesson-content .lesson-section :is(
+  .hierarchy-caption, .table-note, .shape-note, .dl-caption, .dl-source, .experiment-note,
+  .concept-label > span, .dl-formula small, .shape-text small, .shape-item code, .ml-graph-head > span
+) { color: var(--muted); font-size: var(--lesson-detail); }
+.lesson-content :is(.hierarchy-table, .dl-table, .ml-table-wrap table, .dl-table thead th) {
+  font-size: var(--lesson-detail);
+}
+.lesson-content :is(.hierarchy-table th, .hierarchy-table td) { color: var(--muted); }
+.lesson-content .hierarchy-ai {
+  width: min(100%, 340px);
+  height: clamp(204px, 20vw, 248px);
+}
+.lesson-content .hierarchy-ml { inset: 46px 14px 13px; }
+.lesson-content .hierarchy-dl { inset: 43px 12px 11px; }
+.lesson-content :is(.hierarchy-ai, .hierarchy-ml, .hierarchy-dl) > strong { font-size: var(--lesson-detail); }
+.lesson-content .hierarchy-dl small {
+  padding-inline: 4px; color: var(--muted); font-size: .875rem; text-align: center;
+}
+.lesson-content :is(.graph-wrap, .descent-chart-wrap) { height: auto; }
+.lesson-content :is(.vector-graph, .descent-chart) {
+  width: min(100%, 620px); height: auto; margin-inline: auto;
+}
+.lesson-content :is(.chart-label, .axis-label, .dl-chart-tick) { font-size: 13px; }
+.lesson-content :is(.vector-label, .dl-layer-caption, .dl-neuron-value) { font-size: 15px; }
+.lesson-content .ml-chart text { font-size: 16px; }
 .lesson-content :is(.dl-worked-example, .dl-supplement, .shape-card, .ml-visual-panel, .experiment-comparison, .dl-panel) { border-color: var(--border); }
 .question { background: #f9fbff; }
 
@@ -197,6 +234,7 @@ body[data-page="lesson"] .site-width { padding-inline: 0; }
 }
 @media (max-width: 740px) {
   .hero-arrow { width: 44px; height: 44px; font-size: 1.55rem; }
+  .lesson-content .graph-scroll > :is(.ml-chart, .dl-network-svg, .dl-activation-svg) { min-width: 520px; }
 }
 @media (max-width: 620px) {
   :root { --header-height: 63px; }
