@@ -6,7 +6,7 @@
   <meta name="description" content="벡터, 행렬, 미분, 확률을 모델 계산에 연결해요.">
   <title>필수 수학 | AIN</title>
   <link rel="icon" type="image/png" href="./assets/ain-logo.png">
-  <link rel="stylesheet" href="./src/styles/site.css?v=lesson-readability-20261229">
+  <link rel="stylesheet" href="./src/styles/site.css?v=experiment-notebook">
   <link rel="stylesheet" href="./src/styles/math-page.css">
 </head>
 <body data-page="lesson" data-area="math">
@@ -24,7 +24,7 @@
                   <div class="vector-field field-b"><span>b =</span><input id="vectorB1" type="number" value="1" min="-9" max="9" step="1" aria-label="벡터 b의 첫 번째 성분" /><span>,</span><input id="vectorB2" type="number" value="3" min="-9" max="9" step="1" aria-label="벡터 b의 두 번째 성분" /><span class="field-arrow" aria-hidden="true">→</span></div>
                 </div>
                 <div class="graph-wrap"><svg class="vector-graph" id="vectorGraph" viewBox="0 0 280 156" role="img" aria-label="두 벡터의 방향과 크기를 보여주는 좌표 평면">
-                  <defs><marker id="arrowA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#347fcf"></path></marker><marker id="arrowB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#42a98f"></path></marker></defs>
+                  <defs><marker id="arrowA" viewBox="0 0 8 8" markerWidth="5" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#347fcf"></path></marker><marker id="arrowB" viewBox="0 0 8 8" markerWidth="5" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#42a98f"></path></marker></defs>
                   <g class="grid-lines"><path d="M22 78H258M140 12V146M60 74V82M100 74V82M180 74V82M220 74V82M136 38H144M136 118H144"></path></g><line id="lineA" class="vector-line vector-a" x1="140" y1="78" x2="140" y2="78" marker-end="url(#arrowA)"></line><line id="lineB" class="vector-line vector-b" x1="140" y1="78" x2="140" y2="78" marker-end="url(#arrowB)"></line><text id="labelA" class="vector-label label-a" x="146" y="72">a</text><text id="labelB" class="vector-label label-b" x="146" y="72">b</text>
                 </svg></div>
                 <div class="result-row"><span>내적 <strong id="dotResult">9</strong></span><span class="result-divider"></span><span>코사인 유사도 <strong id="directionResult">0.789</strong></span></div>
