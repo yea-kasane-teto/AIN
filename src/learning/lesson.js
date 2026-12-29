@@ -2,10 +2,10 @@ import { areaById, areaLessons, areaLink, hasAnchor, lessonById, lessonLink, les
 import { quizzes } from '../data/quizzes.js';
 import { prerequisites } from '../data/prerequisites.js';
 import { assignments } from '../data/assignments.js';
-import { learningArtwork } from '../components/learningTheme.js';
 import { getProgress, observeProgress, saveProgress, updateLesson } from './progress.js';
 import { mountQuiz } from './quiz.js';
 import { mountExperiments } from './experiments.js';
+import { arrangeReadingLabs } from './reading-lab.js';
 
 const anchorFromUrl = () => {
   try { return decodeURIComponent(location.hash.slice(1)); } catch { return '\uFFFD'; }
@@ -16,7 +16,7 @@ function reviewLink(target, anchor, origin, originAnchor) {
   return lessonLink(target, anchor, context);
 }
 
-export function mountLesson(progressText) {
+export async function mountLesson(progressText) {
   const main = document.querySelector('#main-content');
   const area = areaById(document.body.dataset.area);
   const availableLessons = areaLessons(area.id);
@@ -29,7 +29,10 @@ export function mountLesson(progressText) {
   if (!lesson) return;
   const content = document.querySelector('#lessonContent');
 
-  if (area.id === 'base') window.AINBaseLesson.render(content);
+  if (area.id === 'base') {
+    const { renderBaseLesson } = await import('./base/lessons/base-01.js');
+    renderBaseLesson(content);
+  }
   for (const section of content.querySelectorAll('[data-searchable]')) {
     if (!lesson.topics.some((topic) => topic.id === section.id)) {
       section.hidden = true;
@@ -68,8 +71,13 @@ export function mountLesson(progressText) {
 
   const questions = quizzes[lesson.id] || [];
   const task = assignments[lesson.id];
-  const readingAnchors = ['lesson-start', ...lesson.topics.map((topic) => topic.id), 'quiz', 'assignment', 'completion']
-    .filter((id) => hasAnchor(lesson, id));
+  const readingSections = [
+    ['lesson-start', '차시 소개'],
+    ...lesson.topics.map(({ id, title }) => [id, title]),
+    ['quiz', '확인 문제'],
+    ['assignment', '적용 과제'],
+    ['completion', '학습 완료'],
+  ].filter(([id]) => hasAnchor(lesson, id));
   const index = lessons.indexOf(lesson);
   const previous = lessons[index - 1];
   const next = lessons[index + 1];
@@ -82,18 +90,29 @@ export function mountLesson(progressText) {
   main.insertAdjacentHTML('afterbegin', `
     <div class="course-start" id="lesson-start" tabindex="-1">
       <nav class="breadcrumb" aria-label="현재 위치"><a href="./">홈</a><span aria-hidden="true">/</span><a href="${areaLink(area.id)}">${area.title}</a><span aria-hidden="true">/</span><span aria-current="page">${lesson.title}</span></nav>
-      <section class="course-banner hero-slide hero-theme-${area.id}" aria-labelledby="lesson-title">
-        <div class="hero-copy">
-          <p class="lesson-meta">${area.title} ${availableLessons.indexOf(lesson) + 1}차시 · 약 ${lesson.minutes}분 (추정)</p>
-          <h1 id="lesson-title">${lesson.title}</h1>
-          <dl class="lesson-goals"><div><dt>학습 목표</dt><dd>${lesson.goal}</dd></div><div><dt>선수 개념</dt><dd>${lesson.prerequisite}</dd></div></dl>
-        </div>
-        ${learningArtwork(area)}
-      </section>
+      <header class="lesson-intro">
+        <p class="lesson-meta">${area.title} ${availableLessons.indexOf(lesson) + 1}차시 · 약 ${lesson.minutes}분</p>
+        <h1 id="lesson-title">${lesson.title}</h1>
+        <dl class="lesson-goals"><div><dt>학습 목표</dt><dd>${lesson.goal}</dd></div><div><dt>선수 개념</dt><dd>${lesson.prerequisite}</dd></div></dl>
+      </header>
       ${unavailable ? '<p class="storage-message">요청한 차시 또는 소주제를 찾을 수 없어 이 차시의 시작을 열었어요. <a href="./roadmap.html">공개 차시 목록</a></p>' : ''}
       ${params.has('from') && !returnLink ? '<p class="storage-message">원래 학습 위치를 찾을 수 없어요. <a href="./roadmap.html">공개 차시 목록</a>에서 이어서 학습할 수 있어요.</p>' : ''}
-      ${progressText()}
     </div>${returnLink}`);
+  content.insertAdjacentHTML('beforebegin', `
+    <div class="lesson-layout">
+      <aside class="lesson-outline">
+        <p class="outline-heading">이 차시 목차</p>
+        <button type="button" class="outline-toggle" aria-expanded="false" aria-controls="lesson-outline">
+          목차 <span class="outline-current"></span>
+        </button>
+        <nav id="lesson-outline" aria-label="이 차시 목차">
+          ${readingSections.map(([id, label]) => `<a href="#${id}">${label}</a>`).join('')}
+        </nav>
+      </aside>
+    </div>`);
+  const layout = content.previousElementSibling;
+  layout.append(content);
+  const outline = layout.querySelector('.lesson-outline');
   content.querySelectorAll('svg[role="img"][viewBox]').forEach((graph) => {
     const width = Number(graph.getAttribute('viewBox').split(/\s+/)[2]);
     if (width < 400) return;
@@ -106,6 +125,7 @@ export function mountLesson(progressText) {
     frame.append(graph);
   });
   mountExperiments(lesson);
+  arrangeReadingLabs(content);
   content.insertAdjacentHTML('beforeend', `
     <section class="lesson-section" id="quiz"></section>
     ${task ? '<section class="lesson-section assignment" id="assignment"></section>' : ''}
@@ -115,6 +135,7 @@ export function mountLesson(progressText) {
       <p>${questions.length ? '모든 문항에 답하고 해설을 확인하면 정답률에 상관없이 차시를 완료할 수 있어요.' : '위 학습 목표를 확인했다면 차시를 완료 표시할 수 있어요.'}
         완료는 이 차시를 마쳤다는 표시예요. 퀴즈와 다음 차시는 언제든 다시 열 수 있어요.</p>
       <div class="action-row"><button type="button" class="ain-button" id="completeLesson" aria-pressed="false">이 차시 학습 완료</button><span id="completionStatus" role="status"></span></div>
+      ${progressText()}
       <nav class="lesson-pagination" aria-label="이전과 다음 차시">
         <a class="ain-button secondary" href="${previous ? lessonLink(previous) : areaLink(area.id)}">← ${previous ? previous.title : '영역 목록'}</a>
         <a class="ain-button secondary" href="${nextInArea ? lessonLink(next) : areaLink(area.id)}">${nextInArea ? next.title : '영역 목록'} →</a>
@@ -142,7 +163,7 @@ export function mountLesson(progressText) {
     updateLesson(lesson.id, { complete: getProgress().lessons[lesson.id]?.complete !== true });
   });
 
-  setupReadingPosition(lesson, readingAnchors, requestedAnchor);
+  setupReadingPosition(lesson, readingSections.map(([id]) => id), requestedAnchor, outline);
 }
 
 function mountAssignment(section, lesson, task) {
@@ -167,9 +188,12 @@ function mountAssignment(section, lesson, task) {
   refresh();
 }
 
-function setupReadingPosition(lesson, anchors, initialAnchor) {
+function setupReadingPosition(lesson, anchors, initialAnchor, outline) {
   const header = document.querySelector('[data-site-header]');
   const targets = anchors.map((id) => document.getElementById(id)).filter(Boolean);
+  const links = [...outline.querySelectorAll('nav a')];
+  const toggle = outline.querySelector('button');
+  const currentLabel = toggle.querySelector('.outline-current');
   let current = '';
   let frame;
   let anchorScrollY;
@@ -177,6 +201,12 @@ function setupReadingPosition(lesson, anchors, initialAnchor) {
   function setPosition(id) {
     if (id === current) return;
     current = id;
+    links.forEach((link) => {
+      if (link.hash === '#' + id) {
+        link.setAttribute('aria-current', 'location');
+        currentLabel.textContent = link.textContent;
+      } else link.removeAttribute('aria-current');
+    });
     saveProgress((state) => {
       state.last = { lessonId: lesson.id, anchor: id };
       state.lessons[lesson.id] = { ...state.lessons[lesson.id], visited: true };
@@ -201,7 +231,7 @@ function setupReadingPosition(lesson, anchors, initialAnchor) {
     frame = requestAnimationFrame(() => {
       if (window.scrollY === anchorScrollY) return;
       anchorScrollY = undefined;
-      const line = header.getBoundingClientRect().bottom + 26;
+      const line = header.getBoundingClientRect().bottom + toggle.offsetHeight + 26;
       const currentTarget = targets.findLast((element) => element.getBoundingClientRect().top <= line);
       setPosition(currentTarget?.id || 'lesson-start');
     });
@@ -214,5 +244,25 @@ function setupReadingPosition(lesson, anchors, initialAnchor) {
     if (!anchor) moveTo('lesson-start');
     else moveTo(anchor, true);
   });
+  toggle.addEventListener('click', () => {
+    toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') === 'false'));
+  });
+  document.addEventListener('click', (event) => {
+    if (!outline.contains(event.target)) toggle.setAttribute('aria-expanded', 'false');
+  });
+  outline.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !outline.contains(event.relatedTarget)) toggle.setAttribute('aria-expanded', 'false');
+  });
+  outline.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true' && toggle.offsetWidth) {
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.focus();
+    }
+  });
+  links.forEach((link) => link.addEventListener('click', (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    toggle.setAttribute('aria-expanded', 'false');
+    if (link.hash === location.hash) moveTo(link.hash.slice(1), true);
+  }));
   if (!moveTo(initialAnchor)) setPosition('lesson-start');
 }

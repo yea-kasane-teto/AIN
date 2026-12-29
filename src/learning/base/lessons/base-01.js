@@ -1,4 +1,5 @@
-(() => {
+import { updateWeight } from '../../weight-update.js';
+
 const lessonMarkup = `
   <section class="lesson-section" id="concepts" data-searchable aria-labelledby="conceptTitle">
     <div class="section-title-row"><span class="section-index">01</span><div><h3 id="conceptTitle">AI · ML · DL, 무엇이 다를까요?</h3><p>인공지능에서 딥러닝까지, 범위가 점점 좁아지는 계층 구조를 살펴봐요.</p></div></div>
@@ -106,7 +107,7 @@ const lessonMarkup = `
     </div>
   </section>`;
 
-function renderBaseLesson(mount) {
+export function renderBaseLesson(mount) {
   mount.innerHTML = lessonMarkup;
   setupExperiment(mount);
 }
@@ -143,12 +144,7 @@ function setupExperiment(mount) {
     const target = Number(inputs.target.value);
     const weight = Number(inputs.weight.value);
     const rate = Number(inputs.rate.value);
-    const prediction = weight * x;
-    const loss = (prediction - target) ** 2;
-    const gradient = 2 * (prediction - target) * x;
-    const updatedWeight = weight - rate * gradient;
-    const updatedPrediction = updatedWeight * x;
-    const updatedLoss = (updatedPrediction - target) ** 2;
+    const { prediction, loss, updatedWeight, updatedPrediction, updatedLoss } = updateWeight({ x, target, weight, rate });
     const minY = Math.floor(Math.min(0, weight * 6, updatedWeight * 6) / 4) * 4;
     const maxY = Math.ceil(Math.max(8, weight * 6, updatedWeight * 6, target) / 4) * 4;
     const chartY = (value) => 168 - (value - minY) / (maxY - minY) * 142;
@@ -177,6 +173,3 @@ function setupExperiment(mount) {
   Object.values(inputs).forEach((input) => input.addEventListener('input', update));
   update();
 }
-
-window.AINBaseLesson = { render: renderBaseLesson };
-})();

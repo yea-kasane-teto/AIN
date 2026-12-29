@@ -1,6 +1,6 @@
-(() => {
-const renderBaseLesson = window.AINBaseLesson.render;
+import { renderBaseLesson } from './lessons/base-01.js';
 
+(() => {
 const title = 'AI 기초';
 
 function render(root) {
