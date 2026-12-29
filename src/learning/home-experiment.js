@@ -53,6 +53,7 @@ export function mountHomeExperiment(root, lessonHref) {
     slider.focus();
   });
   refresh();
+  document.fonts.ready.then(() => drawPrediction(canvas, result.updatedWeight));
   new ResizeObserver(() => drawPrediction(canvas, result.updatedWeight)).observe(canvas);
 }
 
@@ -88,7 +89,7 @@ function drawPrediction(canvas, updatedWeight) {
   context.lineWidth = 1;
   context.strokeStyle = '#526654';
   context.fillStyle = '#d3dfce';
-  context.font = width < 360 ? '16px system-ui' : '19px system-ui';
+  context.font = `550 ${width < 360 ? 16 : 19}px ${getComputedStyle(canvas).fontFamily}`;
   context.textBaseline = 'middle';
   context.textAlign = 'left';
   context.fillText('예측값', left - 6, 10);

@@ -8,7 +8,11 @@
   --outline-height: 2.55rem;
 }
 
-body { line-height: 1.65; letter-spacing: -.015em; }
+/* Legacy lesson components set individual font shorthands, including SVG labels. */
+body, body * { font-family: var(--font); }
+body { line-height: 1.65; letter-spacing: -.008em; }
+h1, h2, h3, h4 { font-weight: 780; }
+strong, dt { font-weight: 750; }
 h1, h2, h3, .lead, .home-copy p { text-wrap: balance; }
 p, li, dd { text-wrap: pretty; }
 .site-header { background: var(--background); }
@@ -55,7 +59,20 @@ body:is([data-page="about"], [data-page="search"]) main { max-width: calc(var(--
 .lab-link { margin: 0; }
 .mini-readouts dd { font-size: 1.15rem; }
 .mini-readouts strong { color: var(--plot-after); font-weight: 800; }
-.home-area-list strong, .roadmap-title strong { font-size: 1.35rem; }
+.home-area-list strong, .roadmap-title strong { font-size: 1.42rem; font-weight: 780; }
+.home-progress h2 { font-size: 1.55rem; }
+.home-progress [data-home-location], .home-area-list p, .roadmap-title > span {
+  color: #36483c;
+  font-size: 1.08rem;
+  font-weight: 550;
+  line-height: 1.58;
+}
+.home-progress .storage-info, .home-progress-meter p, .area-lesson-count {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.home-progress-meter strong { font-weight: 800; }
+.home-area-list a { gap: .38rem; padding-block: 1rem; }
 .lesson-card-title strong { font-size: 1.12rem; }
 .home-area-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .home-area-list li:nth-child(odd) { border-inline-start: 0; }
@@ -110,7 +127,10 @@ body:is([data-page="about"], [data-page="search"]) main { max-width: calc(var(--
 }
 .lesson-outline nav a { font-size: 1rem; }
 .lesson-intro { max-width: 48rem; }
-.lesson-layout .lesson-content { font-size: 1.08rem; }
+.lesson-layout .lesson-content { font-size: 1.08rem; font-weight: 500; }
+.lesson-content :is(table, caption, td, label, select, input, .dl-caption, .experiment-intro, .experiment-note, .chart-legend, svg text) {
+  font-weight: 520;
+}
 .lesson-content .lesson-section h2 { font-size: clamp(1.55rem, 2.85vw, 2rem); line-height: 1.28; }
 .lesson-content .lesson-section h3 { font-size: 1.3rem; }
 .lesson-content .section-title-row p, .lesson-goals dd { font-size: 1rem; line-height: 1.65; }
