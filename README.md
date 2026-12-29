@@ -1,43 +1,108 @@
-# AIN — AI에 들어가다
+<p align="center">
+  <a href="https://yea-kasane-teto.github.io/AIN/">
+    <img src="./assets/ain-logo.png" width="176" alt="AIN 홈">
+  </a>
+</p>
 
-AI를 처음 만나는 학습자가 기초 개념을 읽고, 모델 계산을 실험하는 교육 웹사이트입니다. 공식 공유 주소는 [AIN GitHub Pages](https://yea-kasane-teto.github.io/AIN/)입니다.
+<h1 align="center">AIN · AI에 들어가다</h1>
 
-AI 기초 1개, 필수 수학 3개, 머신러닝 2개, 딥러닝 5개 차시를 제공합니다. 첫 진입 화면은 홈이며, 여기서 첫 차시를 시작하거나 마지막 소주제로 돌아갈 수 있습니다. 로드맵에서 학습 영역을 누르면 해당 영역의 차시 목록과 진행도를 볼 수 있습니다. 차시별 시간은 설명, 실험과 문제 풀이를 포함한 추정치입니다.
+<p align="center">
+  AI를 처음 배우는 학생을 위한 한국어 학습 사이트입니다.<br>
+  브라우저에서 데이터를 바꾸며 모델의 예측과 오차가 어떻게 달라지는지 그래프로 확인해 보세요.
+</p>
+
+<p align="center">
+  <a href="https://yea-kasane-teto.github.io/AIN/"><strong>AIN 바로가기</strong></a> ·
+  <a href="https://yea-kasane-teto.github.io/AIN/base.html?lesson=base-01">첫 수업 시작하기</a> ·
+  <a href="https://yea-kasane-teto.github.io/AIN/roadmap.html">학습 로드맵</a> ·
+  <a href="https://yea-kasane-teto.github.io/AIN/search.html">개념 검색</a>
+</p>
+
+## 첫 실험 · 학습률을 높이면 오차가 더 줄어들까요?
+
+[가중치 업데이트 실험](https://yea-kasane-teto.github.io/AIN/base.html?lesson=base-01#experiment)에서 모델은 입력값에 가중치를 곱해 정답을 예측합니다. 입력값이 2, 정답이 6, 가중치가 1이면 첫 예측은 2입니다. 이 실험에서는 예측값과 정답의 차이를 제곱해 손실을 구합니다. 처음 손실은 `(2 − 6)² = 16`입니다.
+
+1. 학습률이 `0.05`인 상태에서 **현재 상태를 기준으로 저장** 버튼을 누릅니다.
+2. 다른 값은 그대로 두고 학습률 슬라이더만 `0.30`으로 옮깁니다.
+3. **변경 결과 기록** 버튼을 누르고 두 경우의 예측값과 손실을 비교합니다.
+
+<details>
+<summary>실험 결과와 이유 보기</summary>
+
+| 학습률 | 갱신 후 가중치 | 예측값 | 손실 변화 |
+| ---: | ---: | ---: | ---: |
+| 0.05 | 1.80 | 3.60 | 16.00 → 5.76 |
+| 0.30 | 5.80 | 11.60 | 16.00 → 31.36 |
+
+이 예시에서 정답 6을 정확히 예측하는 가중치는 3입니다. 학습률이 0.30이면 가중치가 1에서 5.80으로 바뀌어 3을 크게 지나칩니다. 그 결과 예측값이 처음보다 정답에서 더 멀어집니다.
+
+</details>
+
+## 학습 로드맵
+
+현재 **4개 영역, 11개 차시**가 공개되어 있습니다. 처음이라면 AI 기초부터 시작하세요. 관심 있는 영역을 선택하면 차시 목록이 열리고, 실험을 선택하면 해당 실습으로 바로 이동합니다.
+
+| 영역 | 차시 | 주요 개념 | 직접 해 보는 실험 |
+| --- | ---: | --- | --- |
+| [AI 기초](https://yea-kasane-teto.github.io/AIN/roadmap.html#area-base) | 1 | AI·머신러닝·딥러닝의 관계, 데이터와 학습 | [학습률에 따른 손실 비교](https://yea-kasane-teto.github.io/AIN/base.html?lesson=base-01#experiment) |
+| [필수 수학](https://yea-kasane-teto.github.io/AIN/roadmap.html#area-math) | 3 | 벡터와 행렬, 텐서, 미분, 확률과 분산 | [내적과 코사인 유사도 비교](https://yea-kasane-teto.github.io/AIN/math.html?lesson=math-01#vectors) |
+| [머신러닝](https://yea-kasane-teto.github.io/AIN/roadmap.html#area-ml) | 2 | 선형회귀, 평균제곱오차, 경사하강법 | [공부 시간과 점수로 예측 직선 만들기](https://yea-kasane-teto.github.io/AIN/machine-learning.html?lesson=ml-02#patterns) |
+| [딥러닝](https://yea-kasane-teto.github.io/AIN/roadmap.html#area-dl) | 5 | 신경망, 순전파와 역전파, 최적화, 일반화 | [역전파와 가중치 갱신 살펴보기](https://yea-kasane-teto.github.io/AIN/deep-learning.html?lesson=dl-03#backprop) |
+
+차시별 예상 시간은 설명 읽기, 실험, 문제 풀이를 포함해 약 9~19분입니다. 로드맵의 **대표 모델**과 **심화 학습**은 준비 중입니다.
+
+## 학습 기능
+
+- **검색과 복습** · [역전파](https://yea-kasane-teto.github.io/AIN/search.html?q=역전파)처럼 궁금한 개념을 검색하면 해당 소주제로 이동할 수 있습니다. 필요한 선수 개념을 읽고 원래 위치로 돌아올 수도 있습니다.
+- **확인 문제와 해설** · 문제가 있는 차시에서는 모든 문항에 답하고 해설을 확인하면 정답률과 관계없이 학습 완료를 표시할 수 있습니다. 틀린 문제에는 관련 개념으로 돌아가는 링크가 표시됩니다.
+- **적용 과제** · 실험 조건을 바꾼 뒤 결과를 자신의 말로 설명하고 자기 점검 기준과 비교합니다. 과제 완료 여부는 차시 진도와 별도로 기록됩니다.
+- **이어서 학습하기** · 홈에서 마지막으로 읽던 소주제를 다시 열고, 로드맵에서 영역별 완료 차시를 확인할 수 있습니다.
+
+학습 위치, 완료 여부, 퀴즈 응답과 해설 확인 여부, 과제 기록, 선형회귀 입력 데이터는 브라우저의 `localStorage`에 저장됩니다. 다른 기기나 브라우저로 자동 동기화되지 않으며, 사이트 데이터를 삭제하면 기록도 사라집니다.
 
 ## 로컬 실행
 
-저장소 루트에서 정적 서버를 실행한 뒤 브라우저에서 `http://127.0.0.1:8000/`에 접속합니다. 이 사이트는 ES 모듈을 사용합니다.
+AIN은 HTML, CSS, JavaScript로 만든 정적 웹사이트입니다. 별도의 빌드나 패키지 설치 없이 Python 3으로 실행할 수 있습니다.
 
 ```sh
+git clone https://github.com/yea-kasane-teto/AIN.git
+cd AIN
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-선형회귀 계산과 실험 데이터 연동은 Node.js로 검증할 수 있습니다.
+브라우저에서 [http://127.0.0.1:8000/](http://127.0.0.1:8000/)을 엽니다. JavaScript ES 모듈을 불러오려면 HTTP 서버를 통해 접속하세요. Windows에서 `python` 명령을 찾을 수 없다면 마지막 줄의 `python`을 `py`로 바꾸세요.
+
+### 선형회귀 검증
+
+Node.js가 설치된 환경에서 아래 명령으로 예측값 계산, 실험 간 데이터 공유, 손실 수렴, 일시정지와 초기화, 예외 입력 처리를 확인할 수 있습니다.
 
 ```sh
 node scripts/verify-ml.cjs
 ```
 
-## 차시 주소와 학습 기록
+## 프로젝트 구조
 
-- 차시 주소에는 안정적인 ID를 사용합니다. 예를 들어 `deep-learning.html?lesson=dl-03#backprop`은 역전파 설명을 직접 엽니다. 이전 영역 주소와 기존 소주제 앵커로도 접속할 수 있습니다.
-- GitHub Pages의 `/AIN/` 아래에서는 저장소의 `404.html`이 홈과 로드맵을 안내합니다. 기존 `/AIN-main/`은 이 프로젝트가 관리하는 배포 경로 밖입니다. Pages 워크플로는 `main`을 배포합니다.
-- 마지막 소주제, 완료, 퀴즈 응답과 해설 확인, 적용 과제를 브라우저에 따로 저장합니다. 재시도를 시작하면 그 차시의 지난 응시를 초기화하며, 다시 제출할 때 새 결과를 저장합니다.
-- 이전 AI 기초 완료 기록은 같은 차시로 이어집니다. 이전 수학·머신러닝·딥러닝 완료는 영역 기록으로 표시하며 개별 차시는 학습자가 완료를 표시합니다. 선형회귀에서 입력한 기존 데이터도 이어집니다.
+| 경로 | 역할 |
+| --- | --- |
+| [index.html](./index.html) · [roadmap.html](./roadmap.html) · [search.html](./search.html) | 홈, 학습 로드맵, 전체 검색 |
+| [src/site.js](./src/site.js) | 공통 메뉴를 구성하고 페이지별 기능을 실행하는 진입점 |
+| [src/data/](./src/data/) | 차시와 소주제 목록, 선수 개념, 퀴즈, 적용 과제 |
+| [src/learning/](./src/learning/) | 차시 화면, 영역별 실험, 결과 비교, 진도 저장 |
+| [src/styles/](./src/styles/) · [assets/](./assets/) | 반응형 스타일, 로고, 글꼴 |
+| [deploy-pages.yml](./.github/workflows/deploy-pages.yml) | `main` 브랜치에 변경 사항을 푸시하면 GitHub Pages에 배포 |
 
-## 구조
+로드맵, 검색, 진도 계산은 같은 차시 목록을 사용합니다. 차시를 추가할 때는 [curriculum.js](./src/data/curriculum.js)에 차시와 소주제를 등록하고, 소주제 ID를 본문 섹션의 `id`와 일치시킵니다. 예를 들어 `deep-learning.html?lesson=dl-03#backprop`에서 `dl-03`은 차시, `backprop`은 역전파 설명이 있는 섹션입니다.
 
-```text
-AIN/
-├── assets/                 # 로고와 정적 자산
-├── index.html              # 학습 시작과 이어보기
-├── roadmap.html            # 영역과 차시 목록
-├── search.html             # 공개 소주제 검색
-└── src/
-    ├── data/               # 차시·소주제, 선수 개념, 퀴즈와 적용 과제
-    ├── learning/           # 공통 차시 화면·기록·검색과 영역별 실험
-    ├── styles/             # 반응형 공통 스타일과 실험 스타일 연결
-    └── site.js             # 전역 탐색, 홈, 로드맵과 검색 시작점
-```
+<details>
+<summary>기존 링크와 학습 기록 호환성</summary>
 
-메뉴, 로드맵, 검색, 진행도는 `src/data/curriculum.js`의 목록을 공유합니다. 소주제 ID는 영역 페이지 내 본문 앵커와 일치해야 합니다.
+- 공식 배포 경로는 `/AIN/`입니다. 이전 `/AIN-main/` 경로는 이 저장소의 배포 범위에 포함되지 않습니다. `/AIN/` 아래에서 페이지를 찾지 못하면 [404.html](./404.html)이 홈과 로드맵을 안내합니다.
+- 영역 페이지에 차시 ID 없이 기존 소주제 앵커로 접속하면 해당 소주제가 있는 차시가 열립니다.
+- 기존 AI 기초 완료 기록은 첫 차시에 이어집니다. 수학·머신러닝·딥러닝의 이전 완료 기록은 영역 단위로 표시되며, 분리된 차시마다 완료 여부를 새로 표시할 수 있습니다.
+- 퀴즈에서 **다시 풀기**를 누르면 해당 차시의 이전 응답이 초기화되고, 다시 제출하면 새 결과가 저장됩니다.
+
+</details>
+
+## 제작자
+
+[김세현 · 나상효](https://yea-kasane-teto.github.io/AIN/about.html)
