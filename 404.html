@@ -5,14 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>페이지를 찾을 수 없어요 | AIN</title>
-  <link rel="stylesheet" href="/AIN/src/styles/site.css">
+  <link rel="icon" type="image/png" href="/AIN/assets/ain-logo.png">
+  <link rel="stylesheet" href="/AIN/src/styles/site.css?v=experiment-notebook">
 </head>
-<body>
-  <main class="site-width">
-    <h1>페이지를 찾을 수 없어요</h1>
-    <p>주소가 바뀌었거나 요청한 페이지가 없어요. 홈 또는 학습 로드맵에서 차시를 다시 찾을 수 있어요.</p>
-    <a class="ain-button" href="/AIN/">AIN 홈</a>
-    <a class="ain-button secondary" href="/AIN/roadmap.html">학습 로드맵</a>
+<body data-page="missing">
+  <header class="site-header">
+    <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
+    <div class="top-inner">
+      <a class="ain-brand" href="/AIN/" aria-label="AIN 홈"><img src="/AIN/assets/ain-logo.png" alt="AIN" width="64" height="36"></a>
+      <nav class="global-links" aria-label="전체 메뉴">
+        <a href="/AIN/roadmap.html">학습 로드맵</a>
+        <a href="/AIN/search.html"><span class="search-icon" aria-hidden="true"></span>검색</a>
+      </nav>
+    </div>
+  </header>
+  <main class="site-width" id="main-content" tabindex="-1">
+    <div class="missing-page">
+      <h1>페이지를 찾을 수 없어요</h1>
+      <p class="lead">주소를 확인하거나 학습 로드맵에서 차시를 찾아보세요.</p>
+      <div class="action-row">
+        <a class="ain-button" href="/AIN/">AIN 홈</a>
+        <a class="ain-button secondary" href="/AIN/roadmap.html">학습 로드맵</a>
+      </div>
+    </div>
   </main>
+  <footer class="ain-footer"><a href="/AIN/">AIN</a><a href="/AIN/about.html">사이트 소개</a></footer>
 </body>
 </html>

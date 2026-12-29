@@ -14,7 +14,7 @@ export function mountSearch(root) {
   });
   root.innerHTML = `
     <form class="study-search" role="search" aria-label="전체 학습 검색">
-      <label for="all-search">전체 학습 검색</label>
+      <label class="visually-hidden" for="all-search">전체 학습 검색</label>
       <div class="search-actions">
         <input id="all-search" type="search" name="q" placeholder="예: 역전파, 벡터 내적" autocomplete="off">
         <button type="submit" class="ain-button">검색</button>
@@ -22,26 +22,33 @@ export function mountSearch(root) {
       </div>
     </form>
     <p class="search-status muted" role="status"></p>
+    <div class="search-examples">
+      <h2>이런 개념을 찾아보세요</h2>
+      ${['학습률', '벡터 내적', '선형회귀', '역전파'].map((term) =>
+        `<a href="?q=${encodeURIComponent(term)}">${term}</a>`).join('')}
+    </div>
     <ol class="search-results"></ol>`;
   const form = root.querySelector('form');
   const input = form.elements.q;
   const status = root.querySelector('.search-status');
   const results = root.querySelector('ol');
+  const examples = root.querySelector('.search-examples');
 
   function render() {
     const words = normalize(input.value).split(/\s+/).filter(Boolean);
+    examples.hidden = words.length > 0;
     const matches = words.length ? index.flatMap((entry) => {
       if (!words.every((word) => entry.words.includes(word))) return [];
       const rank = words.reduce((sum, word) => sum + (entry.title.includes(word) ? 3 : entry.content.includes(word) ? 1 : 0), 0);
       return [{ ...entry, rank }];
     }).sort((left, right) => right.rank - left.rank) : [];
-    status.textContent = words.length ? `소주제 ${matches.length}개` : '공개 차시의 제목, 설명, 키워드를 찾아요.';
+    status.textContent = words.length ? `소주제 ${matches.length}개` : '배우고 싶은 개념의 이름이나 키워드를 입력해 보세요.';
     results.innerHTML = matches.map((entry) => `
-      <li><p class="muted">${entry.area.title} → ${entry.lesson.title}</p>
-        <a href="${lessonLink(entry.lesson, entry.topic.id)}">${entry.topic.title}</a>
+      <li><h2><a href="${lessonLink(entry.lesson, entry.topic.id)}">${entry.topic.title}</a></h2>
+        <p class="search-result-context">${entry.area.title} · ${entry.lesson.title}</p>
         <p>${entry.topic.description}</p></li>`).join('');
     if (words.length && !matches.length) {
-      results.innerHTML = '<li>검색어를 줄이거나 다른 단어로 다시 검색해 보세요. <a href="./roadmap.html">전체 차시 보기</a></li>';
+      results.innerHTML = '<li class="search-empty"><h2>일치하는 소주제가 없어요</h2><p>검색어를 줄이거나 다른 단어로 찾아보세요.</p><a href="./roadmap.html">전체 차시 보기</a></li>';
     }
   }
 
