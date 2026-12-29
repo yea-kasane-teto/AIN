@@ -181,9 +181,7 @@ body:is([data-page="about"], [data-page="search"]) main { max-width: calc(var(--
   color: var(--ink);
 }
 .lesson-content .dl-training-loop strong::before { color: var(--accent); }
-.lesson-content .question label:has(input:checked) { background: var(--accent-soft); border-radius: .32rem; }
-.lesson-content .question label { padding: .4rem; gap: .55rem; }
-.lesson-content :is(input[type="radio"], input[type="checkbox"]) { width: .95rem; height: .95rem; flex: none; }
+.lesson-content input[type="checkbox"] { width: .95rem; height: .95rem; flex: none; }
 .lesson-content .experiment-comparison { padding: .8rem; }
 .lesson-content .comparison-values > div { padding: .5rem; }
 .lesson-content .comparison-values dd { font-variant-numeric: tabular-nums; }
