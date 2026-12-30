@@ -20,7 +20,6 @@ function siteNav() {
       </a>
       <nav class="global-links" aria-label="전체 메뉴">
         <a href="./roadmap.html"${page === 'roadmap' ? ' aria-current="page"' : ''}>학습 로드맵</a>
-        <a href="./about.html"${page === 'about' ? ' aria-current="page"' : ''}>소개</a>
         <a href="./search.html"${page === 'search' ? ' aria-current="page"' : ''}><span class="search-icon" aria-hidden="true"></span>검색</a>
       </nav>
     </div>`;
@@ -50,7 +49,6 @@ function mountHome() {
         <a class="ain-button ts-button" data-home-action href="${lessonLink(firstLesson)}">처음 시작하기</a>
       </div>
       <a class="jump-lab" href="#lab" aria-label="학습률 실험으로 이동"></a>
-      <button class="motion-toggle" type="button" hidden></button>
     </section>
     <section class="mini-lab" id="lab" data-home-experiment aria-labelledby="home-lab-title"></section>
     <section class="home-progress" aria-labelledby="home-progress-title">

@@ -3,6 +3,8 @@
 @import url("./base.css");
 @import url("./team.css");
 @import url("./lab-stage.css");
+@import url("./surfaces.css");
+@import url("./lesson-visuals.css");
 
 .site-header { background: var(--night); border-bottom: 0; }
 .site-header .ain-brand img {
@@ -33,7 +35,10 @@
   border-radius: var(--radius);
   font-weight: 600;
 }
-.ain-button.secondary, .lesson-content .button-secondary { border-color: var(--field); }
+.lesson-pagination .ain-button:first-child { background: #e6edf6; color: #304766; }
+.lesson-pagination .ain-button:first-child:hover { background: #d6e2f2; }
+.lesson-pagination .ain-button:last-child { background: var(--accent); color: white; }
+.lesson-pagination .ain-button:last-child:hover { background: var(--accent-hover); }
 .ain-button:active, button:enabled:active { transform: translateY(1px); }
 button:disabled { cursor: default; }
 
@@ -89,7 +94,7 @@ body[data-page=home] main:has(.home-hero) {
   font-size: .96rem;
 }
 .home-copy .ts-button:hover { background: var(--orbit-mint); }
-.jump-lab, .motion-toggle {
+.jump-lab {
   position: absolute;
   display: grid;
   place-items: center;
@@ -109,21 +114,7 @@ body[data-page=home] main:has(.home-hero) {
   border: solid currentColor;
   border-width: 0 1.5px 1.5px 0;
 }
-.motion-toggle { right: max(var(--gutter), (100% - var(--content))/2); }
-.motion-toggle::before {
-  content: "";
-  width: 12px;
-  height: 14px;
-  border-inline: 3px solid currentColor;
-}
-.motion-toggle[data-paused=true]::before {
-  width: 0;
-  height: 0;
-  border: solid transparent;
-  border-width: 8px 0 8px 13px;
-  border-left-color: currentColor;
-}
-.jump-lab:hover, .motion-toggle:hover { color: var(--light); }
+.jump-lab:hover { color: var(--light); }
 @media (prefers-reduced-motion: no-preference) {
   html:has(body[data-page=home]) { scroll-behavior: smooth; }
 }
@@ -263,26 +254,26 @@ body[data-page=home] main > section:not(.home-hero, .home-team) {
 .lesson-goals dt, .lesson-goals dd { line-height: 1.55; }
 .lesson-outline .outline-toggle {
   padding-inline: 16px;
-  background: var(--background);
-  border-block: 1px solid var(--border);
+  background: var(--panel);
+  border: 0;
   color: var(--ink);
   gap: 16px;
 }
 .outline-current { color: var(--muted); }
 .lesson-outline .outline-toggle:hover { color: var(--accent); }
-.lesson-outline nav a { min-height: 44px; }
+.lesson-outline nav { border: 0; }
+.lesson-outline nav a { min-height: 44px; border: 0; }
+.lesson-outline nav a[aria-current] { background: var(--action-soft); }
 .lesson-layout .lesson-content { font-size: 1.04rem; line-height: 1.75; }
 .lesson-content .lesson-section { margin-bottom: clamp(36px, 5vw, 72px); padding-top: 32px; }
 .lesson-content .lesson-section h2 { font-weight: 650; font-size: clamp(1.5rem, 2.5vw, 2rem); }
 .lesson-content .lesson-section h3 { font-size: 1.3rem; }
 .lesson-content .feature-card h4 span { white-space: nowrap; min-width: max-content; }
-.lesson-content .hierarchy-ml { background: var(--accent-soft); }
 .lesson-content .hierarchy-dl { background: var(--accent); }
-.lesson-content :is(.hierarchy-ai, .hierarchy-ml, .hierarchy-dl) { border-color: var(--field); }
 .lesson-content .chart-grid { stroke: var(--border); }
 .lesson-content :is(.chart-axis, .chart-line-before) { stroke: var(--field); }
 .lesson-content .chart-target { fill: var(--plot-target); }
-.lesson-content :is(select, input[type=number]) { border-color: var(--field); min-height: 44px; }
+.lesson-content :is(select, input[type=number]) { border: 0; background: var(--action-soft); min-height: 44px; }
 .lesson-content input[type=range] { min-height: 44px; }
 .lesson-content .control-row output { white-space: nowrap; }
 .lesson-content :is(.metric, .shape-item, .comparison-values > div) { padding: 12px; }
@@ -292,7 +283,7 @@ body[data-page=home] main > section:not(.home-hero, .home-team) {
 .lesson-content .hierarchy-table-wrap h4::before { border-radius: var(--radius); }
 .reading-lab .result-metrics:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .lesson-content .experiment-comparison .action-row { display: grid; grid-template-columns: minmax(0, 1fr); }
-.lesson-content .assignment details { border: 0; border-block: 1px solid var(--border); border-radius: 0; background: transparent; }
+.lesson-content .assignment details { border: 0; background: var(--accent-soft); }
 .lesson-content .assignment details[open] p { margin-top: 12px; }
 .lesson-content .reading-step .dl-supplement > summary { padding: 12px 16px; }
 .lesson-content #summary { padding: clamp(20px, 3vw, 44px); background: var(--accent-soft); border: 0; }
@@ -307,7 +298,7 @@ body:is([data-page=search], [data-page=about], [data-page=missing]) main {
   padding-top: clamp(44px, 7vw, 112px);
 }
 body[data-page=search] .page-heading { margin-bottom: var(--space-lg); }
-.study-search input { min-height: 52px; padding-inline: 16px; border: 2px solid var(--field); }
+.study-search input { min-height: 52px; padding-inline: 16px; border: 0; background: var(--action-soft); }
 .study-search input::placeholder { color: var(--muted); }
 .search-examples, .search-results:not(:empty) { margin-top: 32px; border-top: 2px solid var(--ink); }
 .search-examples h2 { margin-bottom: 8px; font-size: 1.2rem; }

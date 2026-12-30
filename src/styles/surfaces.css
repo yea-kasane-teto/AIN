@@ -1,0 +1,44 @@
+/* Lesson surfaces and controls */
+.lesson-content :is(.section-index, .concept-label strong, .example-chips span, .feature-flow span,
+  .hierarchy-panel, .hierarchy-ai, .hierarchy-ml, .hierarchy-dl, .metric, .control-row, .controls-panel,
+  .experiment-equation, .experiment-intro, .vector-field, .formula-block, .shape-item, .ml-flow > span, .ml-chart,
+  .dl-network-svg, .dl-activation-svg, .dl-formula, .dl-activation-readout, .dl-value-chip, .dl-output-card,
+  .dl-training-loop li, .dl-recap, .dl-table-wrap, .hierarchy-table, th, td) {
+  border: 0;
+}
+.lesson-content :is(.hierarchy-panel, .chart-wrap, .graph-wrap, .descent-chart-wrap, .ml-chart,
+  .dl-network-svg, .dl-activation-svg, .definition-card, .feature-card, .pipeline-step, .dl-training-loop li,
+  .concept-card, .shape-card, .ml-panel, .dl-recap) {
+  background: var(--panel);
+}
+.lesson-content :is(.definition-card, .feature-card, .pipeline-step, .callout,
+  .formula-strip, .prerequisite, .mission, .ml-note, .dl-takeaway) { border-inline-start: 0; }
+.lesson-content :is(.example-chips span, .feature-flow span, .shape-item, .control-row, .hierarchy-ai) {
+  background: var(--surface);
+}
+.lesson-content :is(.controls-panel, .formula-block, .dl-formula, .dl-value-chip, .dl-output-card,
+  .dl-activation-readout, .ml-flow > span, .experiment-equation) { background: var(--accent-soft); }
+.lesson-content :is(.hierarchy-ml, .concept-label strong, .dl-supplement > summary) {
+  background: var(--action-soft);
+  color: var(--accent-hover);
+}
+.lesson-content :is(.dl-supplement > summary, .assignment summary):hover { background: var(--action-hover); }
+.lesson-content .dl-supplement[open] > summary { border-bottom: 0; }
+.lesson-content .dl-worked-example { background: var(--mint-soft); }
+.lesson-content .dl-worked-example .dl-formula { background: var(--surface); }
+
+/* Let comparisons and paired vectors use consistent, labeled color pairs. */
+.lesson-content :is(.metric, .comparison-values > div) { background: var(--panel); }
+.lesson-content :is(.result-metrics .metric:nth-child(even), .comparison-values > div + div, .field-b) {
+  background: var(--mint-soft);
+}
+.lesson-content .field-a { background: var(--action-soft); }
+.lesson-content .vector-field input[type=number] { background: var(--surface); }
+.lesson-content .vector-field > span:first-child { color: var(--ink); }
+
+.lesson-content table thead th { background: var(--action-soft); }
+.lesson-content tbody tr:nth-child(odd) > :is(th, td) { background: var(--panel); }
+.lesson-content tbody tr:nth-child(even) > :is(th, td) { background: var(--surface); }
+.lesson-content .ml-prediction input { display: block; margin-top: 4px; padding-inline: 10px; }
+.lesson-content .ml-table-wrap td button { border: 0; color: #922f21; background: #ffe6df; }
+.lesson-content .ml-table-wrap td button:hover { background: #ffcec2; }

@@ -3,7 +3,6 @@
 export function mountOrbit(hero) {
   const canvas = hero.querySelector('canvas');
   const context = canvas.getContext('2d');
-  const toggle = hero.querySelector('.motion-toggle');
   if (!context) return;
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -94,8 +93,6 @@ export function mountOrbit(hero) {
 
   function sync() {
     cancelAnimationFrame(frame);
-    toggle.setAttribute('aria-label', paused ? '애니메이션 재생' : '애니메이션 일시정지');
-    toggle.dataset.paused = paused;
     if (inView && !document.hidden && !paused) frame = requestAnimationFrame(animate);
   }
 
@@ -106,8 +103,6 @@ export function mountOrbit(hero) {
     pointer.active = true;
   });
   hero.addEventListener('pointerleave', () => { pointer.active = false; });
-  toggle.hidden = false;
-  toggle.addEventListener('click', () => { paused = !paused; sync(); });
   motion.addEventListener('change', () => { paused = motion.matches; sync(); });
   document.addEventListener('visibilitychange', sync);
   new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); }).observe(hero);

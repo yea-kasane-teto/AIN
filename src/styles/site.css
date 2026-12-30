@@ -156,7 +156,7 @@
     min-height: 44px;
     max-width: 100%;
     padding: 9px 15px;
-    border: 1px solid var(--accent);
+    border: 0;
     border-radius: var(--radius);
     background: var(--accent);
     color: #fff;
@@ -169,18 +169,16 @@
   }
   .ain-button:hover, body[data-page="lesson"] .button:hover { background: var(--accent-hover); color: #fff; }
   .ain-button.secondary, body[data-page="lesson"] .button-secondary {
-    background: transparent;
-    color: var(--accent);
-    border-color: #83917f;
+    background: var(--action-soft);
+    color: var(--accent-hover);
   }
   .ain-button.secondary:hover, body[data-page="lesson"] .button-secondary:hover {
-    background: var(--accent-soft);
+    background: var(--action-hover);
     color: var(--accent-hover);
   }
   .ain-button:disabled, body[data-page="lesson"] .button:disabled {
-    background: #dee1d8;
-    border-color: #b5b9af;
-    color: #535b52;
+    background: #e5e8ef;
+    color: var(--muted);
     opacity: 1;
   }
   .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block: 16px; }

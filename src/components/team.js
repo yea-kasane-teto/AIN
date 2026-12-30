@@ -61,7 +61,6 @@ export function teamSection() {
       <div class="team-inner">
         ${teamBackdrop()}
         <h2 id="team-title">AIN을 만든 사람들</h2>
-        <p class="team-intro">나상효와 김세현은 AI를 처음 배우는 학생들이 수식에 숫자를 넣어 보고 그래프가 어떻게 달라지는지 바로 확인할 수 있도록 AIN을 함께 만들었어요.</p>
         <div class="team-groups">
           ${profiles('개발자', developers)}
           ${profiles('GitHub 조직', organizations)}
