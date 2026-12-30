@@ -62,6 +62,7 @@ const labels = {
   'gradient-descent': '경사하강법', backprop: '역전파',
   convolution: '합성곱', pooling: '풀링',
   recurrence: '은닉 상태', 'long-dependency': '장기 의존성',
+  gates: '게이트', 'long-memory': '기억 유지',
 };
 
 function mountSequence(steps, intro) {
