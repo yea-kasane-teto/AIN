@@ -1,5 +1,5 @@
 import { assignments } from './assignments.js';
-import { quizzes } from './quizzes.js';
+import { summaries } from './summaries.js';
 
 const topic = (id, title, description, keywords = '') => ({ id, title, description, keywords });
 
@@ -112,15 +112,17 @@ export const lessonById = (id) => lessons.find((lesson) => lesson.id === id);
 export const areaLessons = (id) => lessons.filter((lesson) => lesson.areaId === id);
 export const areaLink = (id) => './roadmap.html#area-' + id;
 
+export const lessonAnchor = (anchor) => anchor === 'quiz' ? 'summary' : anchor;
+
 export function lessonLink(lesson, anchor = '', context = new URLSearchParams()) {
   const query = new URLSearchParams({ lesson: lesson.id });
   for (const [key, value] of context) query.append(key, value);
-  return './' + areaById(lesson.areaId).file + '?' + query + (anchor ? '#' + encodeURIComponent(anchor) : '');
+  return './' + areaById(lesson.areaId).file + '?' + query + (anchor ? '#' + encodeURIComponent(lessonAnchor(anchor)) : '');
 }
 
 export function hasAnchor(lesson, anchor) {
   return ['', 'lesson-start', 'completion'].includes(anchor) ||
-    (anchor === 'quiz' && Boolean(quizzes[lesson.id]?.length)) ||
+    (lessonAnchor(anchor) === 'summary' && Boolean(summaries[lesson.id]?.length)) ||
     (anchor === 'assignment' && Boolean(assignments[lesson.id])) ||
     lesson.topics.some((item) => item.id === anchor);
 }

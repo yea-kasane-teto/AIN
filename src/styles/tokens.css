@@ -1,0 +1,43 @@
+/* Hallmark · AIN · visual learning · v2.0.0 */
+:root {
+  --ink: #212235;
+  --muted: #595e71;
+  --background: #fefeff;
+  --surface: #fefeff;
+  --border: #d9dce5;
+  --field: #737989;
+  --accent: #265fb9;
+  --accent-hover: #12478c;
+  --accent-soft: #eff5fd;
+  --focus: #b44919;
+  --highlight: #ffedbd;
+  --result: #a83e26;
+  --plot-before: var(--field);
+  --plot-target: #d6503a;
+  --night: #1c1d2e;
+  --light: #fbfbff;
+  --light-muted: #c9ccdf;
+  --orbit-blue: #61a2ff;
+  --orbit-aqua: #56d0e3;
+  --orbit-mint: #56dbb7;
+  --orbit-gold: #ffcc71;
+  --orbit-coral: #ff775f;
+  --orbit-rose: #f879ac;
+  --orbit-iris: #a09aff;
+  --teal: #118576;
+  --violet: #7966c6;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --radius: 6px;
+  --header-height: 72px;
+  --outline-height: 48px;
+  --content: 1180px;
+  --gutter: clamp(20px, 6vw, 88px);
+  --site-max: calc(var(--content) + 2 * var(--gutter));
+  --measure: 40rem;
+  font-size: clamp(100%, .92rem + .24vw, 118.75%);
+}
+@media (max-width: 760px) {
+  :root { --header-height: 60px; }
+}

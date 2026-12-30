@@ -13,9 +13,9 @@ export function mountHomeExperiment(root, lessonHref) {
       <figcaption><span class="legend-before">학습 전</span><span class="legend-after">학습 후</span><span class="legend-target">정답 (${example.x}, ${example.target})</span></figcaption>
     </figure>
     <div class="mini-controls">
+      <span id="home-rate-help">학습률은 한 번에 가중치를 얼마나 크게 바꿀지 정해요.</span>
       <div class="mini-rate"><label for="home-rate">학습률</label><output for="home-rate"></output></div>
       <input id="home-rate" type="range" min="0.01" max="0.40" step="0.01" value="0.05" aria-describedby="home-rate-help">
-      <span id="home-rate-help" class="visually-hidden">학습률은 한 번에 가중치를 얼마나 크게 바꿀지 정해요.</span>
       <dl class="mini-readouts" aria-live="polite" aria-atomic="true">
         <div><dt>예측값</dt><dd data-prediction></dd></div>
         <div><dt>손실</dt><dd data-loss></dd></div>
@@ -53,6 +53,7 @@ export function mountHomeExperiment(root, lessonHref) {
     slider.focus();
   });
   refresh();
+  document.fonts.ready.then(() => drawPrediction(canvas, result.updatedWeight));
   new ResizeObserver(() => drawPrediction(canvas, result.updatedWeight)).observe(canvas);
 }
 
@@ -85,10 +86,12 @@ function drawPrediction(canvas, updatedWeight) {
     context.stroke();
   }
 
+  const style = getComputedStyle(canvas);
+  const color = (name) => style.getPropertyValue(name).trim();
   context.lineWidth = 1;
-  context.strokeStyle = '#526654';
-  context.fillStyle = '#d3dfce';
-  context.font = width < 360 ? '16px system-ui' : '19px system-ui';
+  context.strokeStyle = color('--plot-line');
+  context.fillStyle = color('--plot-muted');
+  context.font = `550 ${width < 360 ? 14 : 16}px ${style.fontFamily}`;
   context.textBaseline = 'middle';
   context.textAlign = 'left';
   context.fillText('예측값', left - 6, 10);
@@ -105,30 +108,30 @@ function drawPrediction(canvas, updatedWeight) {
   }
   context.fillText('입력값', (left + right) / 2, bottom + 40);
 
-  context.strokeStyle = '#c5d0c2';
+  context.strokeStyle = color('--plot-before');
   context.lineWidth = 2;
   context.setLineDash([6, 5]);
   line(x(0), y(0), x(2.5), y(example.weight * 2.5));
   context.setLineDash([]);
-  context.strokeStyle = '#c5ed84';
+  context.strokeStyle = color('--plot-after');
   context.lineWidth = 3;
   const end = Math.min(2.5, 16 / updatedWeight);
   line(x(0), y(0), x(end), y(updatedWeight * end));
 
   const predictionY = y(example.x * updatedWeight);
-  context.strokeStyle = '#ffc68b';
+  context.strokeStyle = color('--plot-target');
   context.lineWidth = 2;
   context.setLineDash([3, 4]);
   line(x(example.x), predictionY, x(example.x), y(example.target));
   context.setLineDash([]);
-  context.fillStyle = '#c5ed84';
+  context.fillStyle = color('--plot-after');
   context.beginPath();
   context.arc(x(example.x), predictionY, 6, 0, Math.PI * 2);
   context.fill();
 
-  context.strokeStyle = '#ffc68b';
+  context.strokeStyle = color('--plot-target');
   context.lineWidth = 3;
-  context.fillStyle = '#25392b';
+  context.fillStyle = color('--surface');
   context.beginPath();
   context.arc(x(example.x), y(example.target), 5, 0, Math.PI * 2);
   context.fill();

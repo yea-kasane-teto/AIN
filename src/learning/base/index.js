@@ -1,4 +1,5 @@
 import { renderBaseLesson } from './lessons/base-01.js';
+import { lessonSummary } from '../summary.js';
 
 (() => {
 const title = 'AI 기초';
@@ -48,7 +49,7 @@ function render(root) {
               <a href="#features" data-nav-section="features"><span class="nav-number">02</span><span>특징을 찾는 방법</span></a>
               <a href="#pipeline" data-nav-section="pipeline"><span class="nav-number">03</span><span>AI가 배우는 과정</span></a>
               <a href="#experiment" data-nav-section="experiment"><span class="nav-number">04</span><span>가중치 업데이트 실험</span></a>
-              <a href="#quiz" data-nav-section="quiz"><span class="nav-number">05</span><span>이해 확인 퀴즈</span></a>
+              <a href="#summary" data-nav-section="summary"><span class="nav-number">05</span><span>핵심 정리</span></a>
             </nav>
             <div class="sidebar-note"><span class="note-icon" aria-hidden="true">✳</span><p>새 단원도 <strong>base-02</strong>, <strong>base-03</strong>처럼 독립 모듈로 이어집니다.</p></div>
           </aside>
@@ -63,6 +64,7 @@ function render(root) {
 
   const content = root.querySelector('#lessonContent');
   renderBaseLesson(content, updateProgress.bind(null, root));
+  content.insertAdjacentHTML('beforeend', lessonSummary('base-01'));
   setupSearch(root);
   updateProgress(root);
 }
