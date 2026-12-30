@@ -59,12 +59,36 @@ const lessonMarkup = `
     <div class="callout"><span aria-hidden="true">✳</span><span>이 차이는 대표적인 경향을 설명해요. 실제 머신러닝에서도 특징을 자동으로 만들 수 있고, 딥러닝에서도 데이터 준비와 설계는 여전히 중요해요.</span></div>
   </section>
 
-  <section class="lesson-section" id="pipeline" data-lab-intro data-searchable aria-labelledby="pipelineTitle">
+  <section class="lesson-section" id="pipeline" data-searchable aria-labelledby="pipelineTitle">
     <div class="section-title-row"><span class="section-index">03</span><div><h3 id="pipelineTitle">AI는 데이터를 이렇게 배워요</h3><p>데이터 입력부터 예측과 평가까지, 기본 학습 파이프라인을 따라가 봐요.</p></div></div>
+    <ol class="pipeline-notes">
+      <li><strong>데이터 입력</strong>문제에 맞는 예시와, 지도학습이라면 각 예시의 정답을 준비해요.</li>
+      <li><strong>모델 학습</strong>예측값과 정답으로 손실을 계산하고, 손실을 줄이는 것을 목표로 가중치를 갱신해요.</li>
+      <li><strong>예측 및 평가</strong>학습에 쓰지 않은 데이터에도 예측해 보고, 모델이 잘 작동하는지 평가해요.</li>
+    </ol>
     <div class="pipeline" aria-label="데이터 입력에서 예측과 평가까지의 학습 과정">
-      <article class="pipeline-step"><span>STEP 01</span><h4>데이터 입력</h4><p>문제에 맞는 예시와, 지도학습이라면 각 예시의 정답을 준비해요.</p><code>입력 x · 정답 y</code></article>
-      <article class="pipeline-step"><span>STEP 02</span><h4>모델 학습</h4><p>예측값과 정답으로 손실을 계산하고, 손실을 줄이는 것을 목표로 가중치를 갱신해요.</p><code>손실 계산 → 가중치 갱신</code></article>
-      <article class="pipeline-step"><span>STEP 03</span><h4>예측 및 평가</h4><p>학습에 쓰지 않은 데이터에도 예측해 보고, 모델이 잘 작동하는지 평가해요.</p><code>새 입력 → 예측 → 평가</code></article>
+      <article class="pipeline-step">
+        <svg viewBox="0 0 120 74" aria-hidden="true" fill="var(--accent)">
+          <circle cx="12" cy="57" r="5"/><circle cx="32" cy="39" r="5"/><circle cx="52" cy="46" r="5"/>
+          <circle cx="72" cy="24" r="5"/><circle cx="92" cy="31" r="5"/><circle cx="110" cy="10" r="5"/>
+        </svg>
+        <h4>데이터 입력</h4><code>입력 x · 정답 y</code>
+      </article>
+      <article class="pipeline-step">
+        <svg viewBox="0 0 120 74" aria-hidden="true" fill="none" stroke-width="3">
+          <path d="M4 7Q60 120 116 7" stroke="var(--accent)"/>
+          <g fill="var(--plot-target)"><circle cx="11" cy="20" r="5"/><circle cx="30" cy="47" r="5"/><circle cx="46" cy="60" r="5"/><circle cx="60" cy="63.5" r="5"/></g>
+        </svg>
+        <h4>모델 학습</h4><code>손실 계산 → 가중치 갱신</code>
+      </article>
+      <article class="pipeline-step">
+        <svg viewBox="0 0 120 74" aria-hidden="true" fill="var(--teal)">
+          <path d="M4 64L116 8" stroke="var(--teal)" stroke-width="3"/>
+          <path d="M88 22V66" stroke="var(--field)" stroke-width="2" stroke-dasharray="4 4"/>
+          <circle cx="88" cy="22" r="6" fill="var(--plot-target)"/>
+        </svg>
+        <h4>예측 및 평가</h4><code>새 입력 → 예측 → 평가</code>
+      </article>
     </div>
     <div class="formula-strip">학습의 목표를 간단히 쓰면 <strong>손실을 줄이는 방향으로 가중치 조정</strong>이에요. 아래 실험에서 한 번의 업데이트를 직접 계산해 볼게요.</div>
   </section>
