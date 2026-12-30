@@ -19,7 +19,7 @@ p, li, dd { text-wrap: pretty; }
 .site-header .global-links a { font-weight: 600; gap: .45rem; }
 .search-icon { width: .68rem; height: .68rem; }
 .site-width { padding-block-start: clamp(1.25rem, 3.6vw, 2.6rem); }
-.ain-button, .lesson-content .button { padding: .48rem .85rem; border-radius: .44rem; }
+.ain-button, .lesson-content .button { padding: .48rem .85rem; border-radius: var(--radius); }
 .ain-button, .global-links a, .area-lessons a, .home-area-list a { transition: background-color .16s, color .16s; }
 .page-heading h1, .missing-page h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); }
 body:is([data-page="about"], [data-page="search"]) main { max-width: calc(var(--measure) + 2 * var(--gutter)); }
@@ -44,7 +44,7 @@ body:is([data-page="about"], [data-page="search"]) main { max-width: calc(var(--
   gap: clamp(24px, 3.4vw, 60px);
   padding-block: 0 clamp(1.5rem, 4vw, 3rem);
 }
-.mini-lab { padding: clamp(16px, 2.1vw, 32px); border-radius: .76rem; }
+.mini-lab { padding: clamp(16px, 2.1vw, 32px); border-radius: var(--radius); }
 .mini-lab-heading { align-items: center; margin-bottom: .3rem; }
 .mini-lab h2 { margin: 0; font-size: 1.45rem; }
 .mini-plot canvas { height: clamp(12rem, 37vh, 18rem); }
@@ -53,7 +53,7 @@ body:is([data-page="about"], [data-page="search"]) main { max-width: calc(var(--
 .mini-controls { padding-top: .45rem; }
 .mini-controls input { min-height: 44px; }
 .mini-readouts { gap: .6rem; }
-.mini-readouts > div { border: 0; border-radius: .38rem; background: #ffffff0d; padding: .38rem .6rem; }
+.mini-readouts > div { border: 0; border-radius: var(--radius); background: #ffffff0d; padding: .38rem .6rem; }
 .lab-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .2rem .6rem; margin-top: .4rem; }
 .lab-footer p { color: var(--plot-muted); font-size: .9rem; margin: 0; }
 .lab-link { margin: 0; }

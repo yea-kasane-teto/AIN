@@ -84,7 +84,6 @@ body[data-page=home] main:has(.home-hero) {
   background: var(--light);
   color: var(--night);
   border: 0;
-  border-radius: 100px;
   font-weight: 600;
   font-size: .96rem;
 }
@@ -285,7 +284,11 @@ body[data-page=home] main > section:not(.home-hero, .home-team) {
 .lesson-content :is(select, input[type=number]) { border-color: var(--field); min-height: 44px; }
 .lesson-content input[type=range] { min-height: 44px; }
 .lesson-content :is(.metric, .shape-item, .comparison-values > div) { padding: 12px; }
-.lesson-content .reading-lab { border-radius: var(--radius); }
+.lesson-content .control-row output { white-space: nowrap; }
+/* Keep the course-specific boxes square without changing chart markers. */
+:where(.lesson-content :not(.legend-point, .grid-point, .loading-dot)),
+.lesson-content .definition-card::before,
+.lesson-content .hierarchy-table-wrap h4::before { border-radius: var(--radius); }
 .reading-lab .result-metrics:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .lesson-content .experiment-comparison .action-row { display: grid; grid-template-columns: minmax(0, 1fr); }
 .lesson-content .assignment details { border: 0; border-block: 1px solid var(--border); border-radius: 0; background: transparent; }
@@ -372,6 +375,10 @@ body[data-page=about] .action-row, .missing-page .action-row { margin-top: 28px;
   .lesson-content .lesson-pagination .ain-button { padding-inline: 12px; }
 }
 
+@media (max-width: 23em) {
+  .lesson-content .controls-panel,
+  .reading-lab .result-metrics:has(> :nth-child(4)) { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 960px) {
   .home-area-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
   .lesson-figure { display: none; }

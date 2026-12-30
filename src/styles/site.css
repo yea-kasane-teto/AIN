@@ -16,7 +16,7 @@
     --accent-hover: #153523;
     --accent-soft: #e7eddf;
     --focus: #90511e;
-    --radius: 8px;
+    --radius: 0;
     --gutter: clamp(16px, 4vw, 56px);
     --header-height: 66px;
     --site-max: 1344px;
