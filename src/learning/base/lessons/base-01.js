@@ -59,7 +59,7 @@ const lessonMarkup = `
     <div class="callout"><span aria-hidden="true">✳</span><span>이 차이는 대표적인 경향을 설명해요. 실제 머신러닝에서도 특징을 자동으로 만들 수 있고, 딥러닝에서도 데이터 준비와 설계는 여전히 중요해요.</span></div>
   </section>
 
-  <section class="lesson-section" id="pipeline" data-searchable aria-labelledby="pipelineTitle">
+  <section class="lesson-section" id="pipeline" data-lab-intro data-searchable aria-labelledby="pipelineTitle">
     <div class="section-title-row"><span class="section-index">03</span><div><h3 id="pipelineTitle">AI는 데이터를 이렇게 배워요</h3><p>데이터 입력부터 예측과 평가까지, 기본 학습 파이프라인을 따라가 봐요.</p></div></div>
     <div class="pipeline" aria-label="데이터 입력에서 예측과 평가까지의 학습 과정">
       <article class="pipeline-step"><span>STEP 01</span><h4>데이터 입력</h4><p>문제에 맞는 예시와, 지도학습이라면 각 예시의 정답을 준비해요.</p><code>입력 x · 정답 y</code></article>

@@ -1,6 +1,7 @@
 import { areas, areaById, areaLessons, areaLink, hasAnchor, lessonById, lessonLink, lessons } from './data/curriculum.js';
 import { areaIcon } from './components/learningTheme.js';
 import { areaProgress, getProgress, observeProgress, storageNotice } from './learning/progress.js';
+import { teamSection } from './components/team.js';
 import { mountOrbit } from './components/orbit.js';
 import { mountHomeExperiment } from './learning/home-experiment.js';
 import { mountLesson } from './learning/lesson.js';
@@ -76,7 +77,8 @@ function mountHome() {
           <span class="area-lesson-count">${areaLessons(area.id).length}개 차시</span>
         </a></li>`).join('')}
       </ol>
-    </section>`;
+    </section>
+    ${teamSection()}`;
 
   mountOrbit(main.querySelector('.home-hero'));
   mountHomeExperiment(main.querySelector('[data-home-experiment]'), lessonLink(firstLesson, 'experiment'));
@@ -106,7 +108,7 @@ function mountHome() {
 
   refresh();
   observeProgress(refresh);
-  if (['#roadmap', '#lab'].includes(location.hash)) main.querySelector(location.hash).scrollIntoView();
+  if (['#roadmap', '#lab', '#team'].includes(location.hash)) main.querySelector(location.hash).scrollIntoView();
 }
 
 function roadmapArea(area, list) {
