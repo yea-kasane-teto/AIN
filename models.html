@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="필터와 특징 맵으로 CNN이 이미지의 특징을 찾는 과정을 실험해요.">
+  <title>대표 모델 | AIN</title>
+  <link rel="icon" type="image/png" href="./assets/ain-logo.png">
+  <link rel="stylesheet" href="./src/styles/site.css?v=experiment-notebook">
+  <link rel="stylesheet" href="./src/styles/models-page.css">
+</head>
+<body data-page="lesson" data-area="models">
+  <header class="site-header" data-site-header><a href="./">AIN 홈</a></header>
+  <main id="main-content" class="site-width" tabindex="-1">
+    <article class="lesson-content" id="lessonContent">
+      <section class="lesson-section" id="convolution" data-searchable aria-labelledby="convolutionTitle">
+        <div class="section-title-row"><div><h3 id="convolutionTitle">필터가 이미지를 훑으며 특징을 찾아요</h3><p>합성곱 신경망(CNN)은 작은 필터를 이미지 위에서 옮기며 선이나 모서리 같은 부분 패턴을 찾아요.</p></div></div>
+        <div class="dl-prose">
+          <h4>필터 한 번의 계산은 내적과 같아요</h4>
+          <p>컴퓨터에게 이미지는 숫자가 놓인 격자예요. 이 실험에서는 칠한 칸을 1, 빈칸을 0으로 나타내요. 3×3 <strong>필터</strong>를 이미지의 한 부분에 겹친 뒤, 같은 자리의 숫자끼리 곱해서 모두 더하면 결과 한 칸이 나와요. 필터를 한 칸씩 옮기며 이 계산을 반복한 결과가 <strong>특징 맵</strong>이에요.</p>
+          <aside class="dl-worked-example"><h4>숫자로 따라가기 · 세로선 필터</h4><p>세로선 필터는 세 행이 모두 (−1, 2, −1)이에요. 세로선이 필터의 가운데 열과 겹치면 2 + 2 + 2 = <strong>6</strong>이 돼요. 선이 한 칸 옆에 있으면 −1이 세 번 더해져 <strong>−3</strong>이 되고, 겹치는 선이 없으면 0이에요.</p></aside>
+          <p>값이 클수록 그 위치의 모양이 필터의 패턴과 잘 맞는다는 뜻이에요. 그래서 특징 맵을 보면 <strong>어떤 특징이 어디에 있는지</strong> 알 수 있어요.</p>
+          <h4>같은 필터를 모든 위치에서 함께 써요</h4>
+          <p>8×8 이미지를 완전연결층에 넣어 36개의 값을 만들면 가중치 64×36 = 2,304개와 편향 36개가 필요해요. 3×3 필터 하나는 어느 위치에서나 같은 가중치 9개와 편향 1개를 써요. 이것을 <strong>가중치 공유</strong>라고 해요. 파라미터가 훨씬 적고, 왼쪽에서 배운 패턴을 오른쪽에서도 찾을 수 있어요.</p>
+          <h4>결과의 크기는 미리 계산할 수 있어요</h4>
+          <div class="dl-formula"><p>출력 크기 = (N − K + 2P) ÷ S + 1</p><small>N: 입력 크기 · K: 필터 크기 · P: 가장자리에 덧붙인 칸(패딩) · S: 한 번에 옮기는 칸(스트라이드) · 나누어떨어지지 않으면 보통 내림해요.</small></div>
+          <p>이 실험은 N = 8, K = 3, P = 0, S = 1이므로 (8 − 3) ÷ 1 + 1 = 6이에요. 가장자리에 0을 한 칸씩 덧붙이면(P = 1) 출력도 8×8로 유지돼요.</p>
+          <h4>실제 CNN의 필터는 데이터로 배워요</h4>
+          <p>여기서는 결과를 예상하기 쉽도록 사람이 필터 값을 정했어요. 실제 CNN은 처음에 무작위로 정한 필터 값을 역전파와 경사하강법으로 조정해요. 한 층에서 필터를 여러 개 쓰면 특징 맵도 여러 장 생기고, 색이 있는 이미지에서는 필터가 빨강·초록·파랑 채널을 함께 읽어요.</p>
+          <details class="dl-supplement"><summary><span class="dl-supplement-label">개념 확인</span><span>필터를 바꾸면 무엇에 반응할까요?</span><span class="dl-expand" aria-hidden="true">＋</span></summary><div class="dl-supplement-body"><p class="dl-observe"><strong>관찰할 것</strong> 필터 위치를 옮기며 노란 3×3 영역과 특징 맵의 선택한 칸이 어떻게 연결되는지 확인해 보세요.</p><div class="dl-lab">
+            <div class="dl-panel dl-control-panel">
+              <h4>그림과 필터 고르기</h4>
+              <label for="convPicture">입력 그림</label>
+              <select id="convPicture"><option value="vertical" selected>세로선</option><option value="horizontal">가로선</option><option value="diagonal">대각선</option><option value="custom">직접 그린 그림</option></select>
+              <label for="convFilter">필터</label>
+              <select id="convFilter"><option value="vertical" selected>세로선 찾기</option><option value="horizontal">가로선 찾기</option><option value="diagonal">대각선 찾기</option></select>
+              <label class="dl-range-label" for="convRow"><span>필터 위치 · 행</span><output id="convRowValue">1행</output></label>
+              <input id="convRow" type="range" min="1" max="6" step="1" value="1" aria-label="필터 위치 행">
+              <label class="dl-range-label" for="convColumn"><span>필터 위치 · 열</span><output id="convColumnValue">3열</output></label>
+              <input id="convColumn" type="range" min="1" max="6" step="1" value="3" aria-label="필터 위치 열">
+              <div class="dl-stat-row"><span>선택한 칸의 값</span><strong id="convCell">6</strong></div>
+              <div class="dl-stat-row"><span>가장 큰 반응</span><strong id="convMax">6</strong></div>
+              <div class="dl-stat-row"><span>양수로 반응한 칸</span><strong id="convCount">6칸</strong></div>
+            </div>
+            <div class="dl-panel dl-visual-panel">
+              <div class="dl-panel-heading"><h4>입력 × 필터 → 특징 맵</h4></div>
+              <div class="cnn-flow cnn-convolution">
+                <figure class="cnn-input"><figcaption>입력 8×8 · 눌러서 그리기</figcaption><div class="cnn-grid" id="convInput" style="--columns: 8" role="group" aria-label="8×8 그림판. 화살표 키로 옮기고 스페이스 키로 칠하거나 지워요."></div></figure>
+                <figure class="cnn-kernel"><figcaption>필터 3×3</figcaption><div class="cnn-grid" id="convKernel" style="--columns: 3" role="img"></div></figure>
+                <figure class="cnn-map"><figcaption>특징 맵 6×6</figcaption><div class="cnn-grid" id="convMap" style="--columns: 6" role="img"></div></figure>
+                <p class="cnn-note" id="convEquation" aria-live="polite"></p>
+              </div>
+            </div>
+          </div><p class="dl-takeaway"><strong>설명과 연결하기</strong> 특징 맵의 파란 칸은 양수, 붉은 칸은 음수예요. 같은 그림도 필터가 찾는 패턴에 따라 전혀 다른 특징 맵이 돼요.</p></div></details>
+        </div>
+      </section>
+      <section class="lesson-section" id="pooling" data-searchable aria-labelledby="poolingTitle">
+        <div class="section-title-row"><div><h3 id="poolingTitle">풀링은 특징 맵을 작게 요약해요</h3><p>가까운 값들을 하나로 묶어 계산할 양을 줄이고, 특징의 작은 위치 변화에 덜 민감하게 만들어요.</p></div></div>
+        <div class="dl-prose">
+          <h4>구역마다 대표값 하나만 남겨요</h4>
+          <p>합성곱의 결과는 보통 ReLU를 거쳐요. 음수 반응은 0이 되고 필터와 잘 맞는 양수 반응이 남아요. 여기에 2×2 <strong>최대 풀링</strong>을 적용하면 겹치지 않는 네 칸마다 가장 큰 값만 남겨요. <strong>평균 풀링</strong>은 네 값의 평균을 구해요. 풀링은 정해진 계산만 하므로 학습할 가중치가 없어요.</p>
+          <aside class="dl-worked-example"><h4>숫자로 따라가기 · 네 칸 요약하기</h4><p>한 구역의 값이 (6, 0, 6, 0)이라면 최대 풀링의 결과는 <strong>6</strong>, 평균 풀링의 결과는 (6 + 0 + 6 + 0) ÷ 4 = <strong>3</strong>이에요. 6×6 특징 맵은 어느 방법을 쓰든 3×3이 돼요.</p></aside>
+          <h4>위치 정보는 일부 사라져요</h4>
+          <p>선이 같은 2×2 구역 안에서 움직이면 최대 풀링의 결과는 그대로예요. 하지만 구역의 경계를 넘으면 한 칸만 움직여도 결과가 달라져요. 풀링이 모든 위치 변화를 무시하게 해 주는 것은 아니에요. 정확한 위치가 중요한 문제에서는 잃어버린 정보가 단점이 될 수도 있어요.</p>
+          <h4>층을 쌓으면 더 넓은 부분을 읽어요</h4>
+          <p>이미지를 분류하는 CNN은 흔히 <strong>합성곱 → ReLU → 풀링</strong>을 반복한 뒤 마지막에 범주별 점수를 계산해요. 뒤쪽 층의 한 칸은 앞쪽 층의 여러 칸을 요약하므로 원본 이미지의 더 넓은 영역을 반영해요. 앞쪽 층에서 선이나 색의 변화가, 뒤쪽 층에서 더 복잡한 모양이 나타나는 경우가 많지만 층마다 역할이 정해져 있는 것은 아니에요.</p>
+          <p>풀링이 CNN에 꼭 필요한 것은 아니에요. 합성곱의 스트라이드를 2로 두어 크기를 줄이는 모델도 있어요.</p>
+          <details class="dl-supplement"><summary><span class="dl-supplement-label">개념 확인</span><span>선이 한 칸 움직이면 결과도 달라질까요?</span><span class="dl-expand" aria-hidden="true">＋</span></summary><div class="dl-supplement-body"><p class="dl-observe"><strong>관찰할 것</strong> 왼쪽 특징 맵의 6이 어느 2×2 구역에 들어 있는지 보면서 세로선을 한 칸씩 옮겨 보세요.</p><div class="dl-lab">
+            <div class="dl-panel dl-control-panel">
+              <h4>선의 위치와 풀링 방법</h4>
+              <label for="poolType">풀링 방법</label>
+              <select id="poolType"><option value="max" selected>최대 풀링</option><option value="average">평균 풀링</option></select>
+              <label class="dl-range-label" for="poolPosition"><span>입력 그림의 세로선 위치</span><output id="poolPositionValue">4열</output></label>
+              <input id="poolPosition" type="range" min="2" max="7" step="1" value="4" aria-label="입력 그림의 세로선 위치">
+              <div class="dl-stat-row"><span>특징 맵에서 반응한 열</span><strong id="poolColumn">3열</strong></div>
+              <div class="dl-stat-row"><span>풀링 결과 (행별)</span><strong id="poolResult">0 6 0 / 0 6 0 / 0 6 0</strong></div>
+            </div>
+            <div class="dl-panel dl-visual-panel">
+              <div class="dl-panel-heading"><h4>특징 맵 → 풀링 결과</h4></div>
+              <div class="cnn-flow cnn-pooling">
+                <figure class="cnn-input"><figcaption>ReLU를 거친 특징 맵 6×6</figcaption><div class="cnn-grid" id="poolInput" style="--columns: 6" role="img"></div></figure>
+                <figure class="cnn-map"><figcaption>풀링 결과 3×3</figcaption><div class="cnn-grid" id="poolOutput" style="--columns: 3" role="img"></div></figure>
+                <p class="cnn-note" id="poolEquation" aria-live="polite"></p>
+              </div>
+            </div>
+          </div><p class="dl-takeaway"><strong>설명과 연결하기</strong> 이 특징 맵은 세로선 그림에 앞의 세로선 필터와 ReLU를 적용한 결과예요. 앞 실험에서 직접 그린 그림은 여기에 반영되지 않아요.</p></div></details>
+        </div>
+      </section>
+    </article>
+  </main>
+  <footer class="ain-footer"><a href="./">AIN</a><a href="./about.html">사이트 소개</a></footer>
+  <script type="module" src="./src/learning/models/cnn.js"></script>
+  <script type="module" src="./src/site.js"></script>
+</body>
+</html>

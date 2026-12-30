@@ -14,4 +14,6 @@ export const prerequisites = {
   'dl-04/training': [['dl-03', 'backprop', '한 번의 역전파']],
   'dl-04/stability': [['dl-01', 'activation', '활성화 함수의 기울기']],
   'dl-05/generalization': [['dl-02', 'loss', '손실과 정확도'], ['base-01', 'pipeline', '학습과 평가 데이터']],
+  'models-01/convolution': [['math-01', 'vectors', '벡터의 내적'], ['dl-01', 'network', '완전연결층과 파라미터 수']],
+  'models-01/pooling': [['dl-01', 'activation', 'ReLU의 역할']],
 };
