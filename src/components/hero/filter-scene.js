@@ -13,9 +13,18 @@ const mapSize = pictureSize - 2;
 const places = mapSize ** 2;
 // Seconds spent on every step of the story.
 const story = createStory({
-  picture: 1.8, look: 2.6, work: 6.2, place: 2.8, scan: 5.6, all: 5.6, found: 6, rest: 1.4,
+  picture: 1.8, look: 2.6, work: 6.2, place: 2.8, scan: 5.6, all: 8, found: 6, rest: 1.4,
 });
 const short = (value) => value ? number(value, Number.isInteger(value) ? 0 : 1) : '0';
+
+// How much each of the nine pixels matters to one cell of a map, from -1 to 1.
+// Every filter holds the same weights in another order, so the products alone would make the lines
+// of all filters equally vivid. What the filter found there decides how much its pixels matter.
+export function pixelEffects(picture, filter, row, column, strongest) {
+  const products = windowTerms(picture, filter, row, column).map(({ weight, pixel }) => weight * pixel);
+  const response = Math.max(0, products.reduce((sum, product) => sum + product, 0)) / strongest;
+  return products.map((product) => product / 2 * response);
+}
 
 // One filter is worked out by hand on nine cells, then slides over the whole picture;
 // at the end every filter shows where it found its feature.
@@ -24,7 +33,7 @@ export function createFilterScene(stage) {
   const { night, light, gold, aqua, blue, coral } = color;
   const positive = createTones(blue);
   const negative = createTones(coral);
-  let label = -1, effects, picture, maps, time, strongest, first, worked, terms, total;
+  let label = -1, effects, paces, picture, maps, time, strongest, first, worked, terms, total;
   let cell = 0, mapCell = 0, input = [0, 0], corners = [], tile = 0, tiles = [], result = [0, 0];
 
   const at = (name) => story.at(name, time);
@@ -42,7 +51,21 @@ export function createFilterScene(stage) {
     terms = windowTerms(picture, detectors[first].filter, worked.row, worked.column);
     total = terms.reduce((sum, { weight, pixel }) => sum + weight * pixel, 0);
     effects = detectors.map(() => new Float32Array(9));
+    const others = maps.filter((_, index) => index !== first);
+    paces = { scan: createPace([maps[first]]), all: createPace(others) };
     time = 0;
+  }
+
+  // The window hurries over empty places and lingers where a filter responds.
+  // Holds the share of the time that has passed when each place is done.
+  function createPace(scanned) {
+    const responses = scanned.map((map) => map.flat());
+    let sum = 0;
+    const ends = Array.from({ length: places }, (_, place) => {
+      sum += 1 + 8 * Math.max(...responses.map((values) => values[place])) / strongest;
+      return sum;
+    });
+    return ends.map((end) => end / sum);
   }
 
   function resize() {
@@ -80,8 +103,11 @@ export function createFilterScene(stage) {
 
   const filterCell = () => Math.max(4, 7 * stage.unit);
   const placeOf = (count) => ({ row: Math.floor(count / mapSize), column: count % mapSize });
-  // How many cells of a map are filled so far.
-  const filled = (index) => Math.min(places, Math.floor(at(index === first ? 'scan' : 'all') * places));
+  // How many places the window has finished, which is also how many cells of a map are filled.
+  function passed(beat) {
+    const next = paces[beat].findIndex((end) => end > at(beat));
+    return next < 0 ? places : next;
+  }
   const mapShown = (index) => index === first ? part(at('place'), .1, .4) : part(at('all'), 0, .1);
 
   // While one filter shows what it found, the others step back.
@@ -132,17 +158,17 @@ export function createFilterScene(stage) {
       };
     }
     if (beat !== 'scan' && beat !== 'all') return null;
-    const count = Math.min(places - 1, Math.floor(at(beat) * places));
+    const count = Math.min(places - 1, passed(beat));
     const targets = detectors.map((_, index) => index).filter((index) => (beat === 'scan') === (index === first));
     return { ...placeOf(count), alpha: 1, targets, linked: 1 - part(at('all'), .94, 1) };
   }
 
-  // What every pixel adds to the sum, eased so that the colors swell and fade while the filter moves.
+  // Every filter has its own effects, eased so that the colors swell and fade while it moves.
   function colorLinks(seconds) {
     const window = currentWindow();
     window?.targets.forEach((index) => {
-      windowTerms(picture, detectors[index].filter, window.row, window.column).forEach(({ weight, pixel }, place) => {
-        effects[index][place] += (weight * pixel / 2 - effects[index][place]) * Math.min(1, seconds * 14);
+      pixelEffects(picture, detectors[index].filter, window.row, window.column, strongest).forEach((effect, place) => {
+        effects[index][place] += (effect - effects[index][place]) * Math.min(1, seconds * 14);
       });
     });
   }
@@ -183,7 +209,7 @@ export function createFilterScene(stage) {
     maps.forEach((map, index) => {
       const shown = mapShown(index);
       if (!shown) return;
-      const count = filled(index);
+      const count = passed(index === first ? 'scan' : 'all');
       const presence = shown * (index === found.index ? 1 : 1 - found.amount * .7);
       const landed = index === first ? part(at('place'), .78, .86) : 0;
       drawCells(map, mapCell, corners[index], aqua, (value, row, column) => {
@@ -308,7 +334,7 @@ export function createFilterScene(stage) {
     }
     return {
       picture: `숫자 ${label} 그림이에요`, look: '그림의 3×3칸을 살펴봐요', work: '같은 자리끼리 곱해 더해요',
-      place: '특징 맵의 한 칸이 돼요', scan: '진한 선일수록 영향이 커요', all: '다른 필터도 훑어요', rest: '필터마다 다른 특징을 찾아요',
+      place: '특징 맵의 한 칸이 돼요', scan: '진한 선일수록 영향이 커요', all: '필터마다 중요한 칸이 달라요', rest: '필터마다 다른 특징을 찾아요',
     }[beat];
   }
 
