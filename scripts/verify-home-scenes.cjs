@@ -135,9 +135,6 @@ const load = (file) => import(source(file));
     if (file === 'boundary-scene') assert.match(scene.status(), /^새로운 점 40개 중/, 'every new point is counted');
     assert.ok(seconds > 20, `${file} lasts ${seconds}`);
     assert.ok(seen.size >= steps - 1, `${file} shows its steps: ${[...seen].join(' / ')}`);
-    scene.still();
-    scene.draw();
-    assert.ok(!/NaN/.test(scene.status()), `${file} still picture`);
   }
 
   const site = read('src/site.js');

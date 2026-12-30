@@ -300,11 +300,6 @@ export function createFilterScene(stage) {
     status,
     reset,
     resize,
-    // The finished maps explain more than the first moment.
-    still() {
-      reset();
-      time = story.end - .1;
-    },
     // Returns true when the story is finished and the scene may change.
     advance(seconds) {
       time += seconds;

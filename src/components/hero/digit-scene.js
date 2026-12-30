@@ -371,15 +371,6 @@ export function createDigitScene(stage) {
     status,
     reset,
     resize,
-    // A still picture of a trained network explains more than an untrained one.
-    still() {
-      reset();
-      train(weights, nextDigit, lessonSteps);
-      shown = weights.map((matrix) => matrix.slice());
-      steps = lessonSteps;
-      read(nextDigit());
-      time = story.end - .1;
-    },
     // Returns true when the story is finished and the scene may change.
     advance(seconds) {
       const beat = story.beat(time);

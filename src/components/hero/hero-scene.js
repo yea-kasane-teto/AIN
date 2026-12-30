@@ -15,7 +15,6 @@ export function mountHeroScene(hero) {
   const status = hero.querySelector('[data-scene-status]');
   if (!context) return;
 
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const styles = getComputedStyle(hero);
   const token = (name) => styles.getPropertyValue(name).trim();
   const color = { light: token('--light'), night: token('--night') };
@@ -29,14 +28,13 @@ export function mountHeroScene(hero) {
   const scenes = [];
   let current = Math.floor(Math.random() * makers.length);
   let scene;
-  let paused = motion.matches, inView = false, frame = 0, last = 0;
+  let paused = false, inView = false, frame = 0, last = 0;
   let stay = 0, leaving = 0;
 
-  function show(index, still) {
+  function show(index) {
     current = index;
     scene = scenes[index] ??= makers[index](stage);
-    if (still) scene.still();
-    else scene.reset();
+    scene.reset();
     if (stage.width) scene.resize();
     stay = 0;
     leaving = 0;
@@ -116,11 +114,10 @@ export function mountHeroScene(hero) {
     }
   }
 
-  show(current, paused);
-  if (paused) stay = fading;
+  // The scenes play right away for every visitor; the button always stops them.
+  show(current);
   toggle.hidden = false;
   toggle.addEventListener('click', () => { paused = !paused; sync(); });
-  motion.addEventListener('change', () => { paused = motion.matches; sync(); });
   document.addEventListener('visibilitychange', sync);
   new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); }).observe(hero);
   new ResizeObserver(resize).observe(canvas);

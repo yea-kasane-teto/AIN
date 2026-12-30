@@ -334,15 +334,6 @@ export function createBoundaryScene(stage) {
     status,
     reset,
     resize,
-    // A still picture of the learned boundary explains more than an untrained one.
-    still() {
-      reset();
-      train(weights, pickPoint, lessonSteps, rate, 16);
-      steps = lessonSteps;
-      measure();
-      finishLesson();
-      time = story.end - .1;
-    },
     // Returns true when the story is finished and the scene may change.
     advance(seconds) {
       time += seconds;
