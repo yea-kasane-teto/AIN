@@ -10,6 +10,7 @@ const load = (file) => import('data:text/javascript,' + encodeURIComponent(read(
   const math = await load('src/components/hero/network-math.js');
   const digits = await load('src/components/hero/digits.js');
   const boundary = await load('src/components/hero/boundary-math.js');
+  const motion = await load('src/components/hero/motion.js');
   const { convolve, filters, relu } = await load('src/learning/models/cnn-math.js');
   const { accuracy, backward, createNetwork, createRandom, emptyLike, forward, loss, train } = math;
 
@@ -61,6 +62,28 @@ const load = (file) => import('data:text/javascript,' + encodeURIComponent(read(
     }
   }
 
+  // The pen passes every lit cell of its digit, never strays, and writes from start to end.
+  for (let label = 0; label < 10; label += 1) {
+    let digit = nextDigit();
+    while (digit.label !== label) digit = nextDigit();
+    const order = digits.writingOrder(digit);
+    const points = digits.penPaths[label].flat();
+    const lit = order.flatMap((at, index) => at === null ? [] :
+      [[index % digits.columns - digit.left, Math.floor(index / digits.columns) - digit.top]]);
+    const gap = (point, [x, y]) => Math.hypot(point.x - x, point.y - y);
+    assert.ok(lit.every((cell) => points.some((point) => gap(point, cell) < .5)), `pen reaches every cell of ${label}`);
+    assert.ok(points.every((point) => lit.some((cell) => gap(point, cell) < .75)), `pen stays on the cells of ${label}`);
+    assert.ok(order.every((at) => at === null || at >= 0 && at <= 1), `writing order of ${label}`);
+    assert.deepEqual([points[0].at, points.at(-1).at], [0, 1], `pen timing of ${label}`);
+    order.forEach((at, index) => assert.equal(at !== null, digit.input[index] >= .7, `lit cells of ${label}`));
+  }
+
+  const story = motion.createStory({ first: 2, second: 1 });
+  assert.deepEqual([story.end, story.at('first', 1), story.at('second', 1), story.at('second', 9)], [3, .5, 0, 1], 'story timing');
+  assert.deepEqual([story.beat(0), story.beat(2), story.beat(9)], ['first', 'second', 'second'], 'story order');
+  assert.deepEqual([0, 9].map((index) => motion.stagger(1, index, 10)), [1, 1], 'staggered items all finish');
+  assert.deepEqual([0, 9].map((index) => motion.stagger(0, index, 10)), [0, 0], 'staggered items all wait');
+
   const strongest = (label, filter) => Math.max(...relu(convolve(digits.digitPicture(label), filter)).flat());
   for (let label = 0; label < 10; label += 1) {
     const picture = digits.digitPicture(label);
@@ -74,5 +97,5 @@ const load = (file) => import('data:text/javascript,' + encodeURIComponent(read(
   for (const hook of ['data-scene-title', 'data-scene-status', 'motion-toggle', 'hero-scene']) {
     assert.ok(site.includes(hook), `${hook} is on the home page`);
   }
-  console.log('PASS: gradients, digit network, boundary networks, title space, digit pictures, filter responses, home hooks');
+  console.log('PASS: gradients, digit network, boundary networks, title space, pen strokes, story timing, digit pictures, filter responses, home hooks');
 })().catch((error) => { console.error(error); process.exit(1); });
