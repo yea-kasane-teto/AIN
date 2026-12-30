@@ -8,7 +8,7 @@ export const areas = [
   { id: 'math', title: '필수 수학', file: 'math.html', description: '벡터, 행렬, 텐서, 미분, 확률로 모델의 계산을 읽어요.', prerequisite: '사칙연산과 좌표의 기본을 알면 도움이 돼요.', outcome: '데이터의 모양을 해석하고 내적, 변화율, 확률을 모델에 연결할 수 있어요.' },
   { id: 'ml', title: '머신러닝', file: 'machine-learning.html', description: '데이터로 선형회귀 모델을 만들고 학습 과정과 예측을 관찰해요.', prerequisite: '일차식과 기울기를 알면 도움이 돼요.', outcome: '예측 직선을 학습하고 새로운 데이터에서 예측이 어긋나는 이유를 설명할 수 있어요.' },
   { id: 'dl', title: '딥러닝', file: 'deep-learning.html', description: '신경망의 구성부터 순전파, 역전파, 최적화, 일반화까지 이어요.', prerequisite: '벡터·미분과 예측·손실 개념을 먼저 읽어 보세요.', outcome: '신경망의 학습 한 번을 설명하고 안정화와 일반화의 차이를 구분할 수 있어요.' },
-  { id: 'models', title: '대표 모델', file: 'models.html', description: '문제에 따라 달라지는 신경망 구조를 다뤄요.', prerequisite: '벡터의 내적과 신경망의 층, 활성화 함수를 먼저 읽어 보세요.', outcome: '필터와 특징 맵으로 CNN이 이미지의 특징을 찾는 과정을 설명할 수 있어요.' },
+  { id: 'models', title: '대표 모델', file: 'models.html', description: '문제에 따라 달라지는 신경망 구조를 다뤄요.', prerequisite: '벡터의 내적과 신경망의 층, 활성화 함수를 먼저 읽어 보세요.', outcome: 'CNN이 이미지의 특징을 찾는 과정과 RNN이 순서를 기억하는 과정을 설명할 수 있어요.' },
   { id: 'advanced', title: '심화 학습', description: '모델 평가와 학습 방법을 더 깊이 살펴봐요.' },
 ];
 
@@ -112,6 +112,15 @@ export const lessons = [
     topics: [
       topic('convolution', '필터가 이미지를 훑으며 특징을 찾아요', '3×3 필터와 이미지의 내적으로 특징 맵을 만들고 필터마다 다른 반응을 비교해요.', 'CNN 합성곱 신경망 합성곱 컨볼루션 convolution 필터 커널 kernel 특징 맵 가중치 공유 패딩 스트라이드 이미지'),
       topic('pooling', '풀링은 특징 맵을 작게 요약해요', '최대 풀링과 평균 풀링으로 특징 맵을 줄이고 위치 변화의 영향을 살펴봐요.', 'CNN 풀링 pooling 최대 풀링 평균 풀링 맥스 풀링 max 특징 맵'),
+    ],
+  },
+  {
+    id: 'models-02', areaId: 'models', title: 'RNN으로 순서 있는 데이터 읽기', minutes: 15,
+    goal: '은닉 상태가 앞의 내용을 다음 단계로 넘기는 과정을 계산하고, 문장이 길어질수록 처음의 영향이 약해지는 이유를 설명해요.',
+    prerequisite: 'Tanh의 출력 범위와 기울기 소실을 알면 도움이 돼요.',
+    topics: [
+      topic('recurrence', '앞에서 읽은 내용을 다음 단계로 넘겨요', '입력과 앞 단계의 은닉 상태로 새 은닉 상태를 만들고 순서에 따른 차이를 비교해요.', 'RNN 순환 신경망 은닉 상태 hidden state 순환 가중치 시퀀스 sequence 시계열 문장 순서 tanh'),
+      topic('long-dependency', '문장이 길어지면 처음 내용의 영향이 약해져요', '순환 가중치가 반복해서 곱해질 때 첫 단계의 영향이 얼마나 남는지 살펴봐요.', 'RNN 장기 의존성 기울기 소실 폭발 BPTT 시간에 따른 역전파 기울기 클리핑'),
     ],
   },
 ];
