@@ -144,6 +144,32 @@ const load = (file) => import(source(file));
   }
   assert.ok(strongest(1, filters.vertical) > strongest(1, filters.diagonal), 'the digit 1 is mostly vertical');
 
+  // The lines of each filter follow what that filter found, not only how bright the pixels are.
+  const { pixelEffects } = await load('src/components/hero/filter-scene.js');
+  const directions = [filters.vertical, filters.horizontal, filters.diagonal, [...filters.diagonal].reverse()];
+  const correlation = (a, b) => {
+    const mean = (list) => list.reduce((sum, value) => sum + value, 0) / list.length;
+    const [centerA, centerB] = [mean(a), mean(b)];
+    const together = (x, y) => x.reduce((sum, value, index) => sum + value * y[index], 0);
+    const [offA, offB] = [a.map((value) => value - centerA), b.map((value) => value - centerB)];
+    return together(offA, offB) / Math.sqrt(together(offA, offA) * together(offB, offB));
+  };
+  for (let label = 0; label < 10; label += 1) {
+    const picture = digits.digitPicture(label);
+    const maps = directions.map((filter) => relu(convolve(picture, filter)));
+    const top = Math.max(...maps.flat(2));
+    const vivid = maps.map((map, index) => map.flatMap((line, row) => line.map((value, column) => {
+      const effects = pixelEffects(picture, directions[index], row, column, top);
+      const sum = effects.reduce((total, effect) => total + effect, 0);
+      assert.ok(Math.abs(sum - value * value / top / 2) < 1e-9, `effects ${label}/${index} add up to the squared response`);
+      assert.ok(effects.every((effect) => Math.abs(effect) <= 1 && (value > 0 || !effect)), 'no response leaves every line gray');
+      return effects.reduce((total, effect) => total + Math.abs(effect), 0);
+    })));
+    vivid.forEach((one, index) => vivid.slice(0, index).forEach((other, before) => {
+      assert.ok(correlation(one, other) < .6, `filters ${before} and ${index} do not light up together on ${label}`);
+    }));
+  }
+
   // Play every scene with a silent canvas: the steps come in order and the story ends.
   const silent = new Proxy({}, { get: (_, name) => name === 'measureText' ? () => ({ width: 10 })
     : name === 'createImageData' ? (width, height) => ({ data: new Uint8ClampedArray(width * height * 4) }) : () => {}, set: () => true });
@@ -174,5 +200,5 @@ const load = (file) => import(source(file));
   for (const hook of ['data-scene-title', 'data-scene-status', 'motion-toggle', 'hero-scene']) {
     assert.ok(site.includes(hook), `${hook} is on the home page`);
   }
-  console.log('PASS: gradients, pixel influence, line colors, digit network, boundary networks, best line, bent space, title space, pen strokes, story timing, digit pictures, filter responses, three stories, home hooks');
+  console.log('PASS: gradients, pixel influence, line colors, digit network, boundary networks, best line, bent space, title space, pen strokes, story timing, digit pictures, filter responses, separate filter lines, three stories, home hooks');
 })().catch((error) => { console.error(error); process.exit(1); });
