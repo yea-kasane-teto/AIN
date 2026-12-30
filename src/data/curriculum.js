@@ -8,7 +8,7 @@ export const areas = [
   { id: 'math', title: '필수 수학', file: 'math.html', description: '벡터, 행렬, 텐서, 미분, 확률로 모델의 계산을 읽어요.', prerequisite: '사칙연산과 좌표의 기본을 알면 도움이 돼요.', outcome: '데이터의 모양을 해석하고 내적, 변화율, 확률을 모델에 연결할 수 있어요.' },
   { id: 'ml', title: '머신러닝', file: 'machine-learning.html', description: '데이터로 선형회귀 모델을 만들고 학습 과정과 예측을 관찰해요.', prerequisite: '일차식과 기울기를 알면 도움이 돼요.', outcome: '예측 직선을 학습하고 새로운 데이터에서 예측이 어긋나는 이유를 설명할 수 있어요.' },
   { id: 'dl', title: '딥러닝', file: 'deep-learning.html', description: '신경망의 구성부터 순전파, 역전파, 최적화, 일반화까지 이어요.', prerequisite: '벡터·미분과 예측·손실 개념을 먼저 읽어 보세요.', outcome: '신경망의 학습 한 번을 설명하고 안정화와 일반화의 차이를 구분할 수 있어요.' },
-  { id: 'models', title: '대표 모델', file: 'models.html', description: '문제에 따라 달라지는 신경망 구조를 다뤄요.', prerequisite: '벡터의 내적과 신경망의 층, 활성화 함수를 먼저 읽어 보세요.', outcome: 'CNN이 이미지의 특징을 찾는 과정과 RNN이 순서를 기억하는 과정을 설명할 수 있어요.' },
+  { id: 'models', title: '대표 모델', file: 'models.html', description: '문제에 따라 달라지는 신경망 구조를 다뤄요.', prerequisite: '벡터의 내적과 신경망의 층, 활성화 함수를 먼저 읽어 보세요.', outcome: 'CNN이 이미지의 특징을 찾는 과정과 RNN·LSTM이 순서 있는 데이터를 기억하는 과정을 설명할 수 있어요.' },
   { id: 'advanced', title: '심화 학습', description: '모델 평가와 학습 방법을 더 깊이 살펴봐요.' },
 ];
 
@@ -121,6 +121,15 @@ export const lessons = [
     topics: [
       topic('recurrence', '앞에서 읽은 내용을 다음 단계로 넘겨요', '입력과 앞 단계의 은닉 상태로 새 은닉 상태를 만들고 순서에 따른 차이를 비교해요.', 'RNN 순환 신경망 은닉 상태 hidden state 순환 가중치 시퀀스 sequence 시계열 문장 순서 tanh'),
       topic('long-dependency', '문장이 길어지면 처음 내용의 영향이 약해져요', '순환 가중치가 반복해서 곱해질 때 첫 단계의 영향이 얼마나 남는지 살펴봐요.', 'RNN 장기 의존성 기울기 소실 폭발 BPTT 시간에 따른 역전파 기울기 클리핑'),
+    ],
+  },
+  {
+    id: 'models-03', areaId: 'models', title: 'LSTM으로 오래 기억하기', minutes: 16,
+    goal: '망각·입력·출력 게이트로 새 기억을 계산하고, 망각 게이트가 먼 앞의 내용을 오래 남기는 원리를 설명해요.',
+    prerequisite: 'RNN의 은닉 상태와 장기 의존성을 먼저 읽으면 좋아요.',
+    topics: [
+      topic('gates', '게이트로 지울 것과 더할 것을 정해요', '망각·입력·출력 게이트로 이전 기억과 새 내용을 섞어 새 기억과 은닉 상태를 계산해요.', 'LSTM 장단기 메모리 게이트 gate 망각 게이트 입력 게이트 출력 게이트 셀 상태 cell state 시그모이드'),
+      topic('long-memory', '망각 게이트를 1에 가깝게 두면 오래 기억해요', '망각 게이트에 따라 첫 기억이 얼마나 남는지 RNN과 비교해요.', 'LSTM 장기 의존성 기울기 소실 망각 게이트 forget gate GRU 셀 상태'),
     ],
   },
 ];
