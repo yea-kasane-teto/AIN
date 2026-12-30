@@ -20,4 +20,6 @@ export const prerequisites = {
   'models-02/long-dependency': [['dl-04', 'stability', '기울기 소실과 폭발']],
   'models-03/gates': [['models-02', 'recurrence', 'RNN의 은닉 상태'], ['dl-01', 'activation', 'Sigmoid의 출력 범위']],
   'models-03/long-memory': [['models-02', 'long-dependency', 'RNN의 장기 의존성']],
+  'models-04/attention-weights': [['math-01', 'vectors', '벡터의 내적'], ['dl-01', 'activation', 'Softmax의 역할']],
+  'models-04/self-attention': [['models-02', 'long-dependency', 'RNN의 장기 의존성'], ['models-03', 'long-memory', 'LSTM의 기억 유지']],
 };
