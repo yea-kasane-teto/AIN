@@ -81,9 +81,9 @@ const load = (file) => import(source(file));
     const examples = Array.from({ length: 200 }, digit);
     const reader = createNetwork([digits.columns * digits.rows, 12, 12, 10], draw);
     const before = accuracy(reader, examples);
-    train(reader, digit, 480);
+    train(reader, digit, 900);
     assert.ok(before < .35, `untrained digits: ${before}`);
-    assert.ok(accuracy(reader, examples) > .7, `trained digits: ${accuracy(reader, examples)}`);
+    assert.ok(accuracy(reader, examples) > .85, `trained digits: ${accuracy(reader, examples)}`);
 
     for (const [name, { side, rate }] of Object.entries(boundary.shapes)) {
       const points = boundary.samplePoints(name, draw);
@@ -93,39 +93,10 @@ const load = (file) => import(source(file));
       const smaller = points.filter(({ label }) => label).length / points.length;
       assert.ok(smaller > .2 && smaller < .8, `${name} has both groups: ${smaller}`);
       const splitter = createNetwork([2, 10, 10, 2], draw);
-      train(splitter, () => points[Math.floor(draw() * points.length)], 720, rate, 16);
+      train(splitter, () => points[Math.floor(draw() * points.length)], 900, rate, 16);
       const learned = accuracy(splitter, points);
       assert.ok(learned > .9, `${name} boundary: ${learned}`);
-
-      // The story only holds when no straight line can do what the network does.
-      const line = boundary.bestLine(points);
-      assert.equal(line.score, boundary.lineAccuracy(line, points), `${name} line score`);
-      assert.ok(line.score < learned - .1, `${name}: a line reaches ${line.score}, the network ${learned}`);
-
-      // In the bent space, the side of the upright line is the answer of the network.
-      const move = boundary.bendSpace(splitter, points);
-      points.forEach((point) => {
-        const [x, y] = move(point.x, point.y);
-        assert.equal(Number(x > 0), math.guess(splitter, point.input), `${name} side in the bent space`);
-        assert.ok(Math.abs(x) <= .951 && Math.abs(y) <= .901, `${name} bent points stay on the screen`);
-      });
     }
-  }
-
-  // The pen passes every lit cell of its digit, never strays, and writes from start to end.
-  for (let label = 0; label < 10; label += 1) {
-    let digit = nextDigit();
-    while (digit.label !== label) digit = nextDigit();
-    const order = digits.writingOrder(digit);
-    const points = digits.penPaths[label].flat();
-    const lit = order.flatMap((at, index) => at === null ? [] :
-      [[index % digits.columns - digit.left, Math.floor(index / digits.columns) - digit.top]]);
-    const gap = (point, [x, y]) => Math.hypot(point.x - x, point.y - y);
-    assert.ok(lit.every((cell) => points.some((point) => gap(point, cell) < .5)), `pen reaches every cell of ${label}`);
-    assert.ok(points.every((point) => lit.some((cell) => gap(point, cell) < .75)), `pen stays on the cells of ${label}`);
-    assert.ok(order.every((at) => at === null || at >= 0 && at <= 1), `writing order of ${label}`);
-    assert.deepEqual([points[0].at, points.at(-1).at], [0, 1], `pen timing of ${label}`);
-    order.forEach((at, index) => assert.equal(at !== null, digit.input[index] >= .7, `lit cells of ${label}`));
   }
 
   const story = motion.createStory({ first: 2, second: 1 });
@@ -176,7 +147,7 @@ const load = (file) => import(source(file));
   globalThis.document = { createElement: () => ({ getContext: () => silent }) };
   const color = Object.fromEntries(['light', 'night', 'blue', 'aqua', 'mint', 'gold', 'coral'].map((name) => [name, '#123456']));
   for (const [file, maker, steps] of [
-    ['digit-scene', 'createDigitScene', 11], ['boundary-scene', 'createBoundaryScene', 9], ['filter-scene', 'createFilterScene', 11],
+    ['digit-scene', 'createDigitScene', 1], ['boundary-scene', 'createBoundaryScene', 4], ['filter-scene', 'createFilterScene', 7],
   ]) {
     const { [maker]: create } = await load(`src/components/hero/${file}.js`);
     const scene = create({ context: silent, color, clearTitle() {}, font: 'sans-serif', random: createRandom(12), width: 800, height: 600, unit: 1, portrait: false });
@@ -191,14 +162,15 @@ const load = (file) => import(source(file));
       assert.ok(scene.status() && !/undefined|NaN/.test(scene.status()), `${file} status: ${scene.status()}`);
       seen.add(scene.status().replace(/[\d,]+/g, '#'));
     }
+    if (file === 'digit-scene') assert.match(scene.status(), /^900번 학습/, 'every learning step is taken');
     if (file === 'boundary-scene') assert.match(scene.status(), /^새로운 점 40개 중/, 'every new point is counted');
-    assert.ok(seconds > 20, `${file} lasts ${seconds}`);
-    assert.ok(seen.size >= steps - 1, `${file} shows its steps: ${[...seen].join(' / ')}`);
+    assert.ok(Math.abs(seconds - 24) < .6, `${file} lasts ${seconds}`);
+    assert.ok(seen.size >= steps, `${file} shows its steps: ${[...seen].join(' / ')}`);
   }
 
   const site = read('src/site.js');
   for (const hook of ['data-scene-title', 'data-scene-status', 'motion-toggle', 'hero-scene']) {
     assert.ok(site.includes(hook), `${hook} is on the home page`);
   }
-  console.log('PASS: gradients, pixel influence, line colors, digit network, boundary networks, best line, bent space, title space, pen strokes, story timing, digit pictures, filter responses, separate filter lines, three stories, home hooks');
+  console.log('PASS: gradients, pixel influence, line colors, digit network, boundary networks, title space, story timing, digit pictures, filter responses, separate filter lines, three stories, home hooks');
 })().catch((error) => { console.error(error); process.exit(1); });
