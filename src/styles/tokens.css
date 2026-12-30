@@ -12,6 +12,8 @@
   --panel: #f1f4f9;
   --action-soft: #deebff;
   --action-hover: #c9dfff;
+  --lesson-paper: #e7f4fc;
+  --lesson-accent: var(--accent);
   --mint-soft: #e0f5ef;
   --focus: #b44919;
   --highlight: #ffedbd;
@@ -42,6 +44,27 @@
   --measure: 40rem;
   font-size: clamp(100%, .92rem + .24vw, 118.75%);
 }
+
+/* 차시별 배경과 탐색 색상. 그래프의 예측선과 정답 색은 공통으로 유지한다. */
+[data-lesson="base-01"]   { --lesson-paper: #d7effa; --lesson-accent: #09658c; }
+
+[data-lesson="math-01"]   { --lesson-paper: #e6f5ec; --lesson-accent: #14684f; }
+[data-lesson="math-02"]   { --lesson-paper: #fffad4; --lesson-accent: #805e00; }
+[data-lesson="math-03"]   { --lesson-paper: #fff1e6; --lesson-accent: #994a1e; }
+
+[data-lesson="ml-01"]     { --lesson-paper: #fff2c8; --lesson-accent: #845400; }
+[data-lesson="ml-02"]     { --lesson-paper: #d9f4f0; --lesson-accent: #096861; }
+
+[data-lesson="dl-01"]     { --lesson-paper: #ffe7d9; --lesson-accent: #a14321; }
+[data-lesson="dl-02"]     { --lesson-paper: #ece6fc; --lesson-accent: #62459c; }
+[data-lesson="dl-03"]     { --lesson-paper: #ddf3f8; --lesson-accent: #10657a; }
+[data-lesson="dl-04"]     { --lesson-paper: #fce5ee; --lesson-accent: #95355e; }
+[data-lesson="dl-05"]     { --lesson-paper: #ecf5d9; --lesson-accent: #506817; }
+
+[data-lesson="models-01"] { --lesson-paper: #e3eaff; --lesson-accent: #3e549e; }
+[data-lesson="models-02"] { --lesson-paper: #ffe4de; --lesson-accent: #9d3e34; }
+[data-lesson="models-03"] { --lesson-paper: #f5e5fa; --lesson-accent: #7b3e8b; }
+
 @media (max-width: 760px) {
   :root { --header-height: 60px; }
 }
