@@ -15,6 +15,27 @@
     <article class="lesson-content" id="lessonContent">
 <section class="lesson-section" id="intro" data-searchable aria-labelledby="introTitle">
             <div class="section-title-row"><div><h3 id="introTitle">머신러닝이란?</h3><p>컴퓨터가 <strong>데이터에서 패턴을 학습</strong>하고, 학습한 패턴을 이용해 새로운 데이터의 결과를 예측하는 방법이에요.</p></div></div>
+            <figure class="lesson-plot">
+              <figcaption>공부 시간으로 시험 점수 예측하기</figcaption>
+              <svg viewBox="0 0 600 360" role="img" aria-label="1시간부터 5시간까지 관찰한 다섯 점에 맞춘 직선으로 6시간 공부한 경우 약 85점을 예측해요.">
+                <path class="plot-grid" d="M60 40H570 M60 105H570 M60 170H570 M60 235H570"/>
+                <path class="plot-axis" d="M60 25V300H570"/>
+                <g text-anchor="end">
+                  <text x="48" y="47">100</text><text x="48" y="112">75</text>
+                  <text x="48" y="177">50</text><text x="48" y="242">25</text><text x="48" y="306">0</text>
+                </g>
+                <g text-anchor="middle">
+                  <text x="140" y="330">1</text><text x="220" y="330">2</text><text x="300" y="330">3</text><text x="380" y="330">4</text><text x="460" y="330">5</text><text x="540" y="330">6</text>
+                </g>
+                <path d="M60 218.62L540 79.78" stroke="var(--accent)" stroke-width="3"/>
+                <g fill="var(--teal)"><circle cx="140" cy="196.0" r="8"/><circle cx="220" cy="172.6" r="8"/><circle cx="300" cy="146.6" r="8"/><circle cx="380" cy="128.4" r="8"/><circle cx="460" cy="102.4" r="8"/></g>
+                <path class="plot-guide" d="M540 300V79.78H60"/>
+                <circle cx="540" cy="79.78" r="9" fill="var(--plot-target)"/>
+                <text x="540" y="62" text-anchor="end" class="plot-value">약 85점</text>
+                <text x="75" y="28">점수</text><text x="570" y="355" text-anchor="end">공부 시간 (시간)</text>
+              </svg>
+              <p>1~5시간의 기록으로 직선을 구하면 6시간 공부했을 때의 예상 점수는 약 85점이에요.</p>
+            </figure>
             <div class="ml-cards"><article class="concept-card"><strong class="ml-card-title">데이터</strong><p>공부 시간과 실제 시험점수를 모아요.</p></article><article class="concept-card"><strong class="ml-card-title">패턴</strong><p>시간과 점수 사이의 관계를 직선으로 찾아요.</p></article><article class="concept-card"><strong class="ml-card-title">예측</strong><p>새로운 공부 시간을 넣어 예상 점수를 구해요.</p></article></div>
           </section>
           <section class="lesson-section" id="principle" data-searchable aria-labelledby="principleTitle">
@@ -39,7 +60,7 @@
           </section>
     </article>
   </main>
-  <footer class="ain-footer"><a href="./">AIN</a><a href="./about.html">사이트 소개</a></footer>
+  <footer class="ain-footer"><a href="./">AIN</a></footer>
   <script defer src="./src/learning/ml/machine-learning.js"></script>
   <script type="module" src="./src/site.js"></script>
 </body>

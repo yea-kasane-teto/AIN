@@ -329,7 +329,7 @@ body[data-page="lesson"] .site-width { padding-top: clamp(24px, 3.35vw, 48px); }
   min-width: 0;
   background: var(--surface);
   color: var(--ink);
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: var(--radius);
   box-shadow: none;
 }

@@ -58,6 +58,23 @@
           </section>
           <section class="lesson-section" id="probability" data-searchable aria-labelledby="probabilityTitle">
             <div class="section-title-row"><div><h3 id="probabilityTitle">확률은 예측의 불확실성을 다뤄요</h3><p>모델의 출력과 데이터의 분포를 읽는 데 필요한 통계 기초예요.</p></div></div>
+            <figure class="lesson-plot">
+              <figcaption>두 결과가 나올 확률이 같을 때</figcaption>
+              <svg viewBox="0 0 600 345" role="img" aria-label="결과 0과 2의 확률은 각각 50%이고, 평균은 두 결과 사이인 1이에요.">
+                <path class="plot-grid" d="M88 40H565 M88 160H565"/>
+                <path class="plot-axis" d="M88 28V280H565"/>
+                <g text-anchor="end"><text x="76" y="47">100%</text><text x="76" y="167">50%</text><text x="76" y="287">0%</text></g>
+                <g fill="var(--accent)"><rect x="122" y="160" width="104" height="120"/><rect x="422" y="160" width="104" height="120"/></g>
+                <path class="plot-guide" d="M324 85V280"/>
+                <g text-anchor="middle">
+                  <text x="324" y="69" class="plot-value">평균 1</text>
+                  <text x="174" y="147">½</text><text x="474" y="147">½</text>
+                  <text x="174" y="310">0</text><text x="324" y="310">1</text><text x="474" y="310">2</text>
+                </g>
+                <text x="100" y="28">확률</text><text x="565" y="333" text-anchor="end">결과</text>
+              </svg>
+              <p>0과 2는 평균에서 각각 1만큼 떨어져 있어요. 두 거리의 제곱을 평균하면 분산은 1이에요.</p>
+            </figure>
             <div class="definition-grid probability-grid">
               <article class="definition-card probability-card"><div class="concept-label"><span class="probability-icon">P</span><div><strong>확률과 분포</strong><small>가능성을 숫자로 나타내기</small></div></div><p>확률은 어떤 결과가 나타날 가능성을 0과 1 사이의 숫자로 표현해요. 확률 분포는 여러 결과의 가능성을 한꺼번에 보여줘요.</p><div class="formula-inline">0 ≤ P(A) ≤ 1</div></article>
               <article class="definition-card probability-card"><div class="concept-label"><span class="probability-icon stat-icon">μ</span><div><strong>평균과 분산</strong><small>데이터의 중심과 퍼짐</small></div></div><p>평균은 데이터의 중심을, 분산은 값이 평균에서 얼마나 흩어져 있는지를 요약해요. 데이터 정리와 모델 학습을 이해할 때 쓰여요.</p><div class="formula-inline">분산 = 평균 (값 − 평균)²</div></article>
@@ -68,7 +85,7 @@
           </section>
     </article>
   </main>
-  <footer class="ain-footer"><a href="./">AIN</a><a href="./about.html">사이트 소개</a></footer>
+  <footer class="ain-footer"><a href="./">AIN</a></footer>
   <script defer src="./src/learning/math/app.js"></script>
   <script type="module" src="./src/site.js"></script>
 </body>
