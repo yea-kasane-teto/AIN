@@ -14,7 +14,8 @@ export const createNetwork = (sizes, random) => sizes.slice(1).map((size, index)
 
 export const emptyLike = (weights) => weights.map((matrix) => new Float32Array(matrix.length));
 
-export function forward(weights, input) {
+// What every layer passes on; the last one holds plain scores.
+export function signals(weights, input) {
   const values = [input];
   weights.forEach((matrix, layer) => {
     const source = values[layer];
@@ -27,6 +28,12 @@ export function forward(weights, input) {
     }
     values.push(output);
   });
+  return values;
+}
+
+// The same, with the scores turned into probabilities.
+export function forward(weights, input) {
+  const values = signals(weights, input);
   const output = values.at(-1);
   const top = Math.max(...output);
   let total = 0;
