@@ -1,0 +1,76 @@
+/* Input, filter and feature map share one cell size, so their shapes can be compared. */
+.cnn-flow {
+  display: grid;
+  grid-template-columns: 8fr 3fr 6fr;
+  grid-template-areas: "input kernel map" "note note note";
+  align-items: center;
+  gap: 16px clamp(12px, 2vw, 28px);
+}
+.cnn-flow figure { min-width: 0; margin: 0; }
+.cnn-flow figcaption { margin-bottom: 6px; color: var(--muted); font-size: .88rem; font-weight: 600; line-height: 1.4; }
+.cnn-input { grid-area: input; }
+.cnn-kernel { grid-area: kernel; }
+.cnn-map { grid-area: map; }
+.cnn-note { grid-area: note; min-width: 0; margin: 0; font-variant-numeric: tabular-nums; }
+.cnn-pooling { grid-template-columns: 6fr 3fr; grid-template-areas: "input map" "note note"; max-width: 620px; margin-inline: auto; }
+
+.cnn-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  border: solid var(--field);
+  border-width: 1px 0 0 1px;
+}
+.lesson-content .cnn-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: solid var(--border);
+  border-width: 0 1px 1px 0;
+  background: color-mix(in srgb, var(--tone, var(--surface)) var(--strength, 100%), var(--surface));
+  color: var(--ink);
+  font-size: clamp(.72rem, 1.15vw, .95rem);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.lesson-content .cnn-cell.is-strong { color: var(--light); }
+.lesson-content button.cnn-cell { cursor: pointer; }
+.lesson-content button.cnn-cell:active { transform: none; }
+.lesson-content button.cnn-cell:hover { background: var(--accent-soft); }
+.lesson-content button.cnn-cell[aria-pressed="true"] { background: var(--ink); }
+.lesson-content button.cnn-cell:focus-visible { z-index: 1; outline-offset: -1px; }
+.lesson-content .cnn-cell.is-window { box-shadow: inset 0 0 0 2px var(--orbit-gold); }
+.lesson-content button.cnn-cell.is-window:not([aria-pressed="true"]) { background: var(--highlight); }
+#convMap .cnn-cell { cursor: pointer; }
+.lesson-content .cnn-cell.is-selected { outline: 3px solid var(--focus); outline-offset: -2px; z-index: 1; }
+.lesson-content .cnn-cell.is-shaded:not(.is-strong) { background: var(--accent-soft); }
+.lesson-content .cnn-cell.starts-row { box-shadow: inset 0 2px var(--field); }
+.lesson-content .cnn-cell.starts-column { box-shadow: inset 2px 0 var(--field); }
+.lesson-content .cnn-cell.starts-row.starts-column { box-shadow: inset 2px 2px var(--field); }
+
+@media (max-width: 960px) {
+  .cnn-flow { gap: 6px 10px; }
+  .cnn-flow figcaption { font-size: .8rem; margin-bottom: 4px; }
+  .cnn-note { font-size: .875rem; line-height: 1.4; }
+  /* Scale with the screen height, so every part stays inside the pinned panel. */
+  .cnn-convolution {
+    grid-template-columns: minmax(0, 20fr) minmax(0, 13fr);
+    grid-template-areas: "input map" "input kernel" "note note";
+    max-width: min(342px, 44svh);
+    margin-inline: auto;
+    align-items: start;
+  }
+  .cnn-kernel .cnn-grid { width: 50%; }
+  .cnn-pooling { max-width: min(310px, 38svh); }
+  /* The captions already name each part, so the short panel can drop its title. */
+  .dl-panel-heading:has(+ .cnn-flow) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

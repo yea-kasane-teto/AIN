@@ -60,6 +60,7 @@ const labels = {
   patterns: '회귀 직선', training: '반복 학습',
   network: '신경망 구조', activation: '활성화 함수',
   'gradient-descent': '경사하강법', backprop: '역전파',
+  convolution: '합성곱', pooling: '풀링',
 };
 
 function mountSequence(steps, intro) {

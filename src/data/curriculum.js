@@ -8,7 +8,7 @@ export const areas = [
   { id: 'math', title: '필수 수학', file: 'math.html', description: '벡터, 행렬, 텐서, 미분, 확률로 모델의 계산을 읽어요.', prerequisite: '사칙연산과 좌표의 기본을 알면 도움이 돼요.', outcome: '데이터의 모양을 해석하고 내적, 변화율, 확률을 모델에 연결할 수 있어요.' },
   { id: 'ml', title: '머신러닝', file: 'machine-learning.html', description: '데이터로 선형회귀 모델을 만들고 학습 과정과 예측을 관찰해요.', prerequisite: '일차식과 기울기를 알면 도움이 돼요.', outcome: '예측 직선을 학습하고 새로운 데이터에서 예측이 어긋나는 이유를 설명할 수 있어요.' },
   { id: 'dl', title: '딥러닝', file: 'deep-learning.html', description: '신경망의 구성부터 순전파, 역전파, 최적화, 일반화까지 이어요.', prerequisite: '벡터·미분과 예측·손실 개념을 먼저 읽어 보세요.', outcome: '신경망의 학습 한 번을 설명하고 안정화와 일반화의 차이를 구분할 수 있어요.' },
-  { id: 'models', title: '대표 모델', description: '문제에 따라 달라지는 신경망 구조를 다뤄요.' },
+  { id: 'models', title: '대표 모델', file: 'models.html', description: '문제에 따라 달라지는 신경망 구조를 다뤄요.', prerequisite: '벡터의 내적과 신경망의 층, 활성화 함수를 먼저 읽어 보세요.', outcome: '필터와 특징 맵으로 CNN이 이미지의 특징을 찾는 과정을 설명할 수 있어요.' },
   { id: 'advanced', title: '심화 학습', description: '모델 평가와 학습 방법을 더 깊이 살펴봐요.' },
 ];
 
@@ -104,6 +104,15 @@ export const lessons = [
     goal: '학습 데이터 밖의 성능을 평가하고 드롭아웃의 학습 모드와 추론 모드를 구분해요.',
     prerequisite: '학습과 추론, 손실과 정확도의 차이를 알면 도움이 돼요.',
     topics: [topic('generalization', '학습한 데이터 밖에서도 잘 작동해야 해요', '훈련·검증·테스트를 구분하고 드롭아웃의 두 모드를 비교해요.', '일반화 과적합 dropout 드롭아웃 훈련 검증 테스트 추론 정규화')],
+  },
+  {
+    id: 'models-01', areaId: 'models', title: 'CNN으로 이미지 특징 찾기', minutes: 16,
+    goal: '필터가 이미지의 작은 영역을 훑어 특징 맵을 만드는 과정을 계산하고, 풀링이 남기는 정보와 버리는 정보를 설명해요.',
+    prerequisite: '벡터의 내적과 완전연결층, ReLU를 알면 도움이 돼요.',
+    topics: [
+      topic('convolution', '필터가 이미지를 훑으며 특징을 찾아요', '3×3 필터와 이미지의 내적으로 특징 맵을 만들고 필터마다 다른 반응을 비교해요.', 'CNN 합성곱 신경망 합성곱 컨볼루션 convolution 필터 커널 kernel 특징 맵 가중치 공유 패딩 스트라이드 이미지'),
+      topic('pooling', '풀링은 특징 맵을 작게 요약해요', '최대 풀링과 평균 풀링으로 특징 맵을 줄이고 위치 변화의 영향을 살펴봐요.', 'CNN 풀링 pooling 최대 풀링 평균 풀링 맥스 풀링 max 특징 맵'),
+    ],
   },
 ];
 

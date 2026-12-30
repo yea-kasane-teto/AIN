@@ -198,6 +198,9 @@ body[data-page=home] main > section:not(.home-hero, .home-team) {
   gap: clamp(20px, 4vw, 68px);
   border: 0;
 }
+@media (min-width: 961px) {
+  .home-area-list:has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .home-area-list li { border: 0; }
 .home-area-list a {
   grid-template-columns: minmax(0, 1fr);

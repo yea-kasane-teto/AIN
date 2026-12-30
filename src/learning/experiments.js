@@ -64,6 +64,16 @@ const missions = {
     outputs: { '활동 중인 뉴런': 'dropoutActive', '모드에 따른 출력 처리': 'dropoutExplanation' },
     reset: 'dropoutResample',
   },
+  'models/convolution': {
+    task: '세로선 그림은 그대로 두고 필터만 가로선 찾기로 바꿔요. 가장 큰 반응이 6보다 커질지 작아질지 먼저 예상해 보세요.',
+    why: '가로선 필터에서는 세로선과 겹친 −1, 2, −1이 서로 상쇄되어 모든 칸이 0이 돼요. 이 필터는 사람이 정한 예시예요. 실제 CNN은 많은 필터의 값을 데이터로 학습해요.',
+    outputs: { '선택한 칸의 값': 'convCell', '가장 큰 반응': 'convMax', '양수로 반응한 칸': 'convCount' },
+  },
+  'models/pooling': {
+    task: '최대 풀링은 그대로 두고 세로선을 4열에서 5열로, 다시 6열로 옮겨요. 풀링 결과가 언제 달라질지 먼저 예상해 보세요.',
+    why: '4열과 5열의 반응은 같은 2×2 구역에 들어가서 결과가 같아요. 6열에서는 다음 구역으로 넘어가 결과도 오른쪽으로 옮겨 가요. 실제 CNN은 여러 특징 맵에 풀링을 각각 적용하고, 풀링을 쓰지 않는 모델도 있어요.',
+    outputs: { '특징 맵에서 반응한 열': 'poolColumn', '풀링 결과': 'poolResult' },
+  },
 };
 
 export function mountExperiments(lesson) {

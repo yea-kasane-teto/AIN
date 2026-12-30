@@ -4,7 +4,7 @@ const icons = {
   base: 'book', math: 'sigma', ml: 'chart', dl: 'network', models: 'layers', advanced: 'bulb',
 };
 
-// The same four diagrams identify subjects on the home page, roadmap and lessons.
+// The same diagrams identify subjects on the home page, roadmap and lessons.
 function dot(x, y, radius, color) {
   return `<circle cx="${x}" cy="${y}" r="${radius}" fill="var(--${color})"/>`;
 }
@@ -39,6 +39,20 @@ function network() {
     ${layers.map((layer, i) => layer.map(y => dot(x(i), y, 7, colors[i])).join('')).join('')}`;
 }
 
+function featureMap() {
+  const cells = (left, top, count, color) => Array.from({ length: count * count }, (_, i) => {
+    const row = Math.floor(i / count);
+    const column = i % count;
+    return `<rect x="${left + column * 16}" y="${top + row * 16}" width="14" height="14" fill="var(--${color(row, column)})"/>`;
+  }).join('');
+  return `
+    ${cells(12, 21, 5, (row, column) => column === 2 ? 'accent' : 'border')}
+    <path d="M59 20L118 35M59 68L118 52" stroke="var(--field)" stroke-dasharray="4 5"/>
+    <rect x="11" y="20" width="48" height="48" stroke="var(--plot-target)" stroke-width="2.5"/>
+    ${cells(119, 36, 3, (row, column) => column === 1 ? 'teal' : 'border')}
+    <rect x="118" y="35" width="16" height="17" stroke="var(--plot-target)" stroke-width="2.5"/>`;
+}
+
 const diagrams = {
   base: `<circle cx="90" cy="60" r="53" fill="var(--orbit-aqua)" fill-opacity=".38"/>
     <circle cx="90" cy="75" r="38" fill="var(--teal)" fill-opacity=".67"/>
@@ -46,6 +60,7 @@ const diagrams = {
   math: vectors(),
   ml: regression(),
   dl: network(),
+  models: featureMap(),
 };
 
 export function areaIcon(area) {
