@@ -1,6 +1,6 @@
 import { convolve, filters, relu, windowTerms } from '../../learning/models/cnn-math.js';
 import { digitPicture, pictureSize } from './digits.js';
-import { clamp, createStory, mix, number, part, stagger, writeEquation } from './motion.js';
+import { clamp, createStory, part, stagger } from './motion.js';
 import { createTones } from './tones.js';
 
 const detectors = [
@@ -12,10 +12,7 @@ const detectors = [
 const mapSize = pictureSize - 2;
 const places = mapSize ** 2;
 // Seconds spent on every step of the story.
-const story = createStory({
-  picture: 1.8, look: 2.6, work: 6.2, place: 2.8, scan: 5.6, all: 8, found: 6, rest: 1.4,
-});
-const short = (value) => value ? number(value, Number.isInteger(value) ? 0 : 1) : '0';
+const story = createStory({ picture: 1.6, scan: 13.2, found: 7.6, rest: 1.6 });
 
 // How much each of the nine pixels matters to one cell of a map, from -1 to 1.
 // Every filter holds the same weights in another order, so the products alone would make the lines
@@ -26,40 +23,32 @@ export function pixelEffects(picture, filter, row, column, strongest) {
   return products.map((product) => product / 2 * response);
 }
 
-// One filter is worked out by hand on nine cells, then slides over the whole picture;
+// Four filters slide over one picture together and fill their own maps;
 // at the end every filter shows where it found its feature.
 export function createFilterScene(stage) {
   const { context, color, random } = stage;
-  const { night, light, gold, aqua, blue, coral } = color;
+  const { light, gold, aqua, blue, coral } = color;
   const positive = createTones(blue);
   const negative = createTones(coral);
-  let label = -1, effects, paces, picture, maps, time, strongest, first, worked, terms, total;
-  let cell = 0, mapCell = 0, input = [0, 0], corners = [], tile = 0, tiles = [], result = [0, 0];
+  let label = -1, effects, pace, picture, maps, time, strongest;
+  let cell = 0, mapCell = 0, input = [0, 0], corners = [];
 
   const at = (name) => story.at(name, time);
 
   function reset() {
     label = (label + 1 + Math.floor(random() * (label < 0 ? 10 : 9))) % 10;
-    // One decimal is enough for the eye, and makes the written numbers add up exactly.
-    picture = digitPicture(label).map((line) => line.map((value) => Math.round(value * 10) / 10));
+    picture = digitPicture(label);
     maps = detectors.map(({ filter }) => relu(convolve(picture, filter)));
     strongest = Math.max(...maps.flat(2));
-    // Work out the strongest response, so there is something to see.
-    first = maps.findIndex((map) => map.flat().includes(strongest));
-    const place = maps[first].flat().indexOf(strongest);
-    worked = { row: Math.floor(place / mapSize), column: place % mapSize };
-    terms = windowTerms(picture, detectors[first].filter, worked.row, worked.column);
-    total = terms.reduce((sum, { weight, pixel }) => sum + weight * pixel, 0);
     effects = detectors.map(() => new Float32Array(9));
-    const others = maps.filter((_, index) => index !== first);
-    paces = { scan: createPace([maps[first]]), all: createPace(others) };
+    pace = createPace();
     time = 0;
   }
 
-  // The window hurries over empty places and lingers where a filter responds.
+  // The window hurries over empty places and lingers where any filter responds.
   // Holds the share of the time that has passed when each place is done.
-  function createPace(scanned) {
-    const responses = scanned.map((map) => map.flat());
+  function createPace() {
+    const responses = maps.map((map) => map.flat());
     let sum = 0;
     const ends = Array.from({ length: places }, (_, place) => {
       sum += 1 + 8 * Math.max(...responses.map((values) => values[place])) / strongest;
@@ -92,23 +81,14 @@ export function createFilterScene(stage) {
         top + Math.floor(index / 2) * (size + gap + heading) + heading / 2,
       ]);
     }
-    // Picture part, filter, and products stand in a row below the start button.
-    tile = portrait ? Math.min(height * .034, width * .064) : Math.min(height * .04, width * .023);
-    const step = tile * 4.1;
-    const left = width / 2 - (step * 2 + tile * 3 + tile * 2.6) / 2;
-    const top = height * (portrait ? .79 : .8) - tile * 1.5;
-    tiles = [0, 1, 2].map((index) => [left + index * step, top]);
-    result = [left + step * 2 + tile * 4.4, top + tile * 1.5];
   }
 
   const filterCell = () => Math.max(4, 7 * stage.unit);
-  const placeOf = (count) => ({ row: Math.floor(count / mapSize), column: count % mapSize });
-  // How many places the window has finished, which is also how many cells of a map are filled.
-  function passed(beat) {
-    const next = paces[beat].findIndex((end) => end > at(beat));
+  // How many places the window has finished, which is also how many cells of every map are filled.
+  function passed() {
+    const next = pace.findIndex((end) => end > at('scan'));
     return next < 0 ? places : next;
   }
-  const mapShown = (index) => index === first ? part(at('place'), .1, .4) : part(at('all'), 0, .1);
 
   // While one filter shows what it found, the others step back.
   function finding() {
@@ -146,45 +126,39 @@ export function createFilterScene(stage) {
     context.fillText(portrait ? name.split(' ')[0] : name, left + size * 3 + 7 * unit, y + size * 1.5);
   }
 
-  // The window on the picture: it slides to the worked place, stays, then scans.
-  // Lines run from its nine pixels to the cell they fill in each of the target maps.
+  // The nine pixels all filters look at now; lines run from them to one cell of every map.
   function currentWindow() {
-    const beat = story.beat(time);
-    if (beat === 'look' || beat === 'work' || beat === 'place') {
-      const sliding = part(at('look'), .06, .5);
-      return {
-        row: worked.row * sliding, column: worked.column * sliding, alpha: part(at('look'), 0, .08),
-        targets: beat === 'place' ? [first] : [], linked: part(at('place'), .12, .34),
-      };
-    }
-    if (beat !== 'scan' && beat !== 'all') return null;
-    const count = Math.min(places - 1, passed(beat));
-    const targets = detectors.map((_, index) => index).filter((index) => (beat === 'scan') === (index === first));
-    return { ...placeOf(count), alpha: 1, targets, linked: 1 - part(at('all'), .94, 1) };
+    if (story.beat(time) !== 'scan') return null;
+    const count = Math.min(places - 1, passed());
+    return {
+      row: Math.floor(count / mapSize), column: count % mapSize,
+      shown: part(at('scan'), 0, .03) * (1 - part(at('scan'), .97, 1)),
+    };
   }
 
   // Every filter has its own effects, eased so that the colors swell and fade while it moves.
   function colorLinks(seconds) {
     const window = currentWindow();
-    window?.targets.forEach((index) => {
-      pixelEffects(picture, detectors[index].filter, window.row, window.column, strongest).forEach((effect, place) => {
+    if (!window) return;
+    detectors.forEach(({ filter }, index) => {
+      pixelEffects(picture, filter, window.row, window.column, strongest).forEach((effect, place) => {
         effects[index][place] += (effect - effects[index][place]) * Math.min(1, seconds * 14);
       });
     });
   }
 
   // The lines go around the title: above or below it, or past its sides on narrow screens.
-  function drawLinks({ row, column, targets, linked }) {
+  function drawLinks({ row, column, shown }) {
     const { width, height, portrait, unit } = stage;
-    targets.forEach((index) => {
-      const target = [corners[index][0] + (column + .5) * mapCell, corners[index][1] + (row + .5) * mapCell];
+    corners.forEach(([left, top], index) => {
+      const target = [left + (column + .5) * mapCell, top + (row + .5) * mapCell];
       const way = portrait ? width * [.02, .07, .93, .98][index] : height * [.2, .05, .76, .83][index];
       effects[index].forEach((effect, place) => {
         // Lift middle values a little, so that a pixel with half the effect still shows its color.
         const amount = Math.min(1, Math.abs(effect)) ** .7;
         const start = [input[0] + (column + place % 3 + .5) * cell, input[1] + (row + Math.floor(place / 3) + .5) * cell];
         const lane = way + (place - 4) * (portrait ? width * .007 : height * .006);
-        context.globalAlpha = (.26 + .72 * amount) * linked;
+        context.globalAlpha = (.26 + .72 * amount) * shown;
         context.strokeStyle = (effect > 0 ? positive : negative)(amount);
         context.lineWidth = (.9 + 1.5 * amount) * unit;
         context.beginPath();
@@ -206,102 +180,13 @@ export function createFilterScene(stage) {
   }
 
   function drawMaps(found) {
+    const shown = part(at('picture'), .3, .9);
+    const count = passed();
     maps.forEach((map, index) => {
-      const shown = mapShown(index);
-      if (!shown) return;
-      const count = passed(index === first ? 'scan' : 'all');
       const presence = shown * (index === found.index ? 1 : 1 - found.amount * .7);
-      const landed = index === first ? part(at('place'), .78, .86) : 0;
-      drawCells(map, mapCell, corners[index], aqua, (value, row, column) => {
-        const known = row * mapSize + column < count ? 1
-          : landed && row === worked.row && column === worked.column ? landed : 0;
-        return (.1 + .9 * value / strongest * known) * presence;
-      });
+      drawCells(map, mapCell, corners[index], aqua, (value, row, column) =>
+        (.1 + .9 * value / strongest * Number(row * mapSize + column < count)) * presence);
       drawFilter(detectors[index], corners[index], presence);
-    });
-  }
-
-  function drawTile([left, top], tint, strength, text, bright, shown) {
-    context.globalAlpha = .9 * shown;
-    context.fillStyle = night;
-    context.fillRect(left, top, tile, tile);
-    context.globalAlpha = (.1 + .9 * strength) * shown;
-    context.fillStyle = tint;
-    context.fillRect(left + tile * .04, top + tile * .04, tile * .92, tile * .92);
-    if (!text) return;
-    context.globalAlpha = shown;
-    context.fillStyle = bright ? night : light;
-    context.font = `600 ${tile * (text.length > 3 ? .37 : .42)}px ${stage.font}`;
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
-    context.fillText(text, left + tile / 2, top + tile * .53);
-  }
-
-  // Nine cells times nine weights, one after another, then their sum.
-  function drawWork() {
-    const { unit, font, portrait } = stage;
-    const flying = part(at('look'), .52, .96);
-    const leaving = part(at('place'), 0, .3);
-    const visible = 1 - leaving;
-    if (!flying) return;
-    const work = at('work');
-    const filterShown = part(work, .02, .14);
-    const spot = (index, [left, top], size) => [left + index % 3 * size, top + Math.floor(index / 3) * size];
-    const current = work > .16 && work < .7 ? Math.min(8, Math.floor((work - .16) / .54 * 9)) : -1;
-
-    if (visible) {
-      terms.forEach(({ weight, pixel }, index) => {
-        const home = spot(index, [input[0] + worked.column * cell, input[1] + worked.row * cell], cell);
-        const target = spot(index, tiles[0], tile);
-        const size = mix(cell, tile, flying);
-        // The copy grows on its way from the picture.
-        context.save();
-        context.translate(mix(home[0], target[0], flying), mix(home[1], target[1], flying));
-        context.scale(size / tile, size / tile);
-        drawTile([0, 0], light, pixel, flying > .9 ? short(pixel) : '', pixel > .45, visible);
-        context.restore();
-        if (filterShown) {
-          drawTile(spot(index, tiles[1], tile), gold, weight > 0 ? 1 : .14, short(weight), weight > 0, filterShown * visible);
-        }
-        const done = part(work, .16 + index * .06, .16 + index * .06 + .07);
-        const product = weight * pixel;
-        if (done) drawTile(spot(index, tiles[2], tile), !product ? light : product > 0 ? blue : coral, Math.abs(product) / 2, short(product), false, done * visible);
-      });
-
-      context.fillStyle = light;
-      context.textAlign = 'center';
-      context.textBaseline = 'middle';
-      const line = tiles[0][1] + tile * 1.5;
-      const captions = [['그림', part(at('look'), .9, 1)], [`${detectors[first].name.split(' ')[0]} 필터`, filterShown], ['곱한 값', part(work, .16, .24)]];
-      captions.forEach(([text, shown], index) => {
-        context.font = `500 ${Math.max(12, 14 * unit)}px ${font}`;
-        context.globalAlpha = .85 * shown * visible;
-        context.fillText(text, tiles[index][0] + tile * 1.5, tiles[index][1] - 11 * (portrait ? 1 : unit));
-        context.font = `500 ${tile * .7}px ${font}`;
-        context.globalAlpha = shown * visible;
-        if (index) context.fillText(index === 1 ? '×' : '=', tiles[index][0] - tile * .55, line);
-      });
-      if (current >= 0) {
-        context.globalAlpha = 1;
-        context.strokeStyle = gold;
-        context.lineWidth = 2.2 * unit;
-        tiles.slice(0, 2).forEach((corner) => context.strokeRect(...spot(current, corner, tile), tile, tile));
-      }
-    }
-
-    // The sum moves to the one cell of the map that it fills.
-    const moving = part(at('place'), .3, .82);
-    const gone = part(at('place'), .82, .95);
-    if (work < .72 || gone >= 1) return;
-    const [left, top] = corners[first];
-    const cellCenter = [left + (worked.column + .5) * mapCell, top + (worked.row + .5) * mapCell];
-    writeEquation(context, [
-      { text: moving ? '' : '합 ', tint: light }, { text: number(total, 1), tint: aqua },
-    ], {
-      x: mix(result[0], cellCenter[0], moving),
-      y: mix(result[1], cellCenter[1], moving) + tile * .3 * (1 - moving),
-      size: tile * mix(.86, .5, moving), room: tile * 4, font, visible: 1 - gone,
-      progress: clamp((work - .72) / .14),
     });
   }
 
@@ -311,15 +196,13 @@ export function createFilterScene(stage) {
     const found = finding();
     drawPicture(found);
     drawMaps(found);
-    if (window) drawLinks(window);
-    drawWork();
     if (!window) return;
-    context.globalAlpha = window.alpha;
+    drawLinks(window);
+    context.globalAlpha = window.shown;
     context.strokeStyle = gold;
     context.lineWidth = 2.4 * unit;
     context.strokeRect(input[0] + window.column * cell, input[1] + window.row * cell, cell * 3, cell * 3);
-    window.targets.forEach((index) => {
-      const [left, top] = corners[index];
+    corners.forEach(([left, top]) => {
       context.strokeRect(left + window.column * mapCell, top + window.row * mapCell, mapCell, mapCell);
     });
   }
@@ -332,10 +215,8 @@ export function createFilterScene(stage) {
       const response = Math.max(...maps[Math.max(0, index)].flat()) / strongest;
       return response < .35 ? `${line}은 거의 없어요` : `${line}을 찾은 곳이에요`;
     }
-    return {
-      picture: `숫자 ${label} 그림이에요`, look: '그림의 3×3칸을 살펴봐요', work: '같은 자리끼리 곱해 더해요',
-      place: '특징 맵의 한 칸이 돼요', scan: '진한 선일수록 영향이 커요', all: '필터마다 중요한 칸이 달라요', rest: '필터마다 다른 특징을 찾아요',
-    }[beat];
+    if (beat === 'scan') return at('scan') < .5 ? '진한 선일수록 영향이 커요' : '필터마다 중요한 칸이 달라요';
+    return beat === 'picture' ? `숫자 ${label} 그림이에요` : '필터마다 다른 특징을 찾아요';
   }
 
   return {
