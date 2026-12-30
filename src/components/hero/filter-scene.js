@@ -1,6 +1,7 @@
 import { convolve, filters, relu, windowTerms } from '../../learning/models/cnn-math.js';
 import { digitPicture, pictureSize } from './digits.js';
 import { clamp, createStory, mix, number, part, stagger, writeEquation } from './motion.js';
+import { createTones } from './tones.js';
 
 const detectors = [
   { name: '세로', line: '세로선', filter: filters.vertical },
@@ -12,7 +13,7 @@ const mapSize = pictureSize - 2;
 const places = mapSize ** 2;
 // Seconds spent on every step of the story.
 const story = createStory({
-  picture: 1.8, look: 2.6, work: 6.4, place: 2, scan: 4.6, all: 4.6, found: 6.4, rest: 1.4,
+  picture: 1.8, look: 2.6, work: 6.2, place: 2.8, scan: 5.6, all: 5.6, found: 6, rest: 1.4,
 });
 const short = (value) => value ? number(value, Number.isInteger(value) ? 0 : 1) : '0';
 
@@ -21,7 +22,9 @@ const short = (value) => value ? number(value, Number.isInteger(value) ? 0 : 1) 
 export function createFilterScene(stage) {
   const { context, color, random } = stage;
   const { night, light, gold, aqua, blue, coral } = color;
-  let label = -1, picture, maps, time, strongest, first, worked, terms, total;
+  const positive = createTones(blue);
+  const negative = createTones(coral);
+  let label = -1, effects, picture, maps, time, strongest, first, worked, terms, total;
   let cell = 0, mapCell = 0, input = [0, 0], corners = [], tile = 0, tiles = [], result = [0, 0];
 
   const at = (name) => story.at(name, time);
@@ -38,6 +41,7 @@ export function createFilterScene(stage) {
     worked = { row: Math.floor(place / mapSize), column: place % mapSize };
     terms = windowTerms(picture, detectors[first].filter, worked.row, worked.column);
     total = terms.reduce((sum, { weight, pixel }) => sum + weight * pixel, 0);
+    effects = detectors.map(() => new Float32Array(9));
     time = 0;
   }
 
@@ -117,29 +121,53 @@ export function createFilterScene(stage) {
   }
 
   // The window on the picture: it slides to the worked place, stays, then scans.
+  // Lines run from its nine pixels to the cell they fill in each of the target maps.
   function currentWindow() {
     const beat = story.beat(time);
     if (beat === 'look' || beat === 'work' || beat === 'place') {
       const sliding = part(at('look'), .06, .5);
-      return { row: worked.row * sliding, column: worked.column * sliding, alpha: part(at('look'), 0, .08), targets: [] };
+      return {
+        row: worked.row * sliding, column: worked.column * sliding, alpha: part(at('look'), 0, .08),
+        targets: beat === 'place' ? [first] : [], linked: part(at('place'), .12, .34),
+      };
     }
     if (beat !== 'scan' && beat !== 'all') return null;
     const count = Math.min(places - 1, Math.floor(at(beat) * places));
     const targets = detectors.map((_, index) => index).filter((index) => (beat === 'scan') === (index === first));
-    return { ...placeOf(count), alpha: 1, targets };
+    return { ...placeOf(count), alpha: 1, targets, linked: 1 - part(at('all'), .94, 1) };
   }
 
-  function drawLinks({ row, column, targets }) {
-    context.strokeStyle = gold;
-    context.lineWidth = 1.1 * stage.unit;
-    context.globalAlpha = .5;
-    context.beginPath();
-    targets.forEach((index) => [[0, 0], [0, 1], [1, 0], [1, 1]].forEach(([x, y]) => {
-      const [left, top] = corners[index];
-      context.moveTo(input[0] + (column + x * 3) * cell, input[1] + (row + y * 3) * cell);
-      context.lineTo(left + (column + x) * mapCell, top + (row + y) * mapCell);
-    }));
-    context.stroke();
+  // What every pixel adds to the sum, eased so that the colors swell and fade while the filter moves.
+  function colorLinks(seconds) {
+    const window = currentWindow();
+    window?.targets.forEach((index) => {
+      windowTerms(picture, detectors[index].filter, window.row, window.column).forEach(({ weight, pixel }, place) => {
+        effects[index][place] += (weight * pixel / 2 - effects[index][place]) * Math.min(1, seconds * 14);
+      });
+    });
+  }
+
+  // The lines go around the title: above or below it, or past its sides on narrow screens.
+  function drawLinks({ row, column, targets, linked }) {
+    const { width, height, portrait, unit } = stage;
+    targets.forEach((index) => {
+      const target = [corners[index][0] + (column + .5) * mapCell, corners[index][1] + (row + .5) * mapCell];
+      const way = portrait ? width * [.02, .07, .93, .98][index] : height * [.2, .05, .76, .83][index];
+      effects[index].forEach((effect, place) => {
+        // Lift middle values a little, so that a pixel with half the effect still shows its color.
+        const amount = Math.min(1, Math.abs(effect)) ** .7;
+        const start = [input[0] + (column + place % 3 + .5) * cell, input[1] + (row + Math.floor(place / 3) + .5) * cell];
+        const lane = way + (place - 4) * (portrait ? width * .007 : height * .006);
+        context.globalAlpha = (.26 + .72 * amount) * linked;
+        context.strokeStyle = (effect > 0 ? positive : negative)(amount);
+        context.lineWidth = (.9 + 1.5 * amount) * unit;
+        context.beginPath();
+        context.moveTo(...start);
+        if (portrait) context.bezierCurveTo(lane, height * .3, lane, height * .62, ...target);
+        else context.bezierCurveTo(width * .34, lane, index % 2 ? target[0] : width * .62, lane, ...target);
+        context.stroke();
+      });
+    });
   }
 
   function drawPicture(found) {
@@ -155,12 +183,6 @@ export function createFilterScene(stage) {
     maps.forEach((map, index) => {
       const shown = mapShown(index);
       if (!shown) return;
-      const [left, top] = corners[index];
-      const heading = filterCell() * 3 + 12 * stage.unit;
-      // Cover the lines behind the map before drawing its cells.
-      context.globalAlpha = .85 * shown;
-      context.fillStyle = night;
-      context.fillRect(left, top - heading, mapCell * mapSize, mapCell * mapSize + heading);
       const count = filled(index);
       const presence = shown * (index === found.index ? 1 : 1 - found.amount * .7);
       const landed = index === first ? part(at('place'), .78, .86) : 0;
@@ -261,14 +283,9 @@ export function createFilterScene(stage) {
     const { unit } = stage;
     const window = currentWindow();
     const found = finding();
-    if (window) drawLinks(window);
-    stage.clearTitle();
-    // Cover the lines behind the picture before drawing its cells.
-    context.globalAlpha = .85;
-    context.fillStyle = night;
-    context.fillRect(...input, cell * pictureSize, cell * pictureSize);
     drawPicture(found);
     drawMaps(found);
+    if (window) drawLinks(window);
     drawWork();
     if (!window) return;
     context.globalAlpha = window.alpha;
@@ -291,7 +308,7 @@ export function createFilterScene(stage) {
     }
     return {
       picture: `숫자 ${label} 그림이에요`, look: '그림의 3×3칸을 살펴봐요', work: '같은 자리끼리 곱해 더해요',
-      place: '특징 맵의 한 칸이 돼요', scan: '필터가 그림을 훑어요', all: '다른 필터도 훑어요', rest: '필터마다 다른 특징을 찾아요',
+      place: '특징 맵의 한 칸이 돼요', scan: '진한 선일수록 영향이 커요', all: '다른 필터도 훑어요', rest: '필터마다 다른 특징을 찾아요',
     }[beat];
   }
 
@@ -300,14 +317,10 @@ export function createFilterScene(stage) {
     status,
     reset,
     resize,
-    // The finished maps explain more than the first moment.
-    still() {
-      reset();
-      time = story.end - .1;
-    },
     // Returns true when the story is finished and the scene may change.
     advance(seconds) {
       time += seconds;
+      colorLinks(seconds);
       return time >= story.end;
     },
     draw,

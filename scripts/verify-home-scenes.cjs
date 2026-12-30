@@ -41,6 +41,39 @@ const load = (file) => import(source(file));
   const total = forward(weights, example.input).at(-1).reduce((sum, value) => sum + value, 0);
   assert.ok(Math.abs(total - 1) < 1e-5, 'probabilities add up to one');
 
+  // A line is as vivid as the change its pixel makes: remove the pixel and compare the sums.
+  const values = math.signals(precise, example.input);
+  const influences = math.influence(precise, values);
+  const width = digits.columns * digits.rows + 1;
+  const sums = (input) => [...math.signals([precise[0]], input).at(-1)];
+  const changes = Array.from({ length: width - 1 }, (_, pixel) => {
+    const without = Float64Array.from(example.input);
+    without[pixel] = 0;
+    const [full, less] = [sums(Float64Array.from(example.input)), sums(without)];
+    return full.map((sum, target) => Math.abs(sum - less[target]));
+  });
+  const largest = Math.max(...changes.flat());
+  changes.forEach((change, pixel) => change.forEach((value, target) => {
+    assert.ok(Math.abs(influences[0][target * width + pixel] - value / largest) < 1e-5, `influence ${pixel}/${target}`);
+  }));
+  influences.forEach((levels) => assert.ok(Math.abs(Math.max(...levels) - 1) < 1e-9, 'one line per layer is fully vivid'));
+
+  const { createTones } = await load('src/components/hero/tones.js');
+  for (const hex of ['#61a2ff', '#ff775f']) {
+    const tone = createTones(hex);
+    const read = (amount) => tone(amount).match(/[\d.]+/g).map(Number);
+    const steps = Array.from({ length: 17 }, (_, index) => read(index / 16));
+    assert.equal(steps[0][1], 0, 'no influence is gray');
+    assert.ok(steps.every(([hue, , light]) => hue === steps[0][0] && light === steps[0][2]), 'only the saturation changes');
+    assert.ok(steps.every(([, saturation], index) => !index || saturation > steps[index - 1][1]), 'saturation grows with influence');
+    // Turn the most vivid tone back into the token color.
+    const [hue, saturation, light] = steps[16].map((value, index) => index ? value / 100 : value);
+    const channel = (n) => { const k = (n + hue / 30) % 12; return light - saturation * Math.min(light, 1 - light) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+    [0, 8, 4].forEach((n, index) => {
+      assert.ok(Math.abs(channel(n) * 255 - parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16)) < 2, `${hex} at full saturation`);
+    });
+  }
+
   // Both networks start near guessing and really improve, whatever the seed.
   for (const seed of [1, 77, 4242, 900001]) {
     const draw = createRandom(seed);
@@ -135,14 +168,11 @@ const load = (file) => import(source(file));
     if (file === 'boundary-scene') assert.match(scene.status(), /^새로운 점 40개 중/, 'every new point is counted');
     assert.ok(seconds > 20, `${file} lasts ${seconds}`);
     assert.ok(seen.size >= steps - 1, `${file} shows its steps: ${[...seen].join(' / ')}`);
-    scene.still();
-    scene.draw();
-    assert.ok(!/NaN/.test(scene.status()), `${file} still picture`);
   }
 
   const site = read('src/site.js');
   for (const hook of ['data-scene-title', 'data-scene-status', 'motion-toggle', 'hero-scene']) {
     assert.ok(site.includes(hook), `${hook} is on the home page`);
   }
-  console.log('PASS: gradients, digit network, boundary networks, best line, bent space, title space, pen strokes, story timing, digit pictures, filter responses, three stories, home hooks');
+  console.log('PASS: gradients, pixel influence, line colors, digit network, boundary networks, best line, bent space, title space, pen strokes, story timing, digit pictures, filter responses, three stories, home hooks');
 })().catch((error) => { console.error(error); process.exit(1); });
