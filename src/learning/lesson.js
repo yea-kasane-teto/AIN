@@ -125,7 +125,7 @@ export async function mountLesson(progressText) {
     frame.append(graph);
   });
   mountExperiments(lesson);
-  arrangeReadingLabs(content);
+  const labs = arrangeReadingLabs(content);
   content.insertAdjacentHTML('beforeend', `
     ${lessonSummary(lesson.id)}
     ${task ? '<section class="lesson-section assignment" id="assignment"></section>' : ''}
@@ -156,7 +156,7 @@ export async function mountLesson(progressText) {
     updateLesson(lesson.id, { complete: getProgress().lessons[lesson.id]?.complete !== true });
   });
 
-  setupReadingPosition(lesson, readingSections.map(([id]) => id), requestedAnchor, outline);
+  setupReadingPosition(lesson, readingSections.map(([id]) => id), requestedAnchor, outline, labs);
 }
 
 function mountAssignment(section, lesson, task) {
@@ -181,7 +181,7 @@ function mountAssignment(section, lesson, task) {
   refresh();
 }
 
-function setupReadingPosition(lesson, anchors, initialAnchor, outline) {
+function setupReadingPosition(lesson, anchors, initialAnchor, outline, labs) {
   const header = document.querySelector('[data-site-header]');
   const targets = anchors.map((id) => document.getElementById(id)).filter(Boolean);
   const links = [...outline.querySelectorAll('nav a')];
@@ -194,6 +194,7 @@ function setupReadingPosition(lesson, anchors, initialAnchor, outline) {
   function setPosition(id) {
     if (id === current) return;
     current = id;
+    labs.select(id);
     links.forEach((link) => {
       if (link.hash === '#' + id) {
         link.setAttribute('aria-current', 'location');
@@ -216,16 +217,24 @@ function setupReadingPosition(lesson, anchors, initialAnchor, outline) {
     }
     target.scrollIntoView();
     anchorScrollY = window.scrollY;
+    labs.reveal();
     return true;
   }
 
   function onScroll() {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
+      labs.reveal();
       if (window.scrollY === anchorScrollY) return;
       anchorScrollY = undefined;
       const line = header.getBoundingClientRect().bottom + toggle.offsetHeight + 26;
-      const currentTarget = targets.findLast((element) => element.getBoundingClientRect().top <= line);
+      const currentTarget = targets.findLast((element) => {
+        const top = element.getBoundingClientRect().top;
+        if (!element.classList.contains('reading-step')) return top <= line;
+        // The mobile stage occupies the top of the reading area.
+        const start = parseFloat(getComputedStyle(element).scrollMarginTop);
+        return top <= start + (innerHeight - start) * .28;
+      });
       setPosition(currentTarget?.id || 'lesson-start');
     });
   }
@@ -252,10 +261,13 @@ function setupReadingPosition(lesson, anchors, initialAnchor, outline) {
       toggle.focus();
     }
   });
-  links.forEach((link) => link.addEventListener('click', (event) => {
+  [...links, ...document.querySelectorAll('.lab-bar a, .lab-start')].forEach((link) => link.addEventListener('click', (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     toggle.setAttribute('aria-expanded', 'false');
     if (link.hash === location.hash) moveTo(link.hash.slice(1), true);
   }));
-  if (!moveTo(initialAnchor)) setPosition('lesson-start');
+  if (!moveTo(initialAnchor)) {
+    setPosition('lesson-start');
+    labs.reveal();
+  }
 }
