@@ -1,6 +1,7 @@
 import { columns, penPaths, rows, sampleDigit, writingOrder } from './digits.js';
 import { clamp, createStory, ease, mix, number, part, stagger, writeEquation } from './motion.js';
-import { accuracy, backward, createNetwork, emptyLike, forward, train } from './network-math.js';
+import { accuracy, backward, createNetwork, emptyLike, forward, influence, train } from './network-math.js';
+import { createTones } from './tones.js';
 
 const layers = [columns * rows, 12, 12, 10];
 // Seconds spent on every step of the story.
@@ -20,7 +21,9 @@ export function createDigitScene(stage) {
   const { context, color, random } = stage;
   const nextDigit = () => sampleDigit(random);
   const examples = Array.from({ length: 200 }, nextDigit);
-  let weights, shown, before, chosen, example, order, values, corrections, score, steps, time, loops;
+  const positive = createTones(color.blue);
+  const negative = createTones(color.coral);
+  let weights, shown, before, chosen, example, order, values, influences, corrections, vivid, score, steps, time, loops;
   let positions = [], middle = [0, 0], cell = 0;
 
   const at = (name) => story.at(name, time);
@@ -29,6 +32,7 @@ export function createDigitScene(stage) {
     example = next;
     order = writingOrder(example);
     values = forward(weights, example.input);
+    influences = influence(weights, values);
     // How much this digit asks each connection to change, relative to its layer.
     const gradients = emptyLike(weights);
     backward(weights, example, gradients);
@@ -44,6 +48,7 @@ export function createDigitScene(stage) {
     weights = createNetwork(layers, random);
     shown = weights.map((matrix) => matrix.slice());
     before = weights[0].slice();
+    vivid = emptyLike(weights);
     steps = 0;
     loops = 0;
     time = 0;
@@ -101,6 +106,20 @@ export function createDigitScene(stage) {
     };
   }
 
+  // Lines turn from gray to full color the more their pixel or neuron matters right now,
+  // and fade back when it does not. The change is eased, so colors swell instead of blinking.
+  function colorEdges(seconds) {
+    const beat = story.beat(time);
+    const reading = beat === 'answer' || beat === 'result' ? at(beat) : 0;
+    const lesson = beat === 'learn' ? (time - story.spans.learn.start) % loop / loop : 0;
+    const speed = Math.min(1, seconds * 9);
+    vivid.forEach((levels, layer) => {
+      const source = beat === 'learn' ? (lesson < .55 ? influences : corrections)[layer]
+        : reading > layer * .18 ? influences[layer] : null;
+      levels.forEach((level, index) => { levels[index] += ((source ? source[index] : 0) - level) * speed; });
+    });
+  }
+
   function drawEdges(layer, now) {
     const { unit } = stage;
     const matrix = shown[layer];
@@ -123,9 +142,10 @@ export function createDigitScene(stage) {
         const strength = Math.min(1, Math.abs(weight) / strongest);
         if (strength < (layer ? .11 : .16) || presence * strength < .06) return;
         const signal = Math.min(1, Math.abs(weight * values[layer][source]) / strongest);
-        const lit = signal * sending + (special ? now.focus * .8 : 0);
-        context.globalAlpha = Math.min(.95, strength * (layer ? .5 : .32) + lit * .45) * presence;
-        context.strokeStyle = weight > 0 ? color.blue : color.coral;
+        // The lines of the chosen neuron follow the colors on their pixels.
+        const amount = Math.sqrt(Math.max(vivid[layer][target * size + source], special ? pixelAmount(source, now) * now.focus : 0));
+        context.globalAlpha = Math.min(.95, strength * (layer ? .42 : .3) + amount * .5 + (special ? now.focus * .12 : 0)) * presence;
+        context.strokeStyle = (weight > 0 ? positive : negative)(amount);
         context.lineWidth = (.4 + strength * 1.7) * unit;
         context.beginPath();
         context.moveTo(fromX, fromY);
@@ -155,6 +175,13 @@ export function createDigitScene(stage) {
     return value * ease((pen - order[index]) / .05 + .5);
   }
 
+  // How strongly a pixel acts on the chosen neuron: its weight, later times its brightness.
+  function pixelAmount(index, now) {
+    const place = chosen * (columns * rows + 1) + index;
+    const weight = mix(before[place], weights[0][place], now.learned);
+    return Math.min(1, Math.abs(weight) / fullWeight) * mix(1, brightness(index, now), now.product * Number(now.beat === 'focus'));
+  }
+
   function drawPixels(now) {
     const round = part(at('neurons'), .1, .9);
     const row = chosen * (columns * rows + 1);
@@ -179,8 +206,7 @@ export function createDigitScene(stage) {
       fill(color.light, .13 + .87 * pixel * (1 - now.pattern));
       if (!now.pattern) return;
       const weight = mix(before[row + index], weights[0][row + index], now.learned);
-      const amount = Math.min(1, Math.abs(weight) / fullWeight) * mix(1, pixel, now.product * Number(now.beat === 'focus'));
-      fill(weight > 0 ? color.blue : color.coral, amount * now.pattern);
+      fill(weight > 0 ? color.blue : color.coral, pixelAmount(index, now) * now.pattern);
     });
   }
 
@@ -342,7 +368,7 @@ export function createDigitScene(stage) {
     if (beat === 'learn') return `${steps.toLocaleString('ko-KR')}번 학습 · 정답률 ${Math.round(score * 100)}%`;
     if (beat === 'compare') return at('compare') < .5 ? '학습 전 이 뉴런의 가중치' : '학습 후 이 뉴런의 가중치';
     if (beat === 'answer' || beat === 'result') {
-      return at(beat) < .54 ? '신호가 다음 층으로 가요' : `정답 ${example.label} · 신경망의 답 ${answer()}`;
+      return at(beat) < .54 ? '진한 선일수록 영향이 커요' : `정답 ${example.label} · 신경망의 답 ${answer()}`;
     }
     return { write: '숫자를 작은 칸으로 나눠요', neurons: '칸 하나가 뉴런 하나예요', connect: '뉴런을 선으로 이어요',
       rewrite: '새로운 숫자를 읽어 볼게요' }[beat];
@@ -371,15 +397,6 @@ export function createDigitScene(stage) {
     status,
     reset,
     resize,
-    // A still picture of a trained network explains more than an untrained one.
-    still() {
-      reset();
-      train(weights, nextDigit, lessonSteps);
-      shown = weights.map((matrix) => matrix.slice());
-      steps = lessonSteps;
-      read(nextDigit());
-      time = story.end - .1;
-    },
     // Returns true when the story is finished and the scene may change.
     advance(seconds) {
       const beat = story.beat(time);
@@ -389,6 +406,7 @@ export function createDigitScene(stage) {
       shown.forEach((matrix, layer) => matrix.forEach((weight, index) => {
         matrix[index] += (weights[layer][index] - weight) * Math.min(1, seconds * 5);
       }));
+      colorEdges(seconds);
       return time >= story.end;
     },
     draw() {
