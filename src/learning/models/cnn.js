@@ -1,20 +1,14 @@
 import { convolve, filters, inputSize, pictures, pool, poolSize, relu, windowTerms } from './cnn-math.js';
+import { signed, tone } from './format.js';
 
 const $ = (id) => document.getElementById(id);
-const signed = (value) => String(value).replace('-', '−');
 const rowsAsText = (map) => map.map((row) => row.map(signed).join(' ')).join(' / ');
 
 // Negative cells stay lighter so dark numbers remain readable on them.
-function tone(value) {
-  if (!value) return '';
-  const strength = Math.round(18 + (value > 0 ? 82 : 47) * Math.min(1, Math.abs(value) / 6));
-  return `--tone: ${value > 0 ? 'var(--accent)' : 'var(--plot-target)'}; --strength: ${strength}%`;
-}
-
 function drawMap(node, map, describe, className = () => '') {
   node.innerHTML = map.map((row, y) => row.map((value, x) => {
     const classes = ['cnn-cell', value >= 5 ? 'is-strong' : '', className(y, x)].filter(Boolean).join(' ');
-    return `<span class="${classes}" data-row="${y}" data-column="${x}" style="${tone(value)}">${signed(value)}</span>`;
+    return `<span class="${classes}" data-row="${y}" data-column="${x}" style="${tone(value, 6, value > 0 ? 82 : 47)}">${signed(value)}</span>`;
   }).join('')).join('');
   node.setAttribute('aria-label', describe + ' ' + rowsAsText(map));
 }

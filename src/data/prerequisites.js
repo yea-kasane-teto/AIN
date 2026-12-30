@@ -16,4 +16,6 @@ export const prerequisites = {
   'dl-05/generalization': [['dl-02', 'loss', '손실과 정확도'], ['base-01', 'pipeline', '학습과 평가 데이터']],
   'models-01/convolution': [['math-01', 'vectors', '벡터의 내적'], ['dl-01', 'network', '완전연결층과 파라미터 수']],
   'models-01/pooling': [['dl-01', 'activation', 'ReLU의 역할']],
+  'models-02/recurrence': [['dl-01', 'activation', 'Tanh의 출력 범위']],
+  'models-02/long-dependency': [['dl-04', 'stability', '기울기 소실과 폭발']],
 };

@@ -40,7 +40,7 @@
 
 ## 학습 로드맵
 
-현재 **5개 영역, 12개 차시**가 공개되어 있습니다. 처음이라면 AI 기초부터 시작하세요. 관심 있는 영역을 선택하면 차시 목록이 열리고, 실험을 선택하면 해당 실습으로 바로 이동합니다.
+현재 **5개 영역, 13개 차시**가 공개되어 있습니다. 처음이라면 AI 기초부터 시작하세요. 관심 있는 영역을 선택하면 차시 목록이 열리고, 실험을 선택하면 해당 실습으로 바로 이동합니다.
 
 | 영역 | 차시 | 주요 개념 | 직접 해 보는 실험 |
 | --- | ---: | --- | --- |
@@ -48,7 +48,7 @@
 | [필수 수학](https://yea-kasane-teto.github.io/AIN/roadmap.html#area-math) | 3 | 벡터와 행렬, 텐서, 미분, 확률과 분산 | [내적과 코사인 유사도 비교](https://yea-kasane-teto.github.io/AIN/math.html?lesson=math-01#vectors) |
 | [머신러닝](https://yea-kasane-teto.github.io/AIN/roadmap.html#area-ml) | 2 | 선형회귀, 평균제곱오차, 경사하강법 | [공부 시간과 점수로 예측 직선 만들기](https://yea-kasane-teto.github.io/AIN/machine-learning.html?lesson=ml-02#patterns) |
 | [딥러닝](https://yea-kasane-teto.github.io/AIN/roadmap.html#area-dl) | 5 | 신경망, 순전파와 역전파, 최적화, 일반화 | [역전파와 가중치 갱신 살펴보기](https://yea-kasane-teto.github.io/AIN/deep-learning.html?lesson=dl-03#backprop) |
-| [대표 모델](https://yea-kasane-teto.github.io/AIN/roadmap.html#area-models) | 1 | CNN의 합성곱, 필터와 특징 맵, 풀링 | [필터를 바꾸며 특징 맵 비교하기](https://yea-kasane-teto.github.io/AIN/models.html?lesson=models-01#convolution) |
+| [대표 모델](https://yea-kasane-teto.github.io/AIN/roadmap.html#area-models) | 2 | CNN의 합성곱과 풀링, RNN의 은닉 상태와 장기 의존성 | [필터를 바꾸며 특징 맵 비교하기](https://yea-kasane-teto.github.io/AIN/models.html?lesson=models-01#convolution) |
 
 차시별 예상 시간은 약 9~19분입니다. **대표 모델**은 CNN부터 차례로 공개하고 있으며, **심화 학습**은 준비 중입니다.
 
@@ -81,12 +81,13 @@ Node.js가 설치된 환경에서 아래 명령으로 예측값 계산, 실험 �
 node scripts/verify-ml.cjs
 ```
 
-### CNN 검증
+### 대표 모델 검증
 
-합성곱과 풀링의 계산, 본문 예시의 숫자, 차시 등록 정보와 본문 섹션 ID의 일치를 확인합니다.
+CNN의 합성곱과 풀링, RNN의 은닉 상태와 영향 계산, 본문 예시의 숫자, 차시 등록 정보와 본문 섹션 ID의 일치를 확인합니다.
 
 ```sh
 node scripts/verify-cnn.cjs
+node scripts/verify-rnn.cjs
 ```
 
 ## 프로젝트 구조
