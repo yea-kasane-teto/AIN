@@ -1,7 +1,8 @@
-@layer legacy, ain, site-design, reading;
+@layer legacy, ain, site-design, reading, theory;
 @import url("./fonts.css");
 @import url("./learning-design.css?v=experiment-notebook") layer(site-design);
 @import url("./reading.css") layer(reading);
+@import url("./theory.css") layer(theory);
 
 @layer ain {
   :root {
@@ -20,10 +21,10 @@
     --header-height: 66px;
     --site-max: 1344px;
     --measure: 740px;
-    --font: 'DM Sans', 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
+    --font: 'Pretendard Variable', 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
     background: var(--background);
     font-family: var(--font);
-    font-synthesis: weight;
+    font-synthesis: none;
     scroll-behavior: auto;
     scroll-padding-top: 0;
   }
@@ -39,7 +40,7 @@
     margin: 0;
     background: var(--background);
     color: var(--ink);
-    font: 1rem/1.65 var(--font);
+    font: 500 1rem/1.65 var(--font);
     word-break: keep-all;
     overflow-wrap: anywhere;
   }

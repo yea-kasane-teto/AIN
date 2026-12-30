@@ -1,14 +1,14 @@
-import { areaById, areaLessons, areaLink, hasAnchor, lessonById, lessonLink, lessons } from '../data/curriculum.js';
-import { quizzes } from '../data/quizzes.js';
+import { areaIcon } from '../components/learningTheme.js';
+import { areaById, areaLessons, areaLink, hasAnchor, lessonAnchor, lessonById, lessonLink, lessons } from '../data/curriculum.js';
+import { lessonSummary } from './summary.js';
 import { prerequisites } from '../data/prerequisites.js';
 import { assignments } from '../data/assignments.js';
 import { getProgress, observeProgress, saveProgress, updateLesson } from './progress.js';
-import { mountQuiz } from './quiz.js';
 import { mountExperiments } from './experiments.js';
 import { arrangeReadingLabs } from './reading-lab.js';
 
 const anchorFromUrl = () => {
-  try { return decodeURIComponent(location.hash.slice(1)); } catch { return '\uFFFD'; }
+  try { return lessonAnchor(decodeURIComponent(location.hash.slice(1))); } catch { return '\uFFFD'; }
 };
 
 function reviewLink(target, anchor, origin, originAnchor) {
@@ -48,9 +48,9 @@ export async function mountLesson(progressText) {
   }
 
   const origin = lessonById(params.get('from'));
-  const originAnchor = params.get('at') || 'lesson-start';
+  const originAnchor = lessonAnchor(params.get('at') || 'lesson-start');
   const returnLink = origin && hasAnchor(origin, originAnchor) ?
-    `<div class="return-row"><a class="ain-button secondary" href="${lessonLink(origin, originAnchor)}">← ${originAnchor === 'quiz' ? '확인 문제로' : '이전 학습 위치로'} 돌아가기</a></div>` : '';
+    `<div class="return-row"><a class="ain-button secondary" href="${lessonLink(origin, originAnchor)}">← 이전 학습 위치로 돌아가기</a></div>` : '';
 
   for (const topic of lesson.topics) {
     const targetSection = document.getElementById(topic.id);
@@ -69,12 +69,11 @@ export async function mountLesson(progressText) {
     }
   }
 
-  const questions = quizzes[lesson.id] || [];
   const task = assignments[lesson.id];
   const readingSections = [
     ['lesson-start', '차시 소개'],
     ...lesson.topics.map(({ id, title }) => [id, title]),
-    ['quiz', '확인 문제'],
+    ['summary', '핵심 정리'],
     ['assignment', '적용 과제'],
     ['completion', '학습 완료'],
   ].filter(([id]) => hasAnchor(lesson, id));
@@ -91,7 +90,8 @@ export async function mountLesson(progressText) {
     <div class="course-start" id="lesson-start" tabindex="-1">
       <nav class="breadcrumb" aria-label="현재 위치"><a href="./">홈</a><span aria-hidden="true">/</span><a href="${areaLink(area.id)}">${area.title}</a><span aria-hidden="true">/</span><span aria-current="page">${lesson.title}</span></nav>
       <header class="lesson-intro">
-        <p class="lesson-meta">${area.title} ${availableLessons.indexOf(lesson) + 1}차시 · 약 ${lesson.minutes}분</p>
+        <div class="lesson-figure" aria-hidden="true">${areaIcon(area)}</div>
+        <p class="lesson-meta">${area.title} ${availableLessons.indexOf(lesson) + 1}차시 <span>약 ${lesson.minutes}분</span></p>
         <h1 id="lesson-title">${lesson.title}</h1>
         <dl class="lesson-goals"><div><dt>학습 목표</dt><dd>${lesson.goal}</dd></div><div><dt>선수 개념</dt><dd>${lesson.prerequisite}</dd></div></dl>
       </header>
@@ -127,13 +127,11 @@ export async function mountLesson(progressText) {
   mountExperiments(lesson);
   arrangeReadingLabs(content);
   content.insertAdjacentHTML('beforeend', `
-    <section class="lesson-section" id="quiz"></section>
+    ${lessonSummary(lesson.id)}
     ${task ? '<section class="lesson-section assignment" id="assignment"></section>' : ''}
     ${returnLink}
     <section class="lesson-section completion" id="completion">
       <h2>학습 완료</h2>
-      <p>${questions.length ? '모든 문항에 답하고 해설을 확인하면 정답률에 상관없이 차시를 완료할 수 있어요.' : '위 학습 목표를 확인했다면 차시를 완료 표시할 수 있어요.'}
-        완료는 이 차시를 마쳤다는 표시예요. 퀴즈와 다음 차시는 언제든 다시 열 수 있어요.</p>
       <div class="action-row"><button type="button" class="ain-button" id="completeLesson" aria-pressed="false">이 차시 학습 완료</button><span id="completionStatus" role="status"></span></div>
       ${progressText()}
       <nav class="lesson-pagination" aria-label="이전과 다음 차시">
@@ -145,17 +143,12 @@ export async function mountLesson(progressText) {
 
   const completeButton = document.querySelector('#completeLesson');
   const completionStatus = document.querySelector('#completionStatus');
-  let reviewed = false;
   function drawCompletion() {
     const complete = getProgress().lessons[lesson.id]?.complete === true;
     completeButton.textContent = complete ? '완료 표시 취소' : '이 차시 학습 완료';
     completeButton.setAttribute('aria-pressed', String(complete));
-    completeButton.disabled = !complete && questions.length > 0 && !reviewed;
-    completionStatus.textContent = complete ? '완료' : completeButton.disabled ? '문제 응답 및 해설 확인 필요' : '완료 표시 가능';
+    completionStatus.textContent = complete ? '이 차시를 완료했어요.' : '';
   }
-  mountQuiz(document.querySelector('#quiz'), lesson, questions,
-    (topic) => reviewLink(lesson, topic, lesson, 'quiz'),
-    (value) => { reviewed = value; drawCompletion(); });
   if (task) mountAssignment(document.querySelector('#assignment'), lesson, task);
   drawCompletion();
   observeProgress(drawCompletion);
@@ -177,7 +170,7 @@ function mountAssignment(section, lesson, task) {
     }).join('')}</div>
     <details><summary>자기 점검 기준</summary><p>${task.check}</p></details>
     <label class="assignment-check"><input type="checkbox"> 실험을 마치고 결과를 내 말로 설명했어요.</label>
-    <p class="muted">과제 기록은 차시 완료 및 퀴즈 결과와 별도로 저장돼요.</p>`;
+    <p class="muted">과제 기록은 차시 완료와 별도로 저장돼요.</p>`;
   const check = section.querySelector('input');
   const refresh = () => { check.checked = getProgress().assignments[lesson.id] === true; };
   check.addEventListener('change', () => {
