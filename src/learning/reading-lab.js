@@ -61,6 +61,7 @@ const labels = {
   network: '신경망 구조', activation: '활성화 함수',
   'gradient-descent': '경사하강법', backprop: '역전파',
   convolution: '합성곱', pooling: '풀링',
+  recurrence: '은닉 상태', 'long-dependency': '장기 의존성',
 };
 
 function mountSequence(steps, intro) {
