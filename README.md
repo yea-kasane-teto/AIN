@@ -105,4 +105,4 @@ node scripts/verify-ml.cjs
 
 ## 제작자
 
-[김세현 · 나상효](https://yea-kasane-teto.github.io/AIN/about.html)
+[김세현 · 나상효](https://yea-kasane-teto.github.io/AIN/#team)

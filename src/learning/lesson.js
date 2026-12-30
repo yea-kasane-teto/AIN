@@ -94,10 +94,11 @@ export async function mountLesson(progressText) {
         <p class="lesson-meta">${area.title} ${availableLessons.indexOf(lesson) + 1}차시 <span>약 ${lesson.minutes}분</span></p>
         <h1 id="lesson-title">${lesson.title}</h1>
         <dl class="lesson-goals"><div><dt>학습 목표</dt><dd>${lesson.goal}</dd></div><div><dt>선수 개념</dt><dd>${lesson.prerequisite}</dd></div></dl>
+        ${returnLink}
       </header>
       ${unavailable ? '<p class="storage-message">요청한 차시 또는 소주제를 찾을 수 없어 이 차시의 시작을 열었어요. <a href="./roadmap.html">공개 차시 목록</a></p>' : ''}
       ${params.has('from') && !returnLink ? '<p class="storage-message">원래 학습 위치를 찾을 수 없어요. <a href="./roadmap.html">공개 차시 목록</a>에서 이어서 학습할 수 있어요.</p>' : ''}
-    </div>${returnLink}`);
+    </div>`);
   content.insertAdjacentHTML('beforebegin', `
     <div class="lesson-layout">
       <aside class="lesson-outline">

@@ -19,7 +19,7 @@
   }
 }
 
-/* One sticky canvas spans all consecutive experiments. */
+/* One sticky canvas spans all consecutive topics. */
 .lab-sequence {
   --reveal: 1;
   --lab-top: calc(var(--header-height) + var(--outline-height));
@@ -166,74 +166,6 @@
 }
 @media (max-height: 480px) and (max-width: 960px) {
   .lab-sequence { --lab-offset: 40svh; }
-}
-
-/* A full-width explanation can also lead into a pinned experiment. */
-.lab-transition > .lesson-section[data-lab-intro] {
-  grid-column: 1 / -1;
-  width: 100%;
-  max-width: var(--content);
-  margin-inline: auto;
-}
-.lab-transition :is(.lab-stage, .lab-story) { grid-row: 2; }
-
-@media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
-  .lab-transition {
-    position: relative;
-    isolation: isolate;
-  }
-  .lab-transition > .lesson-section[data-lab-intro] {
-    display: grid;
-    grid-row: 1;
-    min-height: var(--lab-height);
-    align-content: center;
-    margin-block: 0;
-    padding-block: clamp(40px, 7vh, 88px);
-    scroll-margin-top: var(--lab-top);
-  }
-  .lab-transition > .lesson-section[data-lab-intro] > * {
-    opacity: clamp(0, (.46 - var(--reveal)) * 3.9, 1);
-  }
-  .lab-transition::before {
-    content: "";
-    position: sticky;
-    top: var(--lab-top);
-    grid-area: 1 / 1 / 3 / 2;
-    height: var(--lab-height);
-    background: var(--lab-paper);
-    box-shadow: 0 0 0 var(--gutter) var(--lab-paper);
-    clip-path: inset(0 0 0 calc(-1 * var(--gutter)));
-    z-index: -1;
-  }
-  .lab-transition::before,
-  .lab-transition .lab-story {
-    opacity: clamp(0, (var(--reveal) - .05) * 2.4, 1);
-  }
-  .lab-transition .lab-story {
-    background: transparent;
-    box-shadow: none;
-  }
-  .lab-transition .lab-stage {
-    grid-row: 1 / 3;
-    background: transparent;
-    opacity: clamp(0, (var(--reveal) - .44) * 3.5, 1);
-  }
-  .lab-transition .lab-stage:focus-within,
-  .lab-transition .lab-story:focus-within { opacity: 1; }
-}
-
-@media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .lab-transition .reading-text > .section-title-row {
-      animation: reveal-heading linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 85%;
-    }
-    @keyframes reveal-heading {
-      from { opacity: 0; translate: 0 12px; }
-      to { opacity: 1; translate: 0 0; }
-    }
-  }
 }
 
 /* The introduction scrolls past the first graph, which stays in place. */
