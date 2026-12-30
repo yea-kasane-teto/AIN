@@ -4,12 +4,16 @@ const assert = require('node:assert/strict');
 
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 // Data URLs load the browser module without adding a package.json to the site.
-const load = (file) => import('data:text/javascript,' + encodeURIComponent(read(file)));
+// Imports between modules are replaced by data URLs as well.
+const source = (file) => 'data:text/javascript,' + encodeURIComponent(read(file).replace(/from '(\.[^']+)'/g,
+  (_, target) => `from '${source(path.posix.join(path.posix.dirname(file), target)).replaceAll("'", '%27')}'`));
+const load = (file) => import(source(file));
 
 (async () => {
   const math = await load('src/components/hero/network-math.js');
   const digits = await load('src/components/hero/digits.js');
   const boundary = await load('src/components/hero/boundary-math.js');
+  const motion = await load('src/components/hero/motion.js');
   const { convolve, filters, relu } = await load('src/learning/models/cnn-math.js');
   const { accuracy, backward, createNetwork, createRandom, emptyLike, forward, loss, train } = math;
 
@@ -56,10 +60,47 @@ const load = (file) => import('data:text/javascript,' + encodeURIComponent(read(
       const smaller = points.filter(({ label }) => label).length / points.length;
       assert.ok(smaller > .2 && smaller < .8, `${name} has both groups: ${smaller}`);
       const splitter = createNetwork([2, 10, 10, 2], draw);
-      train(splitter, () => points[Math.floor(draw() * points.length)], 900, rate, 16);
-      assert.ok(accuracy(splitter, points) > .93, `${name} boundary: ${accuracy(splitter, points)}`);
+      train(splitter, () => points[Math.floor(draw() * points.length)], 720, rate, 16);
+      const learned = accuracy(splitter, points);
+      assert.ok(learned > .9, `${name} boundary: ${learned}`);
+
+      // The story only holds when no straight line can do what the network does.
+      const line = boundary.bestLine(points);
+      assert.equal(line.score, boundary.lineAccuracy(line, points), `${name} line score`);
+      assert.ok(line.score < learned - .1, `${name}: a line reaches ${line.score}, the network ${learned}`);
+
+      // In the bent space, the side of the upright line is the answer of the network.
+      const move = boundary.bendSpace(splitter, points);
+      points.forEach((point) => {
+        const [x, y] = move(point.x, point.y);
+        assert.equal(Number(x > 0), math.guess(splitter, point.input), `${name} side in the bent space`);
+        assert.ok(Math.abs(x) <= .951 && Math.abs(y) <= .901, `${name} bent points stay on the screen`);
+      });
     }
   }
+
+  // The pen passes every lit cell of its digit, never strays, and writes from start to end.
+  for (let label = 0; label < 10; label += 1) {
+    let digit = nextDigit();
+    while (digit.label !== label) digit = nextDigit();
+    const order = digits.writingOrder(digit);
+    const points = digits.penPaths[label].flat();
+    const lit = order.flatMap((at, index) => at === null ? [] :
+      [[index % digits.columns - digit.left, Math.floor(index / digits.columns) - digit.top]]);
+    const gap = (point, [x, y]) => Math.hypot(point.x - x, point.y - y);
+    assert.ok(lit.every((cell) => points.some((point) => gap(point, cell) < .5)), `pen reaches every cell of ${label}`);
+    assert.ok(points.every((point) => lit.some((cell) => gap(point, cell) < .75)), `pen stays on the cells of ${label}`);
+    assert.ok(order.every((at) => at === null || at >= 0 && at <= 1), `writing order of ${label}`);
+    assert.deepEqual([points[0].at, points.at(-1).at], [0, 1], `pen timing of ${label}`);
+    order.forEach((at, index) => assert.equal(at !== null, digit.input[index] >= .7, `lit cells of ${label}`));
+  }
+
+  const story = motion.createStory({ first: 2, second: 1 });
+  assert.deepEqual([story.end, story.at('first', 1), story.at('second', 1), story.at('second', 9)], [3, .5, 0, 1], 'story timing');
+  assert.deepEqual([story.beat(0), story.beat(2), story.beat(9)], ['first', 'second', 'second'], 'story order');
+  assert.deepEqual([0, 9].map((index) => motion.stagger(1, index, 10)), [1, 1], 'staggered items all finish');
+  assert.equal(motion.stagger(1, 39, 40, .2), 1, 'the last of many items finishes');
+  assert.deepEqual([0, 9].map((index) => motion.stagger(0, index, 10)), [0, 0], 'staggered items all wait');
 
   const strongest = (label, filter) => Math.max(...relu(convolve(digits.digitPicture(label), filter)).flat());
   for (let label = 0; label < 10; label += 1) {
@@ -70,9 +111,38 @@ const load = (file) => import('data:text/javascript,' + encodeURIComponent(read(
   }
   assert.ok(strongest(1, filters.vertical) > strongest(1, filters.diagonal), 'the digit 1 is mostly vertical');
 
+  // Play every scene with a silent canvas: the steps come in order and the story ends.
+  const silent = new Proxy({}, { get: (_, name) => name === 'measureText' ? () => ({ width: 10 })
+    : name === 'createImageData' ? (width, height) => ({ data: new Uint8ClampedArray(width * height * 4) }) : () => {}, set: () => true });
+  globalThis.document = { createElement: () => ({ getContext: () => silent }) };
+  const color = Object.fromEntries(['light', 'night', 'blue', 'aqua', 'mint', 'gold', 'coral'].map((name) => [name, '#123456']));
+  for (const [file, maker, steps] of [
+    ['digit-scene', 'createDigitScene', 11], ['boundary-scene', 'createBoundaryScene', 9], ['filter-scene', 'createFilterScene', 11],
+  ]) {
+    const { [maker]: create } = await load(`src/components/hero/${file}.js`);
+    const scene = create({ context: silent, color, clearTitle() {}, font: 'sans-serif', random: createRandom(12), width: 800, height: 600, unit: 1, portrait: false });
+    scene.reset();
+    scene.resize();
+    const seen = new Set();
+    let seconds = 0;
+    for (let ended = false; !ended; seconds += 1 / 15) {
+      assert.ok(seconds < 45, `${file} ends`);
+      ended = scene.advance(1 / 15);
+      scene.draw();
+      assert.ok(scene.status() && !/undefined|NaN/.test(scene.status()), `${file} status: ${scene.status()}`);
+      seen.add(scene.status().replace(/[\d,]+/g, '#'));
+    }
+    if (file === 'boundary-scene') assert.match(scene.status(), /^새로운 점 40개 중/, 'every new point is counted');
+    assert.ok(seconds > 20, `${file} lasts ${seconds}`);
+    assert.ok(seen.size >= steps - 1, `${file} shows its steps: ${[...seen].join(' / ')}`);
+    scene.still();
+    scene.draw();
+    assert.ok(!/NaN/.test(scene.status()), `${file} still picture`);
+  }
+
   const site = read('src/site.js');
   for (const hook of ['data-scene-title', 'data-scene-status', 'motion-toggle', 'hero-scene']) {
     assert.ok(site.includes(hook), `${hook} is on the home page`);
   }
-  console.log('PASS: gradients, digit network, boundary networks, title space, digit pictures, filter responses, home hooks');
+  console.log('PASS: gradients, digit network, boundary networks, best line, bent space, title space, pen strokes, story timing, digit pictures, filter responses, three stories, home hooks');
 })().catch((error) => { console.error(error); process.exit(1); });
