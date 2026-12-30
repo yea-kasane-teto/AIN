@@ -63,6 +63,7 @@ const labels = {
   convolution: '합성곱', pooling: '풀링',
   recurrence: '은닉 상태', 'long-dependency': '장기 의존성',
   gates: '게이트', 'long-memory': '기억 유지',
+  'attention-weights': '가중치', 'self-attention': '셀프 어텐션',
 };
 
 function mountSequence(steps, intro) {
