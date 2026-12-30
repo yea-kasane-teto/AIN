@@ -1,6 +1,7 @@
 /* AIN · visual learning */
 @import url("./tokens.css");
 @import url("./base.css");
+@import url("./team.css");
 
 .site-header { background: var(--night); border-bottom: 0; }
 .site-header .ain-brand img {
@@ -39,7 +40,7 @@ button:disabled { cursor: default; }
 body[data-page=home] main:has(.home-hero) {
   width: 100%;
   max-width: none;
-  padding: 0 0 var(--space-2xl);
+  padding: 0;
 }
 .home-hero {
   position: relative;
@@ -126,7 +127,7 @@ body[data-page=home] main:has(.home-hero) {
 @media (prefers-reduced-motion: no-preference) {
   html:has(body[data-page=home]) { scroll-behavior: smooth; }
 }
-body[data-page=home] main > section:not(.home-hero) {
+body[data-page=home] main > section:not(.home-hero, .home-team) {
   width: min(calc(100% - 2 * var(--gutter)), var(--content));
   margin-inline: auto;
 }
