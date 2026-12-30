@@ -1,0 +1,78 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+
+const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+// Data URLs load the browser module without adding a package.json to the site.
+const load = (file) => import('data:text/javascript,' + encodeURIComponent(read(file)));
+
+(async () => {
+  const math = await load('src/components/hero/network-math.js');
+  const digits = await load('src/components/hero/digits.js');
+  const boundary = await load('src/components/hero/boundary-math.js');
+  const { convolve, filters, relu } = await load('src/learning/models/cnn-math.js');
+  const { accuracy, backward, createNetwork, createRandom, emptyLike, forward, loss, train } = math;
+
+  // The error that travels back must match a numerical derivative.
+  const random = createRandom(3);
+  const nextDigit = () => digits.sampleDigit(random);
+  const weights = createNetwork([digits.columns * digits.rows, 12, 12, 10], random);
+  train(weights, nextDigit, 50);
+  const precise = weights.map((matrix) => Float64Array.from(matrix));
+  const example = nextDigit();
+  const gradients = precise.map((matrix) => new Float64Array(matrix.length));
+  backward(precise, example, gradients);
+  precise.forEach((matrix, layer) => {
+    for (let index = 0; index < matrix.length; index += 7) {
+      const value = matrix[index];
+      matrix[index] = value + .01;
+      const above = loss(precise, example);
+      matrix[index] = value - .01;
+      const below = loss(precise, example);
+      matrix[index] = value;
+      assert.ok(Math.abs((above - below) / .02 - gradients[layer][index]) < 1e-3, `gradient ${layer}/${index}`);
+    }
+  });
+  assert.ok(emptyLike(weights).every((matrix, layer) => matrix.length === weights[layer].length && !matrix.some(Boolean)));
+  const total = forward(weights, example.input).at(-1).reduce((sum, value) => sum + value, 0);
+  assert.ok(Math.abs(total - 1) < 1e-5, 'probabilities add up to one');
+
+  // Both networks start near guessing and really improve, whatever the seed.
+  for (const seed of [1, 77, 4242, 900001]) {
+    const draw = createRandom(seed);
+    const digit = () => digits.sampleDigit(draw);
+    const examples = Array.from({ length: 200 }, digit);
+    const reader = createNetwork([digits.columns * digits.rows, 12, 12, 10], draw);
+    const before = accuracy(reader, examples);
+    train(reader, digit, 480);
+    assert.ok(before < .35, `untrained digits: ${before}`);
+    assert.ok(accuracy(reader, examples) > .7, `trained digits: ${accuracy(reader, examples)}`);
+
+    for (const [name, { side, rate }] of Object.entries(boundary.shapes)) {
+      const points = boundary.samplePoints(name, draw);
+      assert.ok(points.every(({ x, y, label }) => label === Number(side(x, y) > 0)), `${name} labels`);
+      assert.ok(points.every(({ x, y }) => Math.abs(x) >= boundary.middle.x || Math.abs(y) >= boundary.middle.y),
+        `${name} keeps the title clear`);
+      const smaller = points.filter(({ label }) => label).length / points.length;
+      assert.ok(smaller > .2 && smaller < .8, `${name} has both groups: ${smaller}`);
+      const splitter = createNetwork([2, 10, 10, 2], draw);
+      train(splitter, () => points[Math.floor(draw() * points.length)], 900, rate, 16);
+      assert.ok(accuracy(splitter, points) > .93, `${name} boundary: ${accuracy(splitter, points)}`);
+    }
+  }
+
+  const strongest = (label, filter) => Math.max(...relu(convolve(digits.digitPicture(label), filter)).flat());
+  for (let label = 0; label < 10; label += 1) {
+    const picture = digits.digitPicture(label);
+    assert.equal(picture.length, digits.pictureSize);
+    assert.ok(picture.flat().every((value) => value >= 0 && value <= 1), `picture ${label} stays in range`);
+    assert.ok(Object.values(filters).some((filter) => strongest(label, filter) > 1), `picture ${label} has features`);
+  }
+  assert.ok(strongest(1, filters.vertical) > strongest(1, filters.diagonal), 'the digit 1 is mostly vertical');
+
+  const site = read('src/site.js');
+  for (const hook of ['data-scene-title', 'data-scene-status', 'motion-toggle', 'hero-scene']) {
+    assert.ok(site.includes(hook), `${hook} is on the home page`);
+  }
+  console.log('PASS: gradients, digit network, boundary networks, title space, digit pictures, filter responses, home hooks');
+})().catch((error) => { console.error(error); process.exit(1); });

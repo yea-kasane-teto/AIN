@@ -59,7 +59,7 @@ body[data-page=home] main:has(.home-hero) {
   background: var(--night);
   text-align: center;
 }
-.orbit {
+.hero-scene {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -94,7 +94,7 @@ body[data-page=home] main:has(.home-hero) {
   font-size: .96rem;
 }
 .home-copy .ts-button:hover { background: var(--orbit-mint); }
-.jump-lab {
+.jump-lab, .motion-toggle {
   position: absolute;
   display: grid;
   place-items: center;
@@ -114,7 +114,37 @@ body[data-page=home] main:has(.home-hero) {
   border: solid currentColor;
   border-width: 0 1.5px 1.5px 0;
 }
-.jump-lab:hover { color: var(--light); }
+.motion-toggle { right: max(var(--gutter), (100% - var(--content))/2); }
+.motion-toggle[hidden] { display: none; }
+.motion-toggle::before {
+  content: "";
+  width: 12px;
+  height: 14px;
+  border-inline: 3px solid currentColor;
+}
+.motion-toggle[data-paused=true]::before {
+  width: 0;
+  height: 0;
+  border: solid transparent;
+  border-width: 8px 0 8px 13px;
+  border-left-color: currentColor;
+}
+.jump-lab:hover, .motion-toggle:hover { color: var(--light); }
+.scene-caption {
+  position: absolute;
+  bottom: 20px;
+  left: max(var(--gutter), (100% - var(--content))/2);
+  margin: 0;
+  color: var(--light-muted);
+  font-size: .875rem;
+  line-height: 1.5;
+  text-align: left;
+}
+.scene-caption span { display: block; }
+.scene-caption [data-scene-status] { color: var(--light); font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  .jump-lab { right: calc(var(--gutter) + 44px); }
+}
 @media (prefers-reduced-motion: no-preference) {
   html:has(body[data-page=home]) { scroll-behavior: smooth; }
 }
