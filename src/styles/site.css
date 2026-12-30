@@ -1,7 +1,8 @@
-@layer legacy, ain, site-design, reading;
+@layer legacy, ain, site-design, reading, theory;
 @import url("./fonts.css");
 @import url("./learning-design.css?v=experiment-notebook") layer(site-design);
 @import url("./reading.css") layer(reading);
+@import url("./theory.css") layer(theory);
 
 @layer ain {
   :root {

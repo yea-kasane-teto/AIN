@@ -1,3 +1,4 @@
+import { areaIcon } from '../components/learningTheme.js';
 import { areaById, areaLessons, areaLink, hasAnchor, lessonAnchor, lessonById, lessonLink, lessons } from '../data/curriculum.js';
 import { lessonSummary } from './summary.js';
 import { prerequisites } from '../data/prerequisites.js';
@@ -89,7 +90,8 @@ export async function mountLesson(progressText) {
     <div class="course-start" id="lesson-start" tabindex="-1">
       <nav class="breadcrumb" aria-label="현재 위치"><a href="./">홈</a><span aria-hidden="true">/</span><a href="${areaLink(area.id)}">${area.title}</a><span aria-hidden="true">/</span><span aria-current="page">${lesson.title}</span></nav>
       <header class="lesson-intro">
-        <p class="lesson-meta">${area.title} ${availableLessons.indexOf(lesson) + 1}차시 · 약 ${lesson.minutes}분</p>
+        <div class="lesson-figure" aria-hidden="true">${areaIcon(area)}</div>
+        <p class="lesson-meta">${area.title} ${availableLessons.indexOf(lesson) + 1}차시 <span>약 ${lesson.minutes}분</span></p>
         <h1 id="lesson-title">${lesson.title}</h1>
         <dl class="lesson-goals"><div><dt>학습 목표</dt><dd>${lesson.goal}</dd></div><div><dt>선수 개념</dt><dd>${lesson.prerequisite}</dd></div></dl>
       </header>

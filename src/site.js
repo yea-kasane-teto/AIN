@@ -1,6 +1,7 @@
 import { areas, areaById, areaLessons, areaLink, hasAnchor, lessonById, lessonLink, lessons } from './data/curriculum.js';
 import { areaIcon } from './components/learningTheme.js';
 import { areaProgress, getProgress, observeProgress, storageNotice } from './learning/progress.js';
+import { mountOrbit } from './components/orbit.js';
 import { mountHomeExperiment } from './learning/home-experiment.js';
 import { mountLesson } from './learning/lesson.js';
 import { mountSearch } from './learning/search.js';
@@ -18,6 +19,7 @@ function siteNav() {
       </a>
       <nav class="global-links" aria-label="전체 메뉴">
         <a href="./roadmap.html"${page === 'roadmap' ? ' aria-current="page"' : ''}>학습 로드맵</a>
+        <a href="./about.html"${page === 'about' ? ' aria-current="page"' : ''}>소개</a>
         <a href="./search.html"${page === 'search' ? ' aria-current="page"' : ''}><span class="search-icon" aria-hidden="true"></span>검색</a>
       </nav>
     </div>`;
@@ -40,13 +42,16 @@ function mountHome() {
   const publicAreas = areas.filter((area) => areaLessons(area.id).length);
   main.innerHTML = `
     <section class="home-hero" id="home" aria-labelledby="home-title">
+      <canvas class="orbit" aria-hidden="true"></canvas>
       <div class="home-copy">
-        <h1 id="home-title">AI에 <br>들어가다</h1>
-        <p>예측과 정답의 차이를 줄이면서 AI가 어떻게 배우는지 실험해 보세요.</p>
+        <h1 id="home-title">AI에 들어가다</h1>
+        <p>데이터와 그래프로 만나는 인공지능의 원리</p>
         <a class="ain-button ts-button" data-home-action href="${lessonLink(firstLesson)}">처음 시작하기</a>
       </div>
-      <section class="mini-lab" data-home-experiment aria-labelledby="home-lab-title"></section>
+      <a class="jump-lab" href="#lab" aria-label="학습률 실험으로 이동"></a>
+      <button class="motion-toggle" type="button" hidden></button>
     </section>
+    <section class="mini-lab" id="lab" data-home-experiment aria-labelledby="home-lab-title"></section>
     <section class="home-progress" aria-labelledby="home-progress-title">
       <div>
         <h2 id="home-progress-title">나의 학습 진도</h2>
@@ -61,7 +66,7 @@ function mountHome() {
     <section class="home-areas" id="roadmap" aria-labelledby="areas-title">
       <header class="home-areas-heading">
         <h2 id="areas-title">무엇을 배우나요?</h2>
-        <a href="./roadmap.html" class="text-link">전체 로드맵 보기 <span aria-hidden="true">↗</span></a>
+        <a href="./roadmap.html" class="text-link">전체 로드맵 보기</a>
       </header>
       <ol class="home-area-list">
         ${publicAreas.map((area) => `<li><a href="${areaLink(area.id)}">
@@ -73,6 +78,7 @@ function mountHome() {
       </ol>
     </section>`;
 
+  mountOrbit(main.querySelector('.home-hero'));
   mountHomeExperiment(main.querySelector('[data-home-experiment]'), lessonLink(firstLesson, 'experiment'));
   const action = main.querySelector('[data-home-action]');
   const lastLocation = main.querySelector('[data-home-location]');
@@ -89,8 +95,8 @@ function mountHome() {
     action.textContent = last ? '이어서 학습하기' : state.last ? '공개 차시 찾아보기' : '처음 시작하기';
     lastLocation.hidden = !state.last;
     if (last) {
-      const note = state.last.anchor && !anchor ? ' · 차시 시작에서 이어가요.' : '';
-      lastLocation.textContent = `마지막 차시 · ${areaById(last.areaId).title} · ${last.title}${note}`;
+      const note = state.last.anchor && !anchor ? ' (차시 시작에서 이어가요.)' : '';
+      lastLocation.textContent = `마지막 차시 / ${areaById(last.areaId).title} / ${last.title}${note}`;
     } else {
       lastLocation.textContent = state.last ? '지난 차시를 찾을 수 없어요. 로드맵에서 차시를 골라 주세요.' : '';
     }
@@ -100,7 +106,7 @@ function mountHome() {
 
   refresh();
   observeProgress(refresh);
-  if (location.hash === '#roadmap') main.querySelector('.home-areas').scrollIntoView();
+  if (['#roadmap', '#lab'].includes(location.hash)) main.querySelector(location.hash).scrollIntoView();
 }
 
 function roadmapArea(area, list) {

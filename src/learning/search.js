@@ -45,7 +45,7 @@ export function mountSearch(root) {
     status.textContent = words.length ? `소주제 ${matches.length}개` : '배우고 싶은 개념의 이름이나 키워드를 입력해 보세요.';
     results.innerHTML = matches.map((entry) => `
       <li><h2><a href="${lessonLink(entry.lesson, entry.topic.id)}">${entry.topic.title}</a></h2>
-        <p class="search-result-context">${entry.area.title} · ${entry.lesson.title}</p>
+        <p class="search-result-context">${entry.area.title} / ${entry.lesson.title}</p>
         <p>${entry.topic.description}</p></li>`).join('');
     if (words.length && !matches.length) {
       results.innerHTML = '<li class="search-empty"><h2>일치하는 소주제가 없어요</h2><p>검색어를 줄이거나 다른 단어로 찾아보세요.</p><a href="./roadmap.html">전체 차시 보기</a></li>';

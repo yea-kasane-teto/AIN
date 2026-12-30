@@ -4,7 +4,56 @@ const icons = {
   base: 'book', math: 'sigma', ml: 'chart', dl: 'network', models: 'layers', advanced: 'bulb',
 };
 
-export const areaIcon = (area) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${iconMarkup[icons[area.id]]}</svg>`;
+// The same four diagrams identify subjects on the home page, roadmap and lessons.
+function dot(x, y, radius, color) {
+  return `<circle cx="${x}" cy="${y}" r="${radius}" fill="var(--${color})"/>`;
+}
+
+function vectors() {
+  return `
+    <path d="M18 94H164M40 114V9" stroke="var(--field)" stroke-width="1.2"/>
+    <path d="M132 94V24H40" fill="none" stroke="var(--field)" stroke-dasharray="4 5"/>
+    <g fill="none" stroke-width="3" stroke-linejoin="round">
+      <path d="M40 94L132 24M116 25L132 24L126 39" stroke="var(--teal)"/>
+      <path d="M40 94L78 16M65 26L78 16L79 32" stroke="var(--plot-target)"/>
+    </g>
+    ${dot(40, 94, 4, 'ink')}`;
+}
+
+function regression() {
+  const points = [[24,84],[31,100],[48,68],[54,94],[67,61],[76,81],[87,54],
+    [96,47],[106,67],[113,28],[121,46],[134,30],[148,39],[155,14]];
+  return `
+    <path d="M16 100L164 16" stroke="var(--plot-target)" stroke-width="2.5"/>
+    ${points.map(([x, y]) => dot(x, y, 4, 'accent')).join('')}`;
+}
+
+function network() {
+  const layers = [[30,60,90], [15,45,75,105], [30,60,90], [60]];
+  const colors = ['teal','accent','violet','plot-target'];
+  const x = i => 21 + i * 46;
+  const lines = layers.slice(1).flatMap((layer, i) => layer.flatMap(y =>
+    layers[i].map(prev => `M${x(i)} ${prev}L${x(i + 1)} ${y}`)));
+  return `
+    <path d="${lines.join('')}" stroke="var(--field)" stroke-opacity=".52" fill="none"/>
+    ${layers.map((layer, i) => layer.map(y => dot(x(i), y, 7, colors[i])).join('')).join('')}`;
+}
+
+const diagrams = {
+  base: `<circle cx="90" cy="60" r="53" fill="var(--orbit-aqua)" fill-opacity=".38"/>
+    <circle cx="90" cy="75" r="38" fill="var(--teal)" fill-opacity=".67"/>
+    ${dot(90, 91, 22, 'ink')}`,
+  math: vectors(),
+  ml: regression(),
+  dl: network(),
+};
+
+export function areaIcon(area) {
+  if (diagrams[area.id]) {
+    return `<svg class="subject-diagram" viewBox="0 0 180 120" aria-hidden="true" focusable="false">${diagrams[area.id]}</svg>`;
+  }
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${iconMarkup[icons[area.id]]}</svg>`;
+}
 
 export function learningArtwork(area) {
   return `<div class="hero-art learning-art" aria-hidden="true">
