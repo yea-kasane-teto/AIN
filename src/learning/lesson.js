@@ -27,6 +27,7 @@ export async function mountLesson(progressText) {
   const linked = !requested && availableLessons.find((item) => item.topics.some((topic) => topic.id === anchor));
   const lesson = selected || linked || availableLessons[0];
   if (!lesson) return;
+  main.dataset.lesson = lesson.id;
   const content = document.querySelector('#lessonContent');
 
   if (area.id === 'base') {
