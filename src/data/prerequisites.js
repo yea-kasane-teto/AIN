@@ -18,4 +18,6 @@ export const prerequisites = {
   'models-01/pooling': [['dl-01', 'activation', 'ReLU의 역할']],
   'models-02/recurrence': [['dl-01', 'activation', 'Tanh의 출력 범위']],
   'models-02/long-dependency': [['dl-04', 'stability', '기울기 소실과 폭발']],
+  'models-03/gates': [['models-02', 'recurrence', 'RNN의 은닉 상태'], ['dl-01', 'activation', 'Sigmoid의 출력 범위']],
+  'models-03/long-memory': [['models-02', 'long-dependency', 'RNN의 장기 의존성']],
 };

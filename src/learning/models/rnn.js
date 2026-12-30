@@ -1,10 +1,7 @@
-import { signed, tone } from './format.js';
+import { fixed, percent, signed, tone } from './format.js';
 import { hiddenStates, influence, sentences } from './rnn-math.js';
 
 const $ = (id) => document.getElementById(id);
-const fixed = (value) => signed((Math.abs(value) < .005 ? 0 : value).toFixed(2));
-const percent = (value) => Number((value * 100).toPrecision(3))
-  .toLocaleString('ko-KR', { maximumFractionDigits: 6 }) + '%';
 
 function mountRecurrence() {
   const sentence = $('rnnSentence');
