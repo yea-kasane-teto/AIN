@@ -5,8 +5,9 @@ export const ease = (value) => { const t = clamp(value); return t * t * t * (t *
 export const part = (progress, from, to) => ease((progress - from) / (to - from));
 // Items start one after another; each takes the given share of the whole movement.
 export const stagger = (progress, index, count, share = .4) =>
-  ease((progress - (1 - share) * index / Math.max(1, count - 1)) / share);
+  progress >= 1 ? 1 : ease((progress - (1 - share) * index / Math.max(1, count - 1)) / share);
 export const mix = (from, to, amount) => from + (to - from) * amount;
+export const number = (value, digits = 2) => value.toFixed(digits).replace('-', '−');
 
 // Beats play in order. at(name) tells how far a beat is: 0 before it, 1 after it.
 export function createStory(beats) {

@@ -4,7 +4,6 @@ import { createFilterScene } from './filter-scene.js';
 import { createRandom } from './network-math.js';
 
 const makers = [createDigitScene, createBoundaryScene, createFilterScene];
-const shortestStay = 18;
 const fading = .6;
 
 // Plays one AI simulation at a time behind the title, starting with a random one.
@@ -93,7 +92,7 @@ export function mountHeroScene(hero) {
       if (leaving > fading) show((current + 1 + Math.floor(Math.random() * (makers.length - 1))) % makers.length);
       return;
     }
-    if (scene.advance(seconds) && stay > shortestStay) leaving = seconds;
+    if (scene.advance(seconds)) leaving = seconds;
     const text = scene.status();
     if (text !== status.textContent) status.textContent = text;
   }

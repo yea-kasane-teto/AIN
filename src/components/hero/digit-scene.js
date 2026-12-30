@@ -1,5 +1,5 @@
 import { columns, penPaths, rows, sampleDigit, writingOrder } from './digits.js';
-import { clamp, createStory, ease, mix, part, stagger, writeEquation } from './motion.js';
+import { clamp, createStory, ease, mix, number, part, stagger, writeEquation } from './motion.js';
 import { accuracy, backward, createNetwork, emptyLike, forward, train } from './network-math.js';
 
 const layers = [columns * rows, 12, 12, 10];
@@ -13,7 +13,6 @@ const lessonSteps = 720;
 // Weights this large get the full color, before and after learning alike.
 const fullWeight = .7;
 const turn = Math.PI * 2;
-const number = (value) => value.toFixed(2).replace('-', '−');
 
 // A digit is written, its pixels become neurons, and one neuron is worked out by hand
 // before the whole network learns.
@@ -390,9 +389,7 @@ export function createDigitScene(stage) {
       shown.forEach((matrix, layer) => matrix.forEach((weight, index) => {
         matrix[index] += (weights[layer][index] - weight) * Math.min(1, seconds * 5);
       }));
-      if (time < story.end) return false;
-      reset();
-      return true;
+      return time >= story.end;
     },
     draw() {
       const now = view();
