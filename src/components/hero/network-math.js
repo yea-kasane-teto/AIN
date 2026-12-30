@@ -42,6 +42,14 @@ export function forward(weights, input) {
   return values;
 }
 
+// How much every connection adds to its target for this input, next to the largest one of its layer.
+export const influence = (weights, values) => weights.map((matrix, layer) => {
+  const source = values[layer];
+  const added = matrix.map((weight, index) => Math.abs(weight * (source[index % (source.length + 1)] ?? 0)));
+  const largest = added.reduce((top, value) => Math.max(top, value), 1e-9);
+  return added.map((value) => value / largest);
+});
+
 export const loss = (weights, { input, label }) => -Math.log(Math.max(1e-9, forward(weights, input).at(-1)[label]));
 
 // Adds the cross-entropy gradient of one example to gradients.
