@@ -2,7 +2,7 @@ import { areas, areaById, areaLessons, areaLink, hasAnchor, lessonById, lessonLi
 import { areaIcon } from './components/learningTheme.js';
 import { areaProgress, getProgress, observeProgress, storageNotice } from './learning/progress.js';
 import { teamSection } from './components/team.js';
-import { mountOrbit } from './components/orbit.js';
+import { mountNeuralScene } from './components/neural-scene.js';
 import { mountHomeExperiment } from './learning/home-experiment.js';
 import { mountLesson } from './learning/lesson.js';
 import { mountSearch } from './learning/search.js';
@@ -42,13 +42,15 @@ function mountHome() {
   const publicAreas = areas.filter((area) => areaLessons(area.id).length);
   main.innerHTML = `
     <section class="home-hero" id="home" aria-labelledby="home-title">
-      <canvas class="orbit" aria-hidden="true"></canvas>
+      <canvas class="hero-scene" aria-hidden="true"></canvas>
       <div class="home-copy">
         <h1 id="home-title">AI에 들어가다</h1>
         <p>데이터와 그래프로 만나는 인공지능의 원리</p>
         <a class="ain-button ts-button" data-home-action href="${lessonLink(firstLesson)}">처음 시작하기</a>
       </div>
       <a class="jump-lab" href="#lab" aria-label="학습률 실험으로 이동"></a>
+      <p class="scene-caption">숫자 읽기를 배우는 신경망<span data-scene-progress aria-hidden="true"></span></p>
+      <button class="motion-toggle" type="button" hidden></button>
     </section>
     <section class="mini-lab" id="lab" data-home-experiment aria-labelledby="home-lab-title"></section>
     <section class="home-progress" aria-labelledby="home-progress-title">
@@ -78,7 +80,7 @@ function mountHome() {
     </section>
     ${teamSection()}`;
 
-  mountOrbit(main.querySelector('.home-hero'));
+  mountNeuralScene(main.querySelector('.home-hero'));
   mountHomeExperiment(main.querySelector('[data-home-experiment]'), lessonLink(firstLesson, 'experiment'));
   const action = main.querySelector('[data-home-action]');
   const lastLocation = main.querySelector('[data-home-location]');
