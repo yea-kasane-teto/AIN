@@ -140,7 +140,8 @@ body[data-page=home] main:has(.home-hero) {
   line-height: 1.5;
   text-align: left;
 }
-.scene-caption span { display: block; color: var(--light); font-variant-numeric: tabular-nums; }
+.scene-caption span { display: block; }
+.scene-caption [data-scene-status] { color: var(--light); font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) {
   .jump-lab { right: calc(var(--gutter) + 44px); }
 }
