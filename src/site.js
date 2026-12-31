@@ -194,16 +194,17 @@ function roadmapArea(area, list) {
 
 function mountRoadmap() {
   const areaRows = areas.map((area) => [area, areaLessons(area.id)]);
+  const upcoming = areaRows.filter(([, list]) => !list.length);
   main.querySelector('.roadmap-heading').insertAdjacentHTML('beforeend', progressText());
   main.insertAdjacentHTML('beforeend', `
     <div class="roadmap-list">${areaRows.filter(([, list]) => list.length).map(([area, list]) => roadmapArea(area, list)).join('')}</div>
-    <section class="roadmap-upcoming" aria-labelledby="upcoming-title">
+    ${upcoming.length ? `<section class="roadmap-upcoming" aria-labelledby="upcoming-title">
       <h2 id="upcoming-title">준비 중인 영역</h2>
-      ${areaRows.filter(([, list]) => !list.length).map(([area]) => `
+      ${upcoming.map(([area]) => `
         <article class="roadmap-area pending" id="area-${area.id}">
           <h3>${area.title}</h3><p>${area.description}</p>
         </article>`).join('')}
-    </section>`);
+    </section>` : ''}`);
 
   const panels = [...main.querySelectorAll('details[data-area-id]')];
   function refresh() {

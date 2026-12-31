@@ -53,6 +53,14 @@ function featureMap() {
     <rect x="118" y="35" width="16" height="17" stroke="var(--plot-target)" stroke-width="2.5"/>`;
 }
 
+function outlier() {
+  const points = [[62,44],[84,40],[46,60],[68,62],[92,58],[108,52],[54,80],[78,80],[100,76],[72,98],[94,94]];
+  return `
+    <ellipse cx="76" cy="69" rx="54" ry="45" fill="var(--teal)" fill-opacity=".14" stroke="var(--teal)" stroke-width="1.6" stroke-dasharray="5 5"/>
+    ${points.map(([x, y]) => dot(x, y, 4.5, 'teal')).join('')}
+    <path d="M157 11l9 9-9 9-9-9z" fill="var(--plot-target)"/>`;
+}
+
 const diagrams = {
   base: `<circle cx="90" cy="60" r="53" fill="var(--orbit-aqua)" fill-opacity=".38"/>
     <circle cx="90" cy="75" r="38" fill="var(--teal)" fill-opacity=".67"/>
@@ -61,6 +69,7 @@ const diagrams = {
   ml: regression(),
   dl: network(),
   models: featureMap(),
+  advanced: outlier(),
 };
 
 export function conceptDiagram() {

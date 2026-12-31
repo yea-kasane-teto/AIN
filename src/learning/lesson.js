@@ -34,16 +34,15 @@ async function mountLesson() {
     const { renderBaseLesson } = await import('./base/lessons/base-01.js');
     renderBaseLesson(content);
   }
-  if (area.id === 'models') {
-    const loadModel = {
-      'models-01': () => import('./models/cnn.js'),
-      'models-02': () => import('./models/rnn.js'),
-      'models-03': () => import('./models/lstm.js'),
-      'models-04': () => import('./models/attention.js'),
-      'models-05': () => import('./models/transformer.js'),
-    };
-    await loadModel[lesson.id]();
-  }
+  const loadLab = {
+    'models-01': () => import('./models/cnn.js'),
+    'models-02': () => import('./models/rnn.js'),
+    'models-03': () => import('./models/lstm.js'),
+    'models-04': () => import('./models/attention.js'),
+    'models-05': () => import('./models/transformer.js'),
+    'advanced-04': () => import('./advanced/anomaly.js'),
+  };
+  await loadLab[lesson.id]?.();
   main.dataset.lesson = lesson.id;
   for (const section of content.querySelectorAll('[data-searchable]')) {
     if (!lesson.topics.some((topic) => topic.id === section.id)) {

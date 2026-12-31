@@ -9,7 +9,7 @@ export const areas = [
   { id: 'ml', title: '머신러닝', file: 'machine-learning.html', description: '데이터로 선형회귀 모델을 만들고 학습 과정과 예측을 관찰해요.', prerequisite: '일차식과 기울기를 알면 도움이 돼요.', outcome: '예측 직선을 학습하고 새로운 데이터에서 예측이 어긋나는 이유를 설명할 수 있어요.' },
   { id: 'dl', title: '딥러닝', file: 'deep-learning.html', description: '신경망의 구성부터 순전파, 역전파, 최적화, 일반화까지 이어요.', prerequisite: '벡터·미분과 예측·손실 개념을 먼저 읽어 보세요.', outcome: '신경망의 학습 한 번을 설명하고 안정화와 일반화의 차이를 구분할 수 있어요.' },
   { id: 'models', title: '대표 모델', file: 'models.html', description: '문제에 따라 달라지는 신경망 구조를 다뤄요.', prerequisite: '벡터의 내적과 신경망의 층, 활성화 함수를 먼저 읽어 보세요.', outcome: 'CNN이 이미지의 특징을 찾는 과정, RNN·LSTM이 순서 있는 데이터를 기억하는 과정, 어텐션과 Transformer가 필요한 단어를 참고하는 과정을 설명할 수 있어요.' },
-  { id: 'advanced', title: '심화 학습', description: '모델 평가와 학습 방법을 더 깊이 살펴봐요.' },
+  { id: 'advanced', title: '심화 학습', file: 'advanced.html', description: '모델 평가와 학습 방법을 더 깊이 살펴봐요.', prerequisite: '평균과 분산을 먼저 읽어 보세요.', outcome: '이상 점수를 계산하고, 놓친 이상과 잘못 울린 경보를 비교해 경보의 기준을 정할 수 있어요.' },
 ];
 
 export const lessons = [
@@ -148,6 +148,15 @@ export const lessons = [
     topics: [
       topic('position-info', '위치 정보를 더해 순서를 구별해요', '위치 벡터를 더하거나 빼며 바로 앞의 단어를 찾을 수 있는지 비교해요.', 'Transformer 트랜스포머 위치 벡터 위치 인코딩 positional encoding 위치 임베딩 순서 사인 코사인 셀프 어텐션'),
       topic('causal-mask', '블록을 쌓고, 예측할 때는 뒤를 가려요', '아직 읽지 않은 단어를 가리기 전후의 가중치를 비교하고 블록의 구조를 살펴봐요.', 'Transformer 트랜스포머 마스크 mask 멀티헤드 어텐션 multi-head 피드포워드 FFN 잔차 연결 층 정규화 디코더 인코더 GPT BERT 다음 단어 예측'),
+    ],
+  },
+  {
+    id: 'advanced-04', areaId: 'advanced', title: '이상탐지로 평소와 다른 값 찾기', minutes: 16,
+    goal: '평균과 표준편차로 이상 점수를 계산하고, 재현율과 정밀도를 비교해 경보의 기준을 정해요.',
+    prerequisite: '평균과 분산을 먼저 읽으면 좋아요.',
+    topics: [
+      topic('anomaly-score', '정상에서 얼마나 먼지 점수로 나타내요', '평소 기록의 퍼짐에 따라 같은 온도의 이상 점수가 어떻게 달라지는지 비교해요.', '이상탐지 이상 탐지 anomaly detection 이상치 outlier 이상 점수 z-점수 표준편차 평균 정규분포 오토인코더 autoencoder 고장 불량'),
+      topic('alert-threshold', '경보를 울릴 기준을 정해요', '기준을 옮기며 놓친 이상과 잘못 울린 경보, 재현율과 정밀도를 비교해요.', '이상탐지 이상 탐지 임계값 threshold 기준 경보 오경보 재현율 recall 정밀도 precision 정확도 accuracy 혼동 행렬 confusion matrix 불균형 데이터 평가'),
     ],
   },
 ];

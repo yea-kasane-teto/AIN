@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="평소 기록으로 이상 점수를 구하고, 경보의 기준을 옮기며 놓친 이상과 잘못 울린 경보를 비교해요.">
+  <title>심화 학습 | AIN</title>
+  <link rel="icon" type="image/png" href="./assets/ain-logo-192.png">
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/ain-text.woff2" crossorigin>
+  <link rel="stylesheet" href="./src/styles/site.css?v=quick-start">
+  <link rel="stylesheet" href="./src/styles/lesson-components.css">
+  <link rel="stylesheet" href="./src/styles/advanced-page.css">
+</head>
+<body data-page="lesson" data-area="advanced">
+  <header class="site-header" data-site-header>
+    <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
+    <div class="top-inner">
+      <a class="ain-brand" href="./" aria-label="AIN 홈">
+        <img src="./assets/ain-logo-192.png" alt="AIN" width="64" height="36">
+      </a>
+      <nav class="global-links" aria-label="전체 메뉴">
+        <a href="./roadmap.html">학습 로드맵</a>
+        <a href="./search.html"><span class="search-icon" aria-hidden="true"></span>검색</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content" class="site-width" tabindex="-1">
+    <article class="lesson-content" id="lessonContent">
+      <section class="lesson-section" id="anomaly-score" data-searchable aria-labelledby="anomalyScoreTitle">
+        <div class="section-title-row"><div><h3 id="anomalyScoreTitle">정상에서 얼마나 먼지 점수로 나타내요</h3><p>이상탐지는 평소와 다른 데이터를 찾는 일이에요. 먼저 정상 기록을 배우고, 새 값이 거기서 얼마나 벗어났는지 점수를 매겨요.</p></div></div>
+        <div class="dl-prose">
+          <h4>고장 기록보다 정상 기록이 훨씬 많아요</h4>
+          <p>기계 고장, 카드 부정 사용, 불량품은 드물게 생기고 모습도 제각각이에요. 고장 기록을 충분히 모아 분류 모델을 학습하기 어려워요. 그래서 <strong>이상탐지</strong>는 주로 정상 기록으로 평소의 모습을 배우고, 거기서 크게 벗어난 값을 찾아요.</p>
+          <h4>떨어진 거리를 평소의 변화로 나눠요</h4>
+          <p>평균 온도가 60도인 기계에서 68도가 나왔다면 이상한 일일까요? 평소에 56~64도였던 기계라면 이상해요. 하지만 평소에도 68도까지 오르던 기계라면 있을 수 있는 일이에요. 그래서 평균에서 떨어진 거리를 <strong>표준편차</strong>로 나눠요. 표준편차는 분산의 제곱근이고, 값이 평소에 평균에서 얼마나 벗어나는지를 나타내요.</p>
+          <div class="dl-formula"><p>이상 점수 = |새 값 − 평균| ÷ 표준편차</p><small>통계에서 쓰는 z-점수의 절댓값이에요. 평균보다 높은지 낮은지는 구별하지 않아요.</small></div>
+          <aside class="dl-worked-example"><h4>숫자로 따라가기 · 68도의 이상 점수</h4><p>두 기계 모두 평소 온도의 평균은 60도예요. 표준편차는 기계 A가 2도, 기계 B가 4도예요.</p><ol class="dl-calculation"><li>평균과의 차이: |68 − 60| = 8도</li><li>기계 A의 점수: 8 ÷ 2 = <strong>4</strong></li><li>기계 B의 점수: 8 ÷ 4 = <strong>2</strong></li></ol><p>똑같이 8도 높아도 평소에 변화가 작은 기계 A에서 더 이상한 일이에요.</p></aside>
+          <p>값이 종 모양의 정규분포를 따르면 약 99.7%가 점수 3 안에 들어와요. 그래서 3을 기준으로 삼는 경우가 많아요. 하지만 모든 데이터가 종 모양으로 퍼지는 것은 아니라서, 기준은 실제 기록으로 다시 확인해야 해요.</p>
+          <h4>고장 기록이 섞이면 이상을 놓치기 쉬워요</h4>
+          <p>평소 기록에 고장 기록이 섞이면 평균이 고장 쪽으로 옮겨 가고 표준편차도 커져요. 기계 A의 기록 20개에 76도였던 고장 기록 2개를 섞으면 68도의 점수가 4에서 <strong>1.31</strong>로 떨어져요. 정상을 배우기 전에 기록부터 살펴봐야 하는 이유예요.</p>
+          <h4>실제로는 여러 값을 함께 봐요</h4>
+          <p>온도와 진동이 하나씩은 정상이어도, 함께 나타나기 어려운 조합일 수 있어요. 그래서 여러 값을 함께 보고 점수를 매겨요. 이미지처럼 값이 아주 많을 때는 <strong>오토인코더</strong>를 쓰기도 해요. 정상 데이터를 압축했다가 되돌리도록 학습한 신경망이에요. 평소와 다른 입력은 잘 되돌리지 못할 때가 많아서, 입력과 결과의 차이를 이상 점수로 써요.</p>
+          <details class="dl-supplement"><summary><span class="dl-supplement-label">개념 확인</span><span>같은 온도의 이상 점수가 왜 다를까요?</span><span class="dl-expand" aria-hidden="true">＋</span></summary><div class="dl-supplement-body"><p class="dl-observe"><strong>관찰할 것</strong> 평소 기록을 바꿀 때 온도 눈금은 그대로인데 점수 눈금의 간격이 어떻게 달라지는지 보세요.</p><div class="dl-lab">
+            <div class="dl-panel dl-control-panel">
+              <h4>새 온도에 점수 매기기</h4>
+              <label for="scoreRecords">평소 기록</label>
+              <select id="scoreRecords"><option value="steady" selected>기계 A · 변화가 작아요</option><option value="swinging">기계 B · 변화가 커요</option><option value="mixed">기계 A · 고장 기록이 섞였어요</option></select>
+              <label class="dl-range-label" for="scoreValue"><span>새로 잰 온도</span><output id="scoreValueOut">68도</output></label>
+              <input id="scoreValue" type="range" min="44" max="76" step="1" value="68" aria-label="새로 잰 온도">
+              <div class="dl-stat-row"><span>표준편차</span><strong id="scoreDeviation">2도</strong></div>
+              <div class="dl-stat-row"><span>이상 점수</span><strong id="scoreResult">4</strong></div>
+            </div>
+            <div class="dl-panel dl-visual-panel">
+              <div class="dl-panel-heading"><h4>평소 온도의 예시 기록과 새 온도</h4></div>
+              <div class="score-line" id="scoreLine" role="img"></div>
+              <div class="score-steps">
+                <div><strong id="scoreDistance">8도</strong><small id="scoreCenter">평균 60도와의 차이</small></div><span>÷</span>
+                <div><strong id="scoreSpread">2도</strong><small>표준편차</small></div><span>=</span>
+                <div><strong id="scoreAnswer">4</strong><small>이상 점수</small></div>
+              </div>
+              <p class="model-note" id="scoreEquation" aria-live="polite"></p>
+            </div>
+          </div><p class="dl-takeaway"><strong>설명과 연결하기</strong> 점 하나가 평소에 잰 온도 하나예요. 점수 눈금 한 칸은 표준편차만큼이라서, 기록이 넓게 퍼질수록 눈금도 넓어져요. 기록은 계산하기 쉽게 만든 예시예요.</p></div></details>
+          <p class="dl-source">더 읽기 · <a href="https://doi.org/10.1145/1541880.1541882">Chandola 외 · Anomaly Detection: A Survey</a> · <a href="https://scikit-learn.org/stable/modules/outlier_detection.html">scikit-learn · Novelty and Outlier Detection</a></p>
+        </div>
+      </section>
+      <section class="lesson-section" id="alert-threshold" data-searchable aria-labelledby="alertThresholdTitle">
+        <div class="section-title-row"><div><h3 id="alertThresholdTitle">경보를 울릴 기준을 정해요</h3><p>점수가 기준 이상이면 경보를 울려요. 기준을 낮추면 놓치는 이상은 줄지만 잘못 울리는 경보가 늘어요.</p></div></div>
+        <div class="dl-prose">
+          <h4>잘못 판단하는 방법은 두 가지예요</h4>
+          <p>하나는 이상을 그냥 지나치는 <strong>놓친 이상</strong>이고, 다른 하나는 정상에 경보를 울리는 <strong>잘못 울린 경보</strong>예요. 정상과 이상의 점수가 겹치면 기준을 어디에 두어도 둘을 모두 없앨 수 없어요. 하나를 줄이려고 기준을 옮기면 다른 하나가 늘기 쉬워요.</p>
+          <h4>정확도만 보면 속기 쉬워요</h4>
+          <p>이 실험의 기록 100개 중에서 이상은 10개뿐이에요. 경보를 한 번도 울리지 않아도 정상 90개를 맞혀서 정확도가 90%예요. 이상을 하나도 찾지 못했는데도요. 그래서 이상을 얼마나 찾았는지와 경보를 얼마나 믿을 수 있는지를 따로 봐요.</p>
+          <div class="dl-formula"><p>재현율 = 찾은 이상 ÷ 실제 이상</p><p>정밀도 = 찾은 이상 ÷ 울린 경보</p><small>재현율이 낮으면 놓친 이상이 많고, 정밀도가 낮으면 잘못 울린 경보가 많아요.</small></div>
+          <aside class="dl-worked-example"><h4>숫자로 따라가기 · 기준이 2일 때</h4><p>이상 9개와 정상 4개의 점수가 2 이상이에요.</p><ol class="dl-calculation"><li>울린 경보: 9 + 4 = 13개</li><li>재현율: 9 ÷ 10 = <strong>90%</strong></li><li>정밀도: 9 ÷ 13 ≈ <strong>69.2%</strong></li><li>정확도: (찾은 이상 9 + 지나간 정상 86) ÷ 100 = <strong>95%</strong></li></ol><p>기준이 3이면 재현율은 60%로 떨어지는데 정확도는 96%로 오히려 더 높아요.</p></aside>
+          <h4>기준은 실수의 손해를 따져서 정해요</h4>
+          <p>모든 문제에 맞는 기준은 없어요. 놓치면 위험한 고장이나 질병은 기준을 낮춰 더 많이 찾아요. 경보마다 사람이 확인해야 한다면 기준을 높여 헛걸음을 줄여요. 두 실수의 손해를 숫자로 정하면 기준끼리 비교할 수 있어요.</p>
+          <div class="dl-formula"><p>손해 = 놓친 이상 × a + 잘못 울린 경보 × b</p><small>a: 놓친 이상 하나의 손해 · b: 잘못 울린 경보 하나의 손해. 두 손해가 1로 같으면 이 실험에서는 기준 2.5의 손해가 2 + 1 = 3으로 가장 작아요.</small></div>
+          <h4>새 기록으로 다시 확인해요</h4>
+          <p>기준은 정상과 이상을 미리 표시해 둔 검증 데이터로 고르고, 고르는 데 쓰지 않은 테스트 데이터로 확인해요. 기계가 낡거나 계절이 바뀌면 평소의 모습도 달라져요. 그래서 평균과 표준편차, 기준을 새 기록으로 다시 맞춰야 해요.</p>
+          <details class="dl-supplement"><summary><span class="dl-supplement-label">개념 확인</span><span>기준을 옮기면 어떤 실수가 줄어들까요?</span><span class="dl-expand" aria-hidden="true">＋</span></summary><div class="dl-supplement-body"><p class="dl-observe"><strong>관찰할 것</strong> 기준을 5.5까지 올려 경보가 하나도 울리지 않게 해 보세요. 재현율은 0%인데 정확도는 90%예요.</p><div class="dl-lab">
+            <div class="dl-panel dl-control-panel">
+              <h4>경보의 기준 옮기기</h4>
+              <label class="dl-range-label" for="alertThreshold"><span>경보 기준</span><output id="alertThresholdOut">3</output></label>
+              <input id="alertThreshold" type="range" min="0.5" max="5.5" step="0.5" value="3" aria-label="경보 기준">
+              <div class="dl-stat-row"><span>재현율</span><strong id="alertRecall">60%</strong></div>
+              <div class="dl-stat-row"><span>정밀도</span><strong id="alertPrecision">100%</strong></div>
+              <div class="dl-stat-row"><span>정확도</span><strong id="alertAccuracy">96%</strong></div>
+            </div>
+            <div class="dl-panel dl-visual-panel">
+              <div class="dl-panel-heading"><h4>예시 기록 100개의 이상 점수</h4></div>
+              <div class="alert-plot">
+                <strong class="alert-label" id="alertLabel">기준 3</strong>
+                <svg id="alertChart" viewBox="0 0 22 17" role="img"></svg>
+                <div class="alert-axis" aria-hidden="true"><span style="--score: 0">0</span><span style="--score: 1">1</span><span style="--score: 2">2</span><span style="--score: 3">3</span><span style="--score: 4">4</span><span style="--score: 5.5">점수</span></div>
+              </div>
+              <table class="attention-table alert-table">
+                <thead><tr><td></td><th scope="col">기준 미만</th><th scope="col">경보</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><svg viewBox="0 0 1 1" class="alert-key" aria-hidden="true"><circle class="is-normal" cx=".5" cy=".5" r=".4"/></svg>정상 90개</th><td id="alertPassed"></td><td id="alertFalse"></td></tr>
+                  <tr><th scope="row"><svg viewBox="0 0 1 1" class="alert-key" aria-hidden="true"><path class="is-anomaly" d="M.5 .04l.46 .46-.46 .46-.46-.46z"/></svg>이상 10개</th><td id="alertMissed"></td><td id="alertFound"></td></tr>
+                </tbody>
+              </table>
+              <p class="model-note" id="alertEquation" aria-live="polite"></p>
+            </div>
+          </div><p class="dl-takeaway"><strong>설명과 연결하기</strong> 노란 영역에 있는 기록에 경보가 울려요. 테두리가 굵은 점은 잘못 판단한 기록이에요. 기록과 점수는 사람이 정한 예시이고, 실제로는 이상의 비율이 훨씬 낮은 경우도 많아요.</p></div></details>
+          <p class="dl-source">더 읽기 · <a href="https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall?hl=ko">Google · 분류: 정확도, 재현율, 정밀도</a></p>
+        </div>
+      </section>
+    </article>
+  </main>
+  <footer class="ain-footer"><a href="./">AIN</a></footer>
+  <script type="module" src="./src/learning/lesson.js"></script>
+</body>
+</html>
