@@ -67,6 +67,8 @@
 [data-lesson="models-04"] { --lesson-paper: #dff4d6; --lesson-accent: #2c6b2f; }
 [data-lesson="models-05"] { --lesson-paper: #ffe3b0; --lesson-accent: #855000; }
 
+[data-lesson="advanced-04"] { --lesson-paper: #b9f5e0; --lesson-accent: #0a6650; }
+
 @media (max-width: 760px) {
   :root { --header-height: 60px; }
 }
