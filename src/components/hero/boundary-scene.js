@@ -20,6 +20,8 @@ export function createBoundaryScene(stage) {
   let points, fresh, rate, weights, steps, time, score, checked;
   let image, across = 2, down = 2;
   let answers = new Float32Array(4), boundary = [];
+  const gridBuffers = [];
+  let grid = [];
 
   const at = (name) => story.at(name, time);
   const pickPoint = () => points[Math.floor(random() * points.length)];
@@ -37,17 +39,12 @@ export function createBoundaryScene(stage) {
     steps = 0;
     time = 0;
     checked = false;
-    measure();
   }
 
   // Read the network on a coarse grid; smooth scaling hides the steps.
   function measure() {
-    for (let row = 0; row < down; row += 1) {
-      for (let column = 0; column < across; column += 1) {
-        const x = (column / (across - 1) - .5) / .455;
-        const y = (row / (down - 1) - .48) / .4;
-        answers[row * across + column] = forward(weights, toInput(x, y)).at(-1)[1];
-      }
+    for (let i = 0; i < grid.length; i += 1) {
+      answers[i] = forward(weights, grid[i], gridBuffers).at(-1)[1];
     }
     if (image) {
       answers.forEach((answer, index) => {
@@ -64,11 +61,15 @@ export function createBoundaryScene(stage) {
   // Short pieces that join the places where the answer is exactly half and half.
   function findBoundary() {
     boundary = [];
+    const corners = [[0, 0], [0, 1], [1, 1], [1, 0]];
     const place = (row, column) => [(column / (across - 1) - .5) / .455, (row / (down - 1) - .48) / .4];
     for (let row = 0; row < down - 1; row += 1) {
       for (let column = 0; column < across - 1; column += 1) {
         const value = (y, x) => answers[(row + y) * across + column + x] - .5;
-        const corners = [[0, 0], [0, 1], [1, 1], [1, 0]];
+        // Most cells lie entirely on one side of the boundary.
+        const above = value(0, 0) > 0;
+        if ((value(0, 1) > 0) === above && (value(1, 0) > 0) === above &&
+            (value(1, 1) > 0) === above) continue;
         const crossings = [];
         corners.forEach(([y, x], index) => {
           const [nextY, nextX] = corners[(index + 1) % 4];
@@ -91,6 +92,10 @@ export function createBoundaryScene(stage) {
     field.height = down;
     image = paint.createImageData(across, down);
     answers = new Float32Array(across * down);
+    grid = Array.from({ length: answers.length }, (_, i) => toInput(
+      ((i % across) / (across - 1) - .5) / .455,
+      (Math.floor(i / across) / (down - 1) - .48) / .4,
+    ));
     if (weights) measure();
   }
 

@@ -5,17 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="인공지능, 머신러닝, 딥러닝의 관계와 학습의 기본 원리">
   <title>AI의 큰 그림 | AIN</title>
-  <link rel="icon" type="image/png" href="./assets/ain-logo.png">
-  <link rel="stylesheet" href="./src/styles/site.css?v=experiment-notebook">
+  <link rel="icon" type="image/png" href="./assets/ain-logo-192.png">
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/ain-text.woff2" crossorigin>
+  <link rel="modulepreload" href="./src/learning/base/lessons/base-01.js">
+  <link rel="stylesheet" href="./src/styles/site.css?v=quick-start">
+  <link rel="stylesheet" href="./src/styles/lesson-components.css">
   <link rel="stylesheet" href="./src/styles/base-page.css">
 </head>
 <body data-page="lesson" data-area="base">
-  <header class="site-header" data-site-header><a href="./">AIN 홈</a></header>
+  <header class="site-header" data-site-header>
+    <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
+    <div class="top-inner">
+      <a class="ain-brand" href="./" aria-label="AIN 홈">
+        <img src="./assets/ain-logo-192.png" alt="AIN" width="64" height="36">
+      </a>
+      <nav class="global-links" aria-label="전체 메뉴">
+        <a href="./roadmap.html">학습 로드맵</a>
+        <a href="./search.html"><span class="search-icon" aria-hidden="true"></span>검색</a>
+      </nav>
+    </div>
+  </header>
   <main id="main-content" class="site-width" tabindex="-1">
     <noscript><p>AI 기초 학습에는 자바스크립트가 필요해요.</p></noscript>
     <article class="lesson-content" id="lessonContent"></article>
   </main>
   <footer class="ain-footer"><a href="./">AIN</a></footer>
-  <script type="module" src="./src/site.js"></script>
+  <script type="module" src="./src/learning/lesson.js"></script>
 </body>
 </html>

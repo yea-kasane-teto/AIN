@@ -1,41 +1,12 @@
 import { areas, areaById, areaLessons, areaLink, hasAnchor, lessonById, lessonLink, lessons } from './data/curriculum.js';
 import { areaIcon, conceptDiagram } from './components/learningTheme.js';
-import { areaProgress, getProgress, observeProgress, storageNotice } from './learning/progress.js';
-import { teamSection } from './components/team.js';
-import { mountHeroScene } from './components/hero/hero-scene.js';
-import { mountHomeExperiment } from './learning/home-experiment.js';
-import { mountLesson } from './learning/lesson.js';
+import { areaProgress, getProgress, observeProgress } from './learning/progress.js';
+import { progressText, watchStorageNotice } from './learning/progress-view.js';
 import { mountSearch, searchExamples } from './learning/search.js';
 
 const page = document.body.dataset.page;
 const header = document.querySelector('[data-site-header]');
 const main = document.querySelector('#main-content');
-
-function siteNav() {
-  header.innerHTML = `
-    <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
-    <div class="top-inner">
-      <a class="ain-brand" href="./" aria-label="AIN 홈"${page === 'home' ? ' aria-current="page"' : ''}>
-        <img src="./assets/ain-logo.png" alt="AIN" width="64" height="36">
-      </a>
-      <nav class="global-links" aria-label="전체 메뉴">
-        <a href="./roadmap.html"${page === 'roadmap' ? ' aria-current="page"' : ''}>학습 로드맵</a>
-        <a href="./search.html"${page === 'search' ? ' aria-current="page"' : ''}><span class="search-icon" aria-hidden="true"></span>검색</a>
-      </nav>
-    </div>`;
-}
-
-function progressText() {
-  return `<p class="muted storage-info">학습 기록은 이 브라우저에 저장돼요.</p>
-    <p data-storage-message class="storage-message" role="status" hidden></p>`;
-}
-
-function drawNotice() {
-  const target = document.querySelector('[data-storage-message]');
-  if (!target) return;
-  target.textContent = storageNotice();
-  target.hidden = !target.textContent;
-}
 
 function setupHomeScroll() {
   // Give each full-screen introduction a short stretch of scroll before it leaves.
@@ -105,21 +76,14 @@ function setupHomeScroll() {
   }, { passive: false });
 }
 
-function mountHome() {
+async function mountHome() {
+  const [{ teamSection }, { mountHomeExperiment }] = await Promise.all([
+    import('./components/team.js'),
+    import('./learning/home-experiment.js'),
+  ]);
   const firstLesson = lessons[0];
   const publicAreas = areas.filter((area) => areaLessons(area.id).length);
-  main.innerHTML = `
-    <section class="home-hero" id="home" aria-labelledby="home-title">
-      <canvas class="hero-scene" aria-hidden="true"></canvas>
-      <div class="home-copy">
-        <h1 id="home-title">AI에 들어가다</h1>
-        <p>데이터와 그래프로 만나는 인공지능의 원리</p>
-        <a class="ain-button ts-button" data-home-action href="${lessonLink(firstLesson)}">처음 시작하기</a>
-      </div>
-      <a class="jump-lab" href="#lab" aria-label="AIN 체험으로 이동"></a>
-      <p class="scene-caption"><span data-scene-title></span><span data-scene-status aria-hidden="true"></span></p>
-      <button class="motion-toggle" type="button" hidden></button>
-    </section>
+  main.insertAdjacentHTML('beforeend', `
     <section class="mini-lab" id="lab" data-home-experiment aria-labelledby="home-lab-title"></section>
     <section class="home-feature home-visuals" aria-labelledby="home-visuals-title">
       <div>
@@ -166,10 +130,9 @@ function mountHome() {
         </div>
       </section>
       ${teamSection()}
-    </div>`;
+    </div>`);
 
   setupHomeScroll();
-  mountHeroScene(main.querySelector('.home-hero'));
   mountHomeExperiment(main.querySelector('[data-home-experiment]'), lessonLink(firstLesson, 'experiment'));
   const action = main.querySelector('[data-home-action]');
   const lastLocation = main.querySelector('[data-home-location]');
@@ -231,12 +194,8 @@ function roadmapArea(area, list) {
 
 function mountRoadmap() {
   const areaRows = areas.map((area) => [area, areaLessons(area.id)]);
-  main.innerHTML = `
-    <header class="page-heading roadmap-heading">
-      <h1>AI 학습 로드맵</h1>
-      <p class="lead">배우고 싶은 영역을 열어 차시를 골라 보세요.</p>
-      ${progressText()}
-    </header>
+  main.querySelector('.roadmap-heading').insertAdjacentHTML('beforeend', progressText());
+  main.insertAdjacentHTML('beforeend', `
     <div class="roadmap-list">${areaRows.filter(([, list]) => list.length).map(([area, list]) => roadmapArea(area, list)).join('')}</div>
     <section class="roadmap-upcoming" aria-labelledby="upcoming-title">
       <h2 id="upcoming-title">준비 중인 영역</h2>
@@ -244,7 +203,7 @@ function mountRoadmap() {
         <article class="roadmap-area pending" id="area-${area.id}">
           <h3>${area.title}</h3><p>${area.description}</p>
         </article>`).join('')}
-    </section>`;
+    </section>`);
 
   const panels = [...main.querySelectorAll('details[data-area-id]')];
   function refresh() {
@@ -281,10 +240,13 @@ function mountRoadmap() {
   observeProgress(refresh);
 }
 
-siteNav();
-if (page === 'home') mountHome();
+if (page === 'home') {
+  // The heading and navigation are already interactive while the simulation loads.
+  import('./components/hero/hero-scene.js').then(({ mountHeroScene }) => {
+    mountHeroScene(main.querySelector('.home-hero'));
+  });
+  await mountHome();
+}
 if (page === 'roadmap') mountRoadmap();
-if (page === 'lesson') await mountLesson(progressText);
 if (page === 'search') mountSearch(document.querySelector('#search-content'));
-observeProgress(drawNotice);
-drawNotice();
+if (page !== 'search') watchStorageNotice();

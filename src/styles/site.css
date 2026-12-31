@@ -1,7 +1,10 @@
-@layer legacy, ain, site-design, reading, theory;
+@layer legacy, ain, site-design, reading, lesson-components, theory;
 @import url("./fonts.css");
 @import url("./learning-design.css?v=experiment-notebook") layer(site-design);
 @import url("./reading.css") layer(reading);
+@import url("./tokens.css") layer(theory);
+@import url("./base.css") layer(theory);
+@import url("./team.css") layer(theory);
 @import url("./theory.css") layer(theory);
 
 @layer ain {
@@ -21,7 +24,7 @@
     --header-height: 66px;
     --site-max: 1344px;
     --measure: 740px;
-    --font: 'Pretendard Variable', 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
+    --font: 'AIN Text', 'Pretendard Variable', 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
     background: var(--background);
     font-family: var(--font);
     font-synthesis: none;
