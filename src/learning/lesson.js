@@ -40,6 +40,7 @@ async function mountLesson() {
       'models-02': () => import('./models/rnn.js'),
       'models-03': () => import('./models/lstm.js'),
       'models-04': () => import('./models/attention.js'),
+      'models-05': () => import('./models/transformer.js'),
     };
     await loadModel[lesson.id]();
   }

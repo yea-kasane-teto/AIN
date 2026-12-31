@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="CNN의 필터, RNN의 은닉 상태, LSTM의 게이트, 어텐션의 가중치를 직접 계산하며 대표 신경망 구조를 비교해요.">
+  <meta name="description" content="CNN의 필터, RNN의 은닉 상태, LSTM의 게이트, 어텐션의 가중치, Transformer의 마스크를 직접 계산하며 대표 신경망 구조를 비교해요.">
   <title>대표 모델 | AIN</title>
   <link rel="icon" type="image/png" href="./assets/ain-logo-192.png">
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/ain-text.woff2" crossorigin>
@@ -307,6 +307,84 @@
             </div>
           </div><p class="dl-takeaway"><strong>설명과 연결하기</strong> 진한 막대가 중요한 단어예요. 점선은 앞 차시처럼 단계마다 0.8이 곱해질 때 각 단어가 빈칸에 남기는 영향이에요. 가중치와 영향은 뜻이 다른 값이라서, 크기보다 위치에 따라 달라지는지를 비교해 보세요.</p></div></details>
           <p class="dl-source">더 읽기 · <a href="https://arxiv.org/abs/1409.0473">Bahdanau 외 · 번역 모델에 쓰인 어텐션</a> · <a href="https://arxiv.org/abs/1706.03762">Vaswani 외 · Attention Is All You Need</a></p>
+        </div>
+      </section>
+      <section class="lesson-section" id="position-info" data-searchable aria-labelledby="positionInfoTitle">
+        <div class="section-title-row"><div><h3 id="positionInfoTitle">위치 정보를 더해 순서를 구별해요</h3><p>Transformer는 순환 없이 어텐션으로 문장을 읽어요. 어텐션이 모르는 단어의 순서는 위치 벡터를 더해 알려 줘요.</p></div></div>
+        <div class="dl-prose">
+          <h4>순환을 빼고 어텐션으로 읽어요</h4>
+          <p>RNN과 LSTM은 앞 단계의 계산을 기다리며 단어를 하나씩 읽었어요. 2017년에 나온 <strong>Transformer</strong>는 순환을 없애고 셀프 어텐션으로 모든 단어를 한꺼번에 비교해요. 계산을 동시에 할 수 있어서 많은 데이터로 학습하기 좋지만, 단어의 순서는 따로 알려 줘야 해요.</p>
+          <h4>순서를 모르면 어떤 색인지 알 수 없어요</h4>
+          <p>“빨간 사과와 노란 배”와 “노란 사과와 빨간 배”는 같은 단어 네 개를 다른 순서로 쓴 표현이에요. 사과의 색을 알려면 ‘사과와’ 바로 앞의 단어를 봐야 해요. 단어 벡터만 비교하면 ‘빨간’과 ‘노란’은 둘 다 색이라서 점수가 같아요. 그래서 두 표현에서 ‘사과와’의 결과도 똑같아져요.</p>
+          <h4>단어 벡터에 위치 벡터를 더해요</h4>
+          <p>자리마다 서로 다른 <strong>위치 벡터</strong>를 정해 두고 단어 벡터에 더해요. 그러면 같은 단어도 자리에 따라 다른 벡터가 돼요. 이제 Query는 ‘색을 나타내면서 바로 앞자리에 있는 단어’를 찾을 수 있어요.</p>
+          <div class="dl-formula"><p>입력 벡터 = 단어 벡터 + 위치 벡터</p><small>크기가 같은 두 벡터를 성분끼리 더해요. Query, Key, Value는 이 입력 벡터로 만들어요.</small></div>
+          <aside class="dl-worked-example"><h4>숫자로 따라가기 · 사과의 색 찾기</h4><p>“빨간 사과와 노란 배”에서 앞의 두 성분은 색과 물건, 뒤의 두 성분은 자리를 뜻해요. ‘사과와’의 Query는 색이면서 1번째 자리에 있는 단어를 찾는 (2, 0, 2, 0)으로 정했어요.</p><ol class="dl-calculation"><li>빨간: (2, 0, 0, 0) + (0, 0, 2, 0) = (2, 0, 2, 0)</li><li>노란: (2, 0, 0, 0) + (0, 0, −2, 0) = (2, 0, −2, 0)</li><li>빨간의 점수: (2 × 2 + 2 × 2) ÷ √4 = 4</li><li>노란의 점수: (2 × 2 − 2 × 2) ÷ √4 = 0</li><li>빨간의 가중치: e⁴ ÷ (e⁴ + e⁰ + e⁰ + e⁰) ≈ 54.6 ÷ 57.6 ≈ <strong>0.948</strong></li></ol><p>위치 벡터를 빼면 ‘빨간’과 ‘노란’의 점수가 모두 2가 되어, 가중치도 <strong>44%</strong>로 같아요.</p></aside>
+          <h4>실제 위치 벡터는 더 많은 자리를 구별해요</h4>
+          <p>여기서는 네 자리를 90도씩 돌린 값으로 나타냈어요. 이대로면 5번째 자리가 1번째와 같아져요. 처음 논문은 주기가 서로 다른 사인과 코사인 값을 여러 개 써서 긴 문장의 자리도 구별했어요. 위치 벡터를 데이터로 학습하거나, 단어 사이의 거리를 점수에 반영하는 모델도 있어요.</p>
+          <p>바로 앞자리를 찾는 Query도 이 실험에서는 사람이 정했어요. 실제 모델은 어느 자리의 무엇을 찾을지 데이터로 배워요.</p>
+          <details class="dl-supplement"><summary><span class="dl-supplement-label">개념 확인</span><span>위치 정보를 빼면 사과의 색을 알 수 있을까요?</span><span class="dl-expand" aria-hidden="true">＋</span></summary><div class="dl-supplement-body"><p class="dl-observe"><strong>관찰할 것</strong> 위치 정보를 더하고 뺄 때 ‘빨간’과 ‘노란’의 가중치를 비교해 보세요. 위치 정보를 뺀 채 표현을 바꿔도 색의 비율이 그대로인지도 확인해 보세요.</p><div class="dl-lab">
+            <div class="dl-panel dl-control-panel">
+              <h4>단어의 자리 알려 주기</h4>
+              <label for="positionPhrase">표현</label>
+              <select id="positionPhrase"><option value="redApple" selected>빨간 사과와 노란 배</option><option value="yellowApple">노란 사과와 빨간 배</option></select>
+              <label for="positionPlaces">위치 정보</label>
+              <select id="positionPlaces"><option value="add" selected>더하기</option><option value="none">더하지 않기</option></select>
+              <label for="positionNoun">색을 찾는 단어</label>
+              <select id="positionNoun"><option value="사과와" selected>사과와</option><option value="배">배</option></select>
+              <div class="dl-stat-row"><span>빨강을 참고한 비율</span><strong id="positionRed">94.8%</strong></div>
+              <div class="dl-stat-row"><span>노랑을 참고한 비율</span><strong id="positionYellow">1.74%</strong></div>
+            </div>
+            <div class="dl-panel dl-visual-panel">
+              <div class="dl-panel-heading"><h4>색을 찾을 때 참고한 단어</h4></div>
+              <div class="position-map">
+                <svg id="positionArcs" viewBox="0 0 4 1" preserveAspectRatio="none" aria-hidden="true"></svg>
+                <table class="attention-table">
+                  <thead><tr id="positionWords"></tr></thead>
+                  <tbody id="positionRows"></tbody>
+                </table>
+                <div class="color-share" id="positionColors" role="img"></div>
+              </div>
+              <p class="model-note" id="positionEquation" aria-live="polite"></p>
+            </div>
+          </div><p class="dl-takeaway"><strong>설명과 연결하기</strong> 선이 굵을수록 그 단어를 많이 참고해요. 표는 단어 벡터와 위치 벡터를 더해 점수를 구하는 순서이고, 아래 막대는 참고한 색의 비율이에요. 색이 아닌 단어도 점수 0으로 가중치를 조금 가져가요.</p></div></details>
+        </div>
+      </section>
+      <section class="lesson-section" id="causal-mask" data-searchable aria-labelledby="causalMaskTitle">
+        <div class="section-title-row"><div><h3 id="causalMaskTitle">블록을 쌓고, 예측할 때는 뒤를 가려요</h3><p>Transformer는 어텐션과 작은 신경망을 묶은 블록을 여러 층 쌓아요. 다음 단어를 예측하는 모델은 아직 읽지 않은 단어를 가려요.</p></div></div>
+        <div class="dl-prose">
+          <h4>블록 하나는 두 단계로 되어 있어요</h4>
+          <p>첫 단계는 셀프 어텐션이에요. 단어끼리 정보를 주고받아요. 둘째 단계는 <strong>피드포워드 신경망(FFN)</strong>이에요. 어텐션을 거친 벡터를 단어마다 따로 작은 신경망에 통과시켜요. 이때 같은 블록에서는 모든 단어에 같은 가중치를 써요.</p>
+          <h4>계산한 결과에 입력을 다시 더해요</h4>
+          <p>두 단계 모두 입력이 결과로 바로 이어지는 길을 둬요. 이 <strong>잔차 연결</strong> 덕분에 블록을 많이 쌓아도 기울기가 앞쪽까지 잘 전달돼요. 값의 크기는 층 정규화로 맞춰요.</p>
+          <div class="dl-formula"><p>y = x + 어텐션(정규화(x))</p><p>출력 = y + FFN(정규화(y))</p><small>x: 블록의 입력 · 정규화를 먼저 하는 방식이에요. 처음 논문에서는 더한 뒤에 정규화했어요.</small></div>
+          <h4>여러 관계를 나눠서 살펴봐요</h4>
+          <p>단어 사이의 관계는 한 가지가 아니에요. <strong>멀티헤드 어텐션</strong>은 Query, Key, Value를 여러 벌 만들어 어텐션을 따로 계산하고, 그 결과를 이어 붙인 뒤 한 번 더 섞어요. 처음 논문은 성분이 512개인 벡터를 헤드 8개가 64개씩 나눠 계산했어요.</p>
+          <h4>다음 단어를 예측할 때는 정답을 가려요</h4>
+          <p>다음 단어를 맞히는 모델은 문장 전체를 한꺼번에 넣고 모든 자리의 다음 단어를 동시에 예측하며 학습해요. 그대로 두면 ‘빵을’ 다음을 예측할 때 정답인 ‘먹었다’를 미리 볼 수 있어요. 그래서 뒤에 있는 단어의 점수를 −∞로 바꿔요. 이것을 <strong>마스크</strong>라고 해요. Softmax를 거치면 가려진 단어의 가중치는 0이 돼요.</p>
+          <aside class="dl-worked-example"><h4>숫자로 따라가기 · ‘빵을’ 다음 단어 예측하기</h4><p>“나는 아침에 빵을 먹었다”에서 ‘빵을’의 Query로 구한 점수를 차례로 0, 0, 1, 2라고 할게요.</p><ol class="dl-calculation"><li>가리기 전 ‘먹었다’: e² ÷ (e⁰ + e⁰ + e¹ + e²) ≈ 7.39 ÷ 12.11 ≈ <strong>0.610</strong></li><li>가린 뒤 ‘먹었다’: 0 ÷ (e⁰ + e⁰ + e¹ + 0) = <strong>0</strong></li><li>가린 뒤 ‘빵을’: e¹ ÷ (e⁰ + e⁰ + e¹ + 0) ≈ 2.72 ÷ 4.72 ≈ <strong>0.576</strong></li></ol><p>Softmax를 하기 전에 가리기 때문에, 남은 단어의 가중치를 모두 더하면 다시 100%가 돼요.</p></aside>
+          <h4>모든 모델이 뒤를 가리지는 않아요</h4>
+          <p>BERT처럼 문장을 이해하는 데 쓰는 모델은 앞뒤의 단어를 모두 참고해요. GPT처럼 글을 이어 쓰는 모델은 뒤를 가려요. 글을 쓸 때는 예측한 단어를 끝에 붙이고, 늘어난 문장으로 다음 단어를 다시 예측해요.</p>
+          <details class="dl-supplement"><summary><span class="dl-supplement-label">개념 확인</span><span>뒤의 단어를 가리면 남은 가중치는 어떻게 될까요?</span><span class="dl-expand" aria-hidden="true">＋</span></summary><div class="dl-supplement-body"><p class="dl-observe"><strong>관찰할 것</strong> 뒤의 단어를 가릴 때 표의 오른쪽 위가 어떻게 바뀌는지 보세요. 1번째 단어는 뒤를 가리면 자기 자신만 100% 참고해요.</p><div class="dl-lab">
+            <div class="dl-panel dl-control-panel">
+              <h4>읽지 않은 단어 가리기</h4>
+              <label for="maskMode">뒤의 단어</label>
+              <select id="maskMode"><option value="show" selected>가리지 않기</option><option value="hide">가리기</option></select>
+              <label class="dl-range-label" for="maskStep"><span>읽은 단어</span><output id="maskStepValue">3번째</output></label>
+              <input id="maskStep" type="range" min="1" max="4" step="1" value="3" aria-label="읽은 단어">
+              <div class="dl-stat-row"><span>뒤의 단어를 참고한 비율</span><strong id="maskLater">61%</strong></div>
+              <div class="dl-stat-row"><span>읽은 단어의 가중치 합</span><strong id="maskRead">39%</strong></div>
+            </div>
+            <div class="dl-panel dl-visual-panel">
+              <div class="dl-panel-heading"><h4>단어마다 참고한 단어의 비율</h4></div>
+              <table class="attention-table mask-table">
+                <thead><tr><td></td><th scope="col">나는</th><th scope="col">아침에</th><th scope="col">빵을</th><th scope="col">먹었다</th></tr></thead>
+                <tbody id="maskRows"></tbody>
+              </table>
+              <p class="model-note" id="maskEquation" aria-live="polite"></p>
+            </div>
+          </div><p class="dl-takeaway"><strong>설명과 연결하기</strong> 표의 한 줄은 그 단어의 Query로 문장 전체를 살펴본 결과예요. 대각선의 오른쪽 위가 아직 읽지 않은 단어예요. 점수는 사람이 정한 예시이고, 실제 모델에서는 헤드와 층마다 달라요.</p></div></details>
+          <p class="dl-source">더 읽기 · <a href="https://arxiv.org/abs/1706.03762">Vaswani 외 · Attention Is All You Need</a> · <a href="https://arxiv.org/abs/1810.04805">Devlin 외 · BERT</a></p>
         </div>
       </section>
     </article>
