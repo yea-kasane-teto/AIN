@@ -145,10 +145,32 @@ body[data-page=home] main:has(.home-hero) {
 @media (max-width: 600px) {
   .jump-lab { right: calc(var(--gutter) + 44px); }
 }
+html:has(.home-step) {
+  scroll-snap-type: y mandatory;
+  scroll-padding-top: var(--header-height);
+}
+body[data-page=home] :is(main, main [id]) { scroll-margin-top: 0; }
+.home-step, .home-details {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-step > section {
+    position: sticky;
+    top: var(--header-height);
+  }
+  .home-step::after {
+    content: "";
+    display: block;
+    height: clamp(120px, 22svh, 260px);
+  }
+}
+/* The taller details section scrolls freely down to the footer. */
+body[data-page=home] .ain-footer { scroll-snap-align: end; }
 @media (prefers-reduced-motion: no-preference) {
   html:has(body[data-page=home]) { scroll-behavior: smooth; }
 }
-body[data-page=home] main > section:not(.home-hero, .home-team) {
+body[data-page=home] main :is(.mini-lab, .home-feature, .home-progress, .home-areas) {
   width: min(calc(100% - 2 * var(--gutter)), var(--content));
   margin-inline: auto;
 }
@@ -165,14 +187,17 @@ body[data-page=home] main > section:not(.home-hero, .home-team) {
   .global-links .search-icon { display: none; }
 }
 
-/* Live example */
-.mini-lab {
+/* Home lesson previews */
+.mini-lab, .home-feature {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+  align-content: center;
+  min-height: calc(100svh - var(--header-height));
+  padding: clamp(24px, 5svh, 64px) 0;
+}
+.mini-lab {
   grid-template-areas: "heading graph" "inputs graph" "footer graph";
   gap: 20px clamp(32px, 6vw, 96px);
-  align-content: center;
-  padding: clamp(56px, 9vw, 144px) 0;
   background: var(--background);
   color: var(--ink);
   border-radius: 0;
@@ -182,7 +207,15 @@ body[data-page=home] main > section:not(.home-hero, .home-team) {
   --plot-target: inherit;
 }
 .mini-lab-heading { grid-area: heading; margin: 0; align-self: end; }
-.mini-lab h2, .home-areas-heading h2 { font-size: clamp(1.44rem, 2.5vw, 2rem); }
+.mini-lab h2, .home-feature h2 {
+  margin: 0;
+  font-size: clamp(1.9rem, 3.5vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -.045em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.home-areas-heading h2 { font-size: clamp(1.44rem, 2.5vw, 2rem); }
 .lab-reset {
   color: var(--muted);
   padding: 4px 8px;
@@ -196,7 +229,6 @@ body[data-page=home] main > section:not(.home-hero, .home-team) {
 .mini-plot canvas { height: clamp(252px, 22vw, 332px); }
 .mini-plot figcaption { margin: 0; font-size: .88rem; }
 .mini-controls { grid-area: inputs; border: 0; padding: 0; }
-#home-rate-help { display: block; margin-bottom: 20px; color: var(--muted); font-size: .98rem; }
 .mini-rate output { font-size: 1.4rem; }
 .mini-controls input { margin-bottom: 12px; }
 .mini-readouts { gap: 0; }
@@ -207,7 +239,19 @@ body[data-page=home] main > section:not(.home-hero, .home-team) {
 .lab-footer { grid-area: footer; align-self: start; border-top: 1px solid var(--border); padding-top: 8px; margin: 0; }
 .lab-footer p { color: var(--ink); font-size: 1rem; font-weight: 600; }
 .lab-link { color: var(--accent); }
+.home-feature {
+  align-items: center;
+  gap: clamp(32px, 6vw, 96px);
+  border-top: 1px solid var(--border);
+}
+.home-visuals { grid-template-columns: minmax(0, 57fr) minmax(0, 43fr); }
+.home-visuals svg { order: -1; width: 100%; max-width: 460px; justify-self: center; }
+.home-visuals .text-link { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; margin-top: 16px; }
+.home-search form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.home-search-examples { grid-column: 1 / -1; display: flex; flex-wrap: wrap; column-gap: 20px; }
+.home-search-examples a { display: inline-flex; align-items: center; min-height: 44px; font-size: .94rem; }
 .home-progress {
+  margin-top: clamp(56px, 8vw, 112px);
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   padding: 32px clamp(20px, 3vw, 44px);
   border: 0;
@@ -220,7 +264,7 @@ body[data-page=home] main > section:not(.home-hero, .home-team) {
 .home-progress-meter progress { height: 6px; }
 
 /* Course index */
-.home-areas { margin-top: clamp(56px, 8vw, 112px); }
+.home-areas { margin-top: 0; padding-top: clamp(32px, 5svh, 64px); }
 .home-areas-heading { align-items: center; margin-bottom: var(--space-xl); }
 .home-areas-heading .text-link { display: inline-flex; align-items: center; min-height: 44px; font-size: .95rem; }
 .home-area-list {
@@ -361,17 +405,17 @@ body[data-page=about] .action-row, .missing-page .action-row { margin-top: 28px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "heading" "graph" "inputs" "footer";
     gap: 16px;
-    padding-block: 32px;
   }
   .mini-plot canvas { height: clamp(232px, 40vw, 304px); }
+  .home-feature { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .home-visuals svg { order: 0; }
   .mini-readouts > div { display: flex; justify-content: space-between; align-items: baseline; }
   .mini-readouts > div:first-child { padding-right: 20px; }
   .lesson-intro { padding-right: 0; min-height: 0; }
   .roadmap-heading { padding-top: 0; }
 }
 @media (max-width: 760px) {
-  .home-progress { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px; }
-  .home-areas { margin-top: 44px; }
+  .home-progress { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 44px; padding: 20px; }
   .home-areas-heading { gap: 4px 12px; margin-bottom: 20px; }
   .home-areas-heading h2 { font-size: 1.32rem; }
   .roadmap-summary {
@@ -402,7 +446,7 @@ body[data-page=about] .action-row, .missing-page .action-row { margin-top: 28px;
   .mini-readouts { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .mini-readouts > div:first-child, .mini-readouts > div + div { padding: 0; border: 0; }
   .mini-plot figcaption { font-size: .85rem; column-gap: 12px; }
-  .mini-lab h2 { font-size: 1.32rem; }
+  .mini-lab h2, .home-feature h2 { font-size: clamp(1.75rem, 8.5vw, 2.15rem); }
   .mini-lab-heading { gap: 4px; }
   .lab-footer { gap: 4px 8px; }
   .lab-footer p, .lab-link { font-size: .92rem; }

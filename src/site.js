@@ -1,11 +1,11 @@
 import { areas, areaById, areaLessons, areaLink, hasAnchor, lessonById, lessonLink, lessons } from './data/curriculum.js';
-import { areaIcon } from './components/learningTheme.js';
+import { areaIcon, conceptDiagram } from './components/learningTheme.js';
 import { areaProgress, getProgress, observeProgress, storageNotice } from './learning/progress.js';
 import { teamSection } from './components/team.js';
 import { mountHeroScene } from './components/hero/hero-scene.js';
 import { mountHomeExperiment } from './learning/home-experiment.js';
 import { mountLesson } from './learning/lesson.js';
-import { mountSearch } from './learning/search.js';
+import { mountSearch, searchExamples } from './learning/search.js';
 
 const page = document.body.dataset.page;
 const header = document.querySelector('[data-site-header]');
@@ -37,6 +37,74 @@ function drawNotice() {
   target.hidden = !target.textContent;
 }
 
+function setupHomeScroll() {
+  // Give each full-screen introduction a short stretch of scroll before it leaves.
+  for (const section of main.querySelectorAll(':scope > section')) {
+    const step = document.createElement('div');
+    step.className = 'home-step';
+    section.before(step);
+    step.append(section);
+  }
+  const panels = [...main.children];
+  let destination = -1;
+  let lastWheel = -Infinity;
+  let direction = 0;
+  let distance = 0;
+  let peak = 0;
+  let tail = Infinity;
+  let advanced = false;
+
+  // A second swipe can start while the first panel is still sliding into place.
+  document.addEventListener('scrollend', () => { destination = -1; });
+
+  window.addEventListener('wheel', (event) => {
+    if (!event.cancelable || event.ctrlKey || event.shiftKey || event.defaultPrevented ||
+        Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+
+    const step = Math.sign(event.deltaY);
+    const unit = event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? innerHeight :
+      event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
+    const amount = Math.abs(event.deltaY) * unit;
+    // Treat a new acceleration after the momentum tail as a fresh gesture.
+    if (event.timeStamp - lastWheel > 100 || direction !== step || amount >= tail * 2 + 2) {
+      distance = 0;
+      peak = 0;
+      tail = Infinity;
+      advanced = false;
+    }
+    lastWheel = event.timeStamp;
+    direction = step;
+    peak = Math.max(peak, amount);
+    if (advanced && amount < peak / 3) tail = Math.min(tail, amount);
+    if (advanced) {
+      event.preventDefault();
+      return;
+    }
+
+    const down = step > 0;
+    const top = header.offsetHeight;
+    const current = destination >= 0 ? destination : panels.findIndex((panel, index) => {
+      const rect = panel.getBoundingClientRect();
+      if (index === panels.length - 1) return !down && Math.abs(rect.top - top) < 2;
+      // Scroll through the sticky stretch and any extra content first.
+      // Catch a large wheel delta before it can skip across multiple panels.
+      if (rect.top > top + 1 || rect.bottom < innerHeight - 1) return false;
+      const remaining = down ? rect.bottom - innerHeight : top - rect.top;
+      return remaining < 2 || amount > remaining + 32;
+    });
+    if (current < 0) return;
+    const next = panels[current + step];
+    if (!next) return;
+
+    event.preventDefault();
+    distance += amount;
+    if (distance < 5) return;
+    advanced = true;
+    destination = current + step;
+    next.scrollIntoView({ block: down ? 'start' : 'end' });
+  }, { passive: false });
+}
+
 function mountHome() {
   const firstLesson = lessons[0];
   const publicAreas = areas.filter((area) => areaLessons(area.id).length);
@@ -48,38 +116,59 @@ function mountHome() {
         <p>데이터와 그래프로 만나는 인공지능의 원리</p>
         <a class="ain-button ts-button" data-home-action href="${lessonLink(firstLesson)}">처음 시작하기</a>
       </div>
-      <a class="jump-lab" href="#lab" aria-label="학습률 실험으로 이동"></a>
+      <a class="jump-lab" href="#lab" aria-label="AIN 체험으로 이동"></a>
       <p class="scene-caption"><span data-scene-title></span><span data-scene-status aria-hidden="true"></span></p>
       <button class="motion-toggle" type="button" hidden></button>
     </section>
     <section class="mini-lab" id="lab" data-home-experiment aria-labelledby="home-lab-title"></section>
-    <section class="home-progress" aria-labelledby="home-progress-title">
+    <section class="home-feature home-visuals" aria-labelledby="home-visuals-title">
       <div>
-        <h2 id="home-progress-title">나의 학습 진도</h2>
-        <p data-home-location hidden></p>
-        ${progressText()}
+        <h2 id="home-visuals-title">그림으로 더 쉽게 이해하는 AI 개념</h2>
+        <a class="text-link" href="${lessonLink(firstLesson, 'concepts')}">AI 기초 수업 보기 <span aria-hidden="true">→</span></a>
       </div>
-      <div class="home-progress-meter">
-        <p><strong data-complete-count>0</strong> / ${lessons.length}차시 완료</p>
-        <progress max="${lessons.length}" value="0" aria-label="전체 차시 완료 수"></progress>
-      </div>
+      ${conceptDiagram()}
     </section>
-    <section class="home-areas" id="roadmap" aria-labelledby="areas-title">
-      <header class="home-areas-heading">
-        <h2 id="areas-title">무엇을 배우나요?</h2>
-        <a href="./roadmap.html" class="text-link">전체 로드맵 보기</a>
-      </header>
-      <ol class="home-area-list">
-        ${publicAreas.map((area) => `<li><a href="${areaLink(area.id)}">
-          <span class="unit-icon">${areaIcon(area)}</span>
-          <strong>${area.title}</strong>
-          <p>${area.description}</p>
-          <span class="area-lesson-count">${areaLessons(area.id).length}개 차시</span>
-        </a></li>`).join('')}
-      </ol>
+    <section class="home-feature home-search" aria-labelledby="home-search-title">
+      <h2 id="home-search-title">궁금한 AI 개념을 검색해 보세요</h2>
+      <form class="study-search" role="search" action="./search.html" aria-labelledby="home-search-title">
+        <label class="visually-hidden" for="home-query">찾고 싶은 AI 개념</label>
+        <input id="home-query" type="search" name="q" placeholder="예: 역전파, 벡터 내적" required>
+        <button class="ain-button" type="submit">검색</button>
+        <div class="home-search-examples">
+          ${searchExamples.map(term => `<a href="./search.html?q=${encodeURIComponent(term)}">${term}</a>`).join('')}
+        </div>
+      </form>
     </section>
-    ${teamSection()}`;
+    <div class="home-details">
+      <section class="home-areas" id="roadmap" aria-labelledby="areas-title">
+        <header class="home-areas-heading">
+          <h2 id="areas-title">무엇을 배우나요?</h2>
+          <a href="./roadmap.html" class="text-link">전체 로드맵 보기</a>
+        </header>
+        <ol class="home-area-list">
+          ${publicAreas.map((area) => `<li><a href="${areaLink(area.id)}">
+            <span class="unit-icon">${areaIcon(area)}</span>
+            <strong>${area.title}</strong>
+            <p>${area.description}</p>
+            <span class="area-lesson-count">${areaLessons(area.id).length}개 차시</span>
+          </a></li>`).join('')}
+        </ol>
+      </section>
+      <section class="home-progress" aria-labelledby="home-progress-title">
+        <div>
+          <h2 id="home-progress-title">나의 학습 진도</h2>
+          <p data-home-location hidden></p>
+          ${progressText()}
+        </div>
+        <div class="home-progress-meter">
+          <p><strong data-complete-count>0</strong> / ${lessons.length}차시 완료</p>
+          <progress max="${lessons.length}" value="0" aria-label="전체 차시 완료 수"></progress>
+        </div>
+      </section>
+      ${teamSection()}
+    </div>`;
 
+  setupHomeScroll();
   mountHeroScene(main.querySelector('.home-hero'));
   mountHomeExperiment(main.querySelector('[data-home-experiment]'), lessonLink(firstLesson, 'experiment'));
   const action = main.querySelector('[data-home-action]');
@@ -108,7 +197,8 @@ function mountHome() {
 
   refresh();
   observeProgress(refresh);
-  if (['#roadmap', '#lab', '#team'].includes(location.hash)) main.querySelector(location.hash).scrollIntoView();
+  const section = location.hash === '#intro' ? '#lab' : location.hash;
+  if (['#roadmap', '#lab', '#team'].includes(section)) main.querySelector(section).scrollIntoView();
 }
 
 function roadmapArea(area, list) {

@@ -1,6 +1,7 @@
 import { areaById, lessonLink, lessons } from '../data/curriculum.js';
 
 const normalize = (value) => value.normalize('NFKC').toLocaleLowerCase('ko').trim();
+export const searchExamples = ['학습률', '벡터 내적', '선형회귀', '역전파'];
 
 export function mountSearch(root) {
   const index = lessons.flatMap((item) => {
@@ -24,7 +25,7 @@ export function mountSearch(root) {
     <p class="search-status muted" role="status"></p>
     <div class="search-examples">
       <h2>이런 개념을 찾아보세요</h2>
-      ${['학습률', '벡터 내적', '선형회귀', '역전파'].map((term) =>
+      ${searchExamples.map((term) =>
         `<a href="?q=${encodeURIComponent(term)}">${term}</a>`).join('')}
     </div>
     <ol class="search-results"></ol>`;
