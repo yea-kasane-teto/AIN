@@ -15,27 +15,28 @@ export const createNetwork = (sizes, random) => sizes.slice(1).map((size, index)
 export const emptyLike = (weights) => weights.map((matrix) => new Float32Array(matrix.length));
 
 // What every layer passes on; the last one holds plain scores.
-export function signals(weights, input) {
-  const values = [input];
+// A grid can pass the same buffers for every point when it only needs the last answer.
+export function signals(weights, input, values = []) {
+  values[0] = input;
   weights.forEach((matrix, layer) => {
     const source = values[layer];
     const width = source.length + 1;
-    const output = new Float32Array(matrix.length / width);
+    const output = values[layer + 1] ??= new Float32Array(matrix.length / width);
     for (let target = 0; target < output.length; target += 1) {
       let sum = matrix[target * width + source.length];
       for (let index = 0; index < source.length; index += 1) sum += matrix[target * width + index] * source[index];
       output[target] = layer < weights.length - 1 ? Math.tanh(sum) : sum;
     }
-    values.push(output);
   });
   return values;
 }
 
 // The same, with the scores turned into probabilities.
-export function forward(weights, input) {
-  const values = signals(weights, input);
+export function forward(weights, input, buffers) {
+  const values = signals(weights, input, buffers);
   const output = values.at(-1);
-  const top = Math.max(...output);
+  let top = output[0];
+  for (let i = 1; i < output.length; i += 1) top = Math.max(top, output[i]);
   let total = 0;
   for (let index = 0; index < output.length; index += 1) total += output[index] = Math.exp(output[index] - top);
   for (let index = 0; index < output.length; index += 1) output[index] /= total;

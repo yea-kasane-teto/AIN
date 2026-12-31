@@ -1,10 +1,4 @@
 /* AIN · visual learning */
-@import url("./tokens.css");
-@import url("./base.css");
-@import url("./team.css");
-@import url("./lab-stage.css");
-@import url("./surfaces.css");
-@import url("./lesson-visuals.css");
 
 .site-header { background: var(--night); border-bottom: 0; }
 .site-header .ain-brand img {
@@ -41,6 +35,15 @@
 .lesson-pagination .ain-button:last-child:hover { background: var(--accent-hover); }
 .ain-button:active, button:enabled:active { transform: translateY(1px); }
 button:disabled { cursor: default; }
+
+/* Keep the footer below the first viewport while page content is mounting. */
+body[data-page=lesson] main, body[data-page=roadmap] main, body[data-page=search] main {
+  min-height: calc(100svh - var(--header-height));
+}
+/* Before mountLesson selects a chapter, this article contains every lesson in the area. */
+@media (scripting: enabled) {
+  body[data-page=lesson] main:not([data-lesson]) > #lessonContent { display: none; }
+}
 
 /* Orbit */
 body[data-page=home] main:has(.home-hero) {

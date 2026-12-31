@@ -4,6 +4,7 @@ import { lessonSummary } from './summary.js';
 import { prerequisites } from '../data/prerequisites.js';
 import { assignments } from '../data/assignments.js';
 import { getProgress, observeProgress, saveProgress, updateLesson } from './progress.js';
+import { progressText, watchStorageNotice } from './progress-view.js';
 import { mountExperiments } from './experiments.js';
 import { arrangeReadingLabs } from './reading-lab.js';
 
@@ -16,7 +17,7 @@ function reviewLink(target, anchor, origin, originAnchor) {
   return lessonLink(target, anchor, context);
 }
 
-export async function mountLesson(progressText) {
+async function mountLesson() {
   const main = document.querySelector('#main-content');
   const area = areaById(document.body.dataset.area);
   const availableLessons = areaLessons(area.id);
@@ -27,13 +28,22 @@ export async function mountLesson(progressText) {
   const linked = !requested && availableLessons.find((item) => item.topics.some((topic) => topic.id === anchor));
   const lesson = selected || linked || availableLessons[0];
   if (!lesson) return;
-  main.dataset.lesson = lesson.id;
   const content = document.querySelector('#lessonContent');
 
   if (area.id === 'base') {
     const { renderBaseLesson } = await import('./base/lessons/base-01.js');
     renderBaseLesson(content);
   }
+  const loadLab = {
+    'models-01': () => import('./models/cnn.js'),
+    'models-02': () => import('./models/rnn.js'),
+    'models-03': () => import('./models/lstm.js'),
+    'models-04': () => import('./models/attention.js'),
+    'models-05': () => import('./models/transformer.js'),
+    'advanced-04': () => import('./advanced/anomaly.js'),
+  };
+  await loadLab[lesson.id]?.();
+  main.dataset.lesson = lesson.id;
   for (const section of content.querySelectorAll('[data-searchable]')) {
     if (!lesson.topics.some((topic) => topic.id === section.id)) {
       section.hidden = true;
@@ -273,3 +283,6 @@ function setupReadingPosition(lesson, anchors, initialAnchor, outline, labs) {
     labs.reveal();
   }
 }
+
+await mountLesson();
+watchStorageNotice();

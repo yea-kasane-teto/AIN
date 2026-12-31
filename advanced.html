@@ -5,12 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="평소 기록으로 이상 점수를 구하고, 경보의 기준을 옮기며 놓친 이상과 잘못 울린 경보를 비교해요.">
   <title>심화 학습 | AIN</title>
-  <link rel="icon" type="image/png" href="./assets/ain-logo.png">
-  <link rel="stylesheet" href="./src/styles/site.css?v=experiment-notebook">
+  <link rel="icon" type="image/png" href="./assets/ain-logo-192.png">
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/ain-text.woff2" crossorigin>
+  <link rel="stylesheet" href="./src/styles/site.css?v=quick-start">
+  <link rel="stylesheet" href="./src/styles/lesson-components.css">
   <link rel="stylesheet" href="./src/styles/advanced-page.css">
 </head>
 <body data-page="lesson" data-area="advanced">
-  <header class="site-header" data-site-header><a href="./">AIN 홈</a></header>
+  <header class="site-header" data-site-header>
+    <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
+    <div class="top-inner">
+      <a class="ain-brand" href="./" aria-label="AIN 홈">
+        <img src="./assets/ain-logo-192.png" alt="AIN" width="64" height="36">
+      </a>
+      <nav class="global-links" aria-label="전체 메뉴">
+        <a href="./roadmap.html">학습 로드맵</a>
+        <a href="./search.html"><span class="search-icon" aria-hidden="true"></span>검색</a>
+      </nav>
+    </div>
+  </header>
   <main id="main-content" class="site-width" tabindex="-1">
     <article class="lesson-content" id="lessonContent">
       <section class="lesson-section" id="anomaly-score" data-searchable aria-labelledby="anomalyScoreTitle">
@@ -97,7 +110,6 @@
     </article>
   </main>
   <footer class="ain-footer"><a href="./">AIN</a></footer>
-  <script type="module" src="./src/learning/advanced/anomaly.js"></script>
-  <script type="module" src="./src/site.js"></script>
+  <script type="module" src="./src/learning/lesson.js"></script>
 </body>
 </html>

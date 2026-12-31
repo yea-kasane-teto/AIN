@@ -41,6 +41,11 @@ const load = (file) => import(source(file));
   const total = forward(weights, example.input).at(-1).reduce((sum, value) => sum + value, 0);
   assert.ok(Math.abs(total - 1) < 1e-5, 'probabilities add up to one');
 
+  const buffers = [];
+  for (const point of [example.input, nextDigit().input]) {
+    assert.deepEqual(forward(weights, point, buffers), forward(weights, point), 'reused layers match fresh inference');
+  }
+
   // A line is as vivid as the change its pixel makes: remove the pixel and compare the sums.
   const values = math.signals(precise, example.input);
   const influences = math.influence(precise, values);
@@ -168,7 +173,8 @@ const load = (file) => import(source(file));
     assert.ok(seen.size >= steps, `${file} shows its steps: ${[...seen].join(' / ')}`);
   }
 
-  const site = read('src/site.js');
+  const site = read('index.html');
+  assert.ok(site.includes('class="home-hero"') && site.includes('data-home-action'), 'first screen works before JS');
   for (const hook of ['data-scene-title', 'data-scene-status', 'motion-toggle', 'hero-scene']) {
     assert.ok(site.includes(hook), `${hook} is on the home page`);
   }
