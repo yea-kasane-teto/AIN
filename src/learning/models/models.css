@@ -66,7 +66,7 @@
   .cnn-kernel .cnn-grid { width: 50%; }
   .cnn-pooling { max-width: min(310px, 38svh); }
   /* The captions already name each part, so the short panel can drop its title. */
-  .dl-panel-heading:has(+ .cnn-flow) {
+  .dl-panel-heading:has(+ :is(.cnn-flow, .position-map)) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -204,6 +204,30 @@
 .lesson-content .attention-table .attention-query :is(th, td) { border-bottom: 2px solid var(--field); }
 .lesson-content .attention-table .attention-result :is(th, td) { border-top: 2px solid var(--field); font-weight: 700; }
 
+/* Arcs start above the word columns, next to the row labels. */
+.position-map { --label: 16%; --red: var(--plot-target); --yellow: #dfa000; }
+.position-map svg { display: block; width: calc(100% - var(--label)); height: clamp(60px, 13svh, 120px); margin-left: var(--label); overflow: visible; }
+/* The header covers the ends of the thick arcs. */
+.position-map table { position: relative; }
+.position-map path { fill: none; stroke: var(--field); vector-effect: non-scaling-stroke; }
+.position-map path.is-red { stroke: var(--red); }
+.position-map path.is-yellow { stroke: var(--yellow); }
+.lesson-content .position-map thead :is(td, th) { height: auto; background: var(--surface); font-size: clamp(.95rem, 1.3vw, 1.15rem); }
+.lesson-content .position-map thead td:first-child { width: var(--label); border-color: transparent var(--border) var(--border) transparent; }
+.lesson-content .position-map thead th:last-child { width: auto; }
+.lesson-content .position-map thead .is-red { background: color-mix(in srgb, var(--red) 24%, var(--surface)); }
+.lesson-content .position-map thead .is-yellow { background: color-mix(in srgb, var(--yellow) 32%, var(--surface)); }
+.lesson-content .position-map thead [aria-current] { box-shadow: inset 0 0 0 3px var(--ink); }
+.lesson-content .position-map tbody :is(th, td) { height: clamp(36px, 5.6svh, 52px); font-size: clamp(.9rem, 1.2vw, 1.08rem); }
+.color-share { display: flex; height: clamp(30px, 5svh, 46px); margin-top: 14px; }
+.lesson-content .color-share span { display: grid; flex-basis: 0; place-items: center; min-width: 0; overflow: hidden; background: var(--border); color: var(--ink); font-weight: 700; white-space: nowrap; }
+.lesson-content .color-share .is-red { background: color-mix(in srgb, var(--red) 50%, var(--surface)); }
+.lesson-content .color-share .is-yellow { background: color-mix(in srgb, var(--yellow) 60%, var(--surface)); }
+
+.lesson-content .mask-table thead th:last-child { width: auto; }
+.lesson-content .mask-table [aria-current] > :is(th, td) { box-shadow: inset 0 3px var(--focus), inset 0 -3px var(--focus); }
+.lesson-content .mask-table tbody .is-hidden { background: repeating-linear-gradient(-45deg, var(--panel) 0 6px, var(--border) 6px 8px); color: var(--muted); }
+
 .lstm-chart .is-target, .model-legend .legend-attention::before { background: var(--accent); }
 
 @media (max-width: 960px) {
@@ -226,9 +250,17 @@
   .lesson-content .attention-table small { display: inline; margin-right: 4px; font-size: .7rem; }
   .attention-table thead :is(td, th):first-child { width: 26%; }
   .attention-table thead :is(td, th):last-child { width: 17%; }
+  .position-map { --label: 15%; }
+  .position-map svg { height: clamp(34px, 6.4svh, 80px); }
+  .lesson-content .position-map thead :is(td, th) { height: auto; padding: 4px 0 3px; font-size: clamp(.8rem, min(1.8svh, 3.5vw), 1rem); }
+  .lesson-content .position-map thead small { display: block; margin: 0; line-height: 1.15; }
+  .lesson-content .position-map tbody :is(th, td) { height: clamp(18px, 3svh, 40px); font-size: clamp(.75rem, min(1.8svh, 3.3vw), 1rem); }
+  .lesson-content .position-map tbody td { word-spacing: -.12em; }
+  .color-share { height: clamp(20px, 3svh, 36px); margin-top: 8px; }
+  .position-map + .model-note { margin-top: 6px; }
 }
 @media (max-width: 960px) and (max-height: 700px) {
-  .dl-panel-heading:has(+ :is(.rnn-steps, .rnn-memory, .lstm-flow, .attention-table)), .attention-table + .model-note {
+  .dl-panel-heading:has(+ :is(.rnn-steps, .rnn-memory, .lstm-flow, .attention-table)), :is(.attention-table, .position-map) + .model-note {
     position: absolute;
     width: 1px;
     height: 1px;
