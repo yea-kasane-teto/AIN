@@ -32,6 +32,14 @@ export function mountHomeExperiment(root, lessonHref) {
   const finding = root.querySelector('[data-finding]');
   const canvas = root.querySelector('canvas');
   let result;
+  let frame;
+  function scheduleDraw() {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      drawPrediction(canvas, result.updatedWeight);
+    });
+  }
 
   function refresh() {
     const rate = Number(slider.value);
@@ -42,7 +50,7 @@ export function mountHomeExperiment(root, lessonHref) {
     const change = result.loss - result.updatedLoss;
     if (change === 0) finding.textContent = '학습 전후의 손실이 같아요.';
     else finding.textContent = `손실이 ${Math.abs(change).toFixed(2)}만큼 ${change > 0 ? '줄었어요' : '늘었어요'}.`;
-    drawPrediction(canvas, result.updatedWeight);
+    scheduleDraw();
   }
 
   slider.addEventListener('input', refresh);
@@ -52,8 +60,8 @@ export function mountHomeExperiment(root, lessonHref) {
     slider.focus();
   });
   refresh();
-  document.fonts.ready.then(() => drawPrediction(canvas, result.updatedWeight));
-  new ResizeObserver(() => drawPrediction(canvas, result.updatedWeight)).observe(canvas);
+  document.fonts.ready.then(scheduleDraw);
+  new ResizeObserver(scheduleDraw).observe(canvas);
 }
 
 function showChange(container, before, after) {
@@ -66,11 +74,12 @@ function drawPrediction(canvas, updatedWeight) {
   const { width, height } = canvas.getBoundingClientRect();
   if (!width || !height) return;
   const scale = window.devicePixelRatio || 1;
-  canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
+  if (canvas.width !== Math.round(width * scale)) canvas.width = Math.round(width * scale);
+  if (canvas.height !== Math.round(height * scale)) canvas.height = Math.round(height * scale);
   const context = canvas.getContext('2d');
   if (!context) return;
-  context.scale(scale, scale);
+  context.setTransform(scale, 0, 0, scale, 0, 0);
+  context.clearRect(0, 0, width, height);
 
   const left = 36;
   const right = width - 21;

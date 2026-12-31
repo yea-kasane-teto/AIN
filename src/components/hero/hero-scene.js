@@ -45,13 +45,14 @@ export function mountHeroScene(hero) {
   function resize() {
     const width = stage.width = canvas.clientWidth;
     const height = stage.height = canvas.clientHeight;
-    const scale = Math.min(window.devicePixelRatio || 1, 1.5);
+    if (!width || !height) return;
+    // Limit fill cost on large HiDPI displays without changing the CSS layout.
+    const scale = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(3_000_000 / (width * height)));
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     context.setTransform(scale, 0, 0, scale, 0, 0);
     stage.portrait = width < 760 || width < height * .95;
     stage.unit = Math.max(.62, Math.min(1.25, stage.portrait ? width / 560 : Math.min(width / 1440, height / 760)));
-    if (!width || !height) return;
     scene.resize();
     draw();
   }
@@ -119,7 +120,11 @@ export function mountHeroScene(hero) {
   toggle.hidden = false;
   toggle.addEventListener('click', () => { paused = !paused; sync(); });
   document.addEventListener('visibilitychange', sync);
-  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); }).observe(hero);
+  // Stop painting once the title leaves the viewport during a panel transition.
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    sync();
+  }).observe(hero.querySelector('.home-copy'));
   new ResizeObserver(resize).observe(canvas);
   document.fonts?.ready.then(draw);
   sync();

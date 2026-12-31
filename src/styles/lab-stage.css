@@ -1,6 +1,6 @@
 /* Use the window for experiments and keep standalone reading sections centered. */
 @media (min-width: 961px) {
-  body[data-page="lesson"]:has(.lab-sequence) {
+  body[data-page="lesson"] {
     --site-max: 100%;
     --gutter: 3vw;
   }
