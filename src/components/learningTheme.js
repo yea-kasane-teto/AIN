@@ -63,6 +63,23 @@ const diagrams = {
   models: featureMap(),
 };
 
+export function conceptDiagram() {
+  return `<svg viewBox="0 0 200 120" role="img" aria-label="인공지능의 한 분야인 머신러닝과 그 안에 속하는 딥러닝">
+    <g transform="translate(-30 0)">${diagrams.base}</g>
+    <g text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">
+      <text x="60" y="26">AI</text>
+      <text x="60" y="57">ML</text>
+      <text x="60" y="95" fill="var(--light)">DL</text>
+    </g>
+    <path d="M79 22H136 M79 53H136 M79 91H136" stroke="var(--field)" stroke-width=".6"/>
+    <g font-size="11" font-weight="600" fill="var(--ink)">
+      <text x="142" y="26">인공지능</text>
+      <text x="142" y="57">머신러닝</text>
+      <text x="142" y="95">딥러닝</text>
+    </g>
+  </svg>`;
+}
+
 export function areaIcon(area) {
   if (diagrams[area.id]) {
     return `<svg class="subject-diagram" viewBox="0 0 180 120" aria-hidden="true" focusable="false">${diagrams[area.id]}</svg>`;
