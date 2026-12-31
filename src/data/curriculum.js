@@ -8,7 +8,7 @@ export const areas = [
   { id: 'math', title: '필수 수학', file: 'math.html', description: '벡터, 행렬, 텐서, 미분, 확률로 모델의 계산을 읽어요.', prerequisite: '사칙연산과 좌표의 기본을 알면 도움이 돼요.', outcome: '데이터의 모양을 해석하고 내적, 변화율, 확률을 모델에 연결할 수 있어요.' },
   { id: 'ml', title: '머신러닝', file: 'machine-learning.html', description: '데이터로 선형회귀 모델을 만들고 학습 과정과 예측을 관찰해요.', prerequisite: '일차식과 기울기를 알면 도움이 돼요.', outcome: '예측 직선을 학습하고 새로운 데이터에서 예측이 어긋나는 이유를 설명할 수 있어요.' },
   { id: 'dl', title: '딥러닝', file: 'deep-learning.html', description: '신경망의 구성부터 순전파, 역전파, 최적화, 일반화까지 이어요.', prerequisite: '벡터·미분과 예측·손실 개념을 먼저 읽어 보세요.', outcome: '신경망의 학습 한 번을 설명하고 안정화와 일반화의 차이를 구분할 수 있어요.' },
-  { id: 'models', title: '대표 모델', file: 'models.html', description: '문제에 따라 달라지는 신경망 구조를 다뤄요.', prerequisite: '벡터의 내적과 신경망의 층, 활성화 함수를 먼저 읽어 보세요.', outcome: 'CNN이 이미지의 특징을 찾는 과정, RNN·LSTM이 순서 있는 데이터를 기억하는 과정, 어텐션이 필요한 단어를 고르는 과정을 설명할 수 있어요.' },
+  { id: 'models', title: '대표 모델', file: 'models.html', description: '문제에 따라 달라지는 신경망 구조를 다뤄요.', prerequisite: '벡터의 내적과 신경망의 층, 활성화 함수를 먼저 읽어 보세요.', outcome: 'CNN이 이미지의 특징을 찾는 과정, RNN·LSTM이 순서 있는 데이터를 기억하는 과정, 어텐션과 Transformer가 필요한 단어를 참고하는 과정을 설명할 수 있어요.' },
   { id: 'advanced', title: '심화 학습', description: '모델 평가와 학습 방법을 더 깊이 살펴봐요.' },
 ];
 
@@ -139,6 +139,15 @@ export const lessons = [
     topics: [
       topic('attention-weights', '필요한 단어에 더 큰 가중치를 줘요', 'Query와 Key를 비교한 점수를 Softmax로 가중치로 바꾸고 Value를 섞어요.', '어텐션 attention 주의 메커니즘 Query Key Value 쿼리 키 밸류 Q K V 소프트맥스 softmax 내적 스케일드 닷 프로덕트 scaled dot-product'),
       topic('self-attention', '멀리 있는 단어도 한 번에 참고해요', '중요한 단어의 위치를 옮기며 어텐션 가중치와 RNN에 남은 영향을 비교해요.', '셀프 어텐션 self-attention 자기 주의 장기 의존성 병렬 계산 위치 정보 거리 Transformer 트랜스포머'),
+    ],
+  },
+  {
+    id: 'models-05', areaId: 'models', title: 'Transformer로 문장을 한꺼번에 읽기', minutes: 18,
+    goal: '위치 벡터가 필요한 이유를 계산으로 확인하고, 블록의 구조와 뒤의 단어를 가리는 마스크의 역할을 설명해요.',
+    prerequisite: '어텐션의 가중치 계산과 잔차 연결을 먼저 읽으면 좋아요.',
+    topics: [
+      topic('position-info', '위치 정보를 더해 순서를 구별해요', '위치 벡터를 더하거나 빼며 바로 앞의 단어를 찾을 수 있는지 비교해요.', 'Transformer 트랜스포머 위치 벡터 위치 인코딩 positional encoding 위치 임베딩 순서 사인 코사인 셀프 어텐션'),
+      topic('causal-mask', '블록을 쌓고, 예측할 때는 뒤를 가려요', '아직 읽지 않은 단어를 가리기 전후의 가중치를 비교하고 블록의 구조를 살펴봐요.', 'Transformer 트랜스포머 마스크 mask 멀티헤드 어텐션 multi-head 피드포워드 FFN 잔차 연결 층 정규화 디코더 인코더 GPT BERT 다음 단어 예측'),
     ],
   },
 ];
