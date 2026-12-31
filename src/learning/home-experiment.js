@@ -5,7 +5,7 @@ const example = { x: 2, target: 6, weight: 1 };
 export function mountHomeExperiment(root, lessonHref) {
   root.innerHTML = `
     <header class="mini-lab-heading">
-      <div><h2 id="home-lab-title">학습률을 바꿔 보세요</h2></div>
+      <h2 id="home-lab-title">AI 개념을 직접 조작해 보세요</h2>
       <button class="lab-reset" type="button">초기화</button>
     </header>
     <figure class="mini-plot">
@@ -13,9 +13,8 @@ export function mountHomeExperiment(root, lessonHref) {
       <figcaption><span class="legend-before">학습 전</span><span class="legend-after">학습 후</span><span class="legend-target">정답 (${example.x}, ${example.target})</span></figcaption>
     </figure>
     <div class="mini-controls">
-      <span id="home-rate-help">학습률은 한 번에 가중치를 얼마나 크게 바꿀지 정해요.</span>
       <div class="mini-rate"><label for="home-rate">학습률</label><output for="home-rate"></output></div>
-      <input id="home-rate" type="range" min="0.01" max="0.40" step="0.01" value="0.05" aria-describedby="home-rate-help">
+      <input id="home-rate" type="range" min="0.01" max="0.40" step="0.01" value="0.05">
       <dl class="mini-readouts" aria-live="polite" aria-atomic="true">
         <div><dt>예측값</dt><dd data-prediction></dd></div>
         <div><dt>손실</dt><dd data-loss></dd></div>
