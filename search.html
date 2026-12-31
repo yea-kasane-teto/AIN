@@ -5,11 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="AIN의 공개 차시와 소주제 검색">
   <title>전체 학습 검색 | AIN</title>
-  <link rel="icon" type="image/png" href="./assets/ain-logo.png">
-  <link rel="stylesheet" href="./src/styles/site.css?v=experiment-notebook">
+  <link rel="icon" type="image/png" href="./assets/ain-logo-192.png">
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/ain-text.woff2" crossorigin>
+  <link rel="stylesheet" href="./src/styles/site.css?v=quick-start">
 </head>
 <body data-page="search">
-  <header class="site-header" data-site-header><a href="./">AIN 홈</a></header>
+  <header class="site-header" data-site-header>
+    <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
+    <div class="top-inner">
+      <a class="ain-brand" href="./" aria-label="AIN 홈">
+        <img src="./assets/ain-logo-192.png" alt="AIN" width="64" height="36">
+      </a>
+      <nav class="global-links" aria-label="전체 메뉴">
+        <a href="./roadmap.html">학습 로드맵</a>
+        <a href="./search.html" aria-current="page"><span class="search-icon" aria-hidden="true"></span>검색</a>
+      </nav>
+    </div>
+  </header>
   <main class="site-width" id="main-content" tabindex="-1">
     <header class="page-heading">
       <h1>개념 검색</h1>
