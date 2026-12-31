@@ -24,4 +24,6 @@ export const prerequisites = {
   'models-04/self-attention': [['models-02', 'long-dependency', 'RNN의 장기 의존성'], ['models-03', 'long-memory', 'LSTM의 기억 유지']],
   'models-05/position-info': [['models-04', 'attention-weights', 'Query와 Key로 구한 가중치'], ['models-04', 'self-attention', '셀프 어텐션과 순서']],
   'models-05/causal-mask': [['dl-04', 'stability', '잔차 연결과 정규화'], ['models-04', 'attention-weights', 'Softmax로 만든 가중치']],
+  'advanced-04/anomaly-score': [['math-03', 'probability', '평균과 분산']],
+  'advanced-04/alert-threshold': [['dl-05', 'generalization', '검증 데이터와 테스트 데이터']],
 };

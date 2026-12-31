@@ -65,6 +65,7 @@ const labels = {
   gates: '게이트', 'long-memory': '기억 유지',
   'attention-weights': '가중치', 'self-attention': '셀프 어텐션',
   'position-info': '위치 정보', 'causal-mask': '마스크',
+  'anomaly-score': '이상 점수', 'alert-threshold': '경보 기준',
 };
 
 function mountSequence(steps, intro) {

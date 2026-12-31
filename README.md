@@ -40,7 +40,7 @@
 
 ## 학습 로드맵
 
-현재 **5개 영역, 16개 차시**가 공개되어 있습니다. 처음이라면 AI 기초부터 시작하세요. 관심 있는 영역을 선택하면 차시 목록이 열리고, 실험을 선택하면 해당 실습으로 바로 이동합니다.
+현재 **6개 영역, 17개 차시**가 공개되어 있습니다. 처음이라면 AI 기초부터 시작하세요. 관심 있는 영역을 선택하면 차시 목록이 열리고, 실험을 선택하면 해당 실습으로 바로 이동합니다.
 
 | 영역 | 차시 | 주요 개념 | 직접 해 보는 실험 |
 | --- | ---: | --- | --- |
@@ -49,8 +49,9 @@
 | [머신러닝](https://yea-kasane-teto.github.io/AIN/roadmap.html#area-ml) | 2 | 선형회귀, 평균제곱오차, 경사하강법 | [공부 시간과 점수로 예측 직선 만들기](https://yea-kasane-teto.github.io/AIN/machine-learning.html?lesson=ml-02#patterns) |
 | [딥러닝](https://yea-kasane-teto.github.io/AIN/roadmap.html#area-dl) | 5 | 신경망, 순전파와 역전파, 최적화, 일반화 | [역전파와 가중치 갱신 살펴보기](https://yea-kasane-teto.github.io/AIN/deep-learning.html?lesson=dl-03#backprop) |
 | [대표 모델](https://yea-kasane-teto.github.io/AIN/roadmap.html#area-models) | 5 | CNN의 합성곱과 풀링, RNN의 은닉 상태와 장기 의존성, LSTM의 게이트, 어텐션의 가중치, Transformer의 위치 정보와 마스크 | [필터를 바꾸며 특징 맵 비교하기](https://yea-kasane-teto.github.io/AIN/models.html?lesson=models-01#convolution) |
+| [심화 학습](https://yea-kasane-teto.github.io/AIN/roadmap.html#area-advanced) | 1 | 이상탐지의 이상 점수, 재현율과 정밀도, 경보의 기준 | [경보의 기준을 옮기며 놓친 이상 비교하기](https://yea-kasane-teto.github.io/AIN/advanced.html?lesson=advanced-04#alert-threshold) |
 
-차시별 예상 시간은 약 9~19분입니다. **심화 학습**은 준비 중입니다.
+차시별 예상 시간은 약 9~19분입니다. **심화 학습**은 이상탐지부터 차례로 공개하고 있습니다.
 
 ## 학습 기능
 
@@ -91,6 +92,14 @@ node scripts/verify-rnn.cjs
 node scripts/verify-lstm.cjs
 node scripts/verify-attention.cjs
 node scripts/verify-transformer.cjs
+```
+
+### 심화 학습 검증
+
+이상탐지의 이상 점수와 경보 기준 계산, 본문과 과제의 숫자, 차시 등록 정보와 본문 섹션 ID의 일치를 확인합니다.
+
+```sh
+node scripts/verify-anomaly.cjs
 ```
 
 ### 홈 배경 검증
