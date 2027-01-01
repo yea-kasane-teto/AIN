@@ -171,19 +171,8 @@ body[data-page=home] main :is(.intro-controls, .intro-slides, .home-progress, .h
 
 /* Home lesson previews */
 .intro-banner {
-  overflow: clip;
   padding-top: clamp(12px, 2vw, 32px);
-  background: #edf5ff;
-}
-.intro-banner:has(.home-visuals:not([inert])) {
-  background: #e6f6f1;
-  --accent: #096861;
-  --accent-hover: #054843;
-}
-.intro-banner:has(.home-search:not([inert])) {
-  background: #f1efff;
-  --accent: #5944ad;
-  --accent-hover: #3e3083;
+  background: #fff;
 }
 .intro-controls, .intro-choices, .intro-arrows { display: flex; align-items: center; }
 .intro-controls { justify-content: space-between; border-bottom: 1px solid #21223526; }
@@ -212,15 +201,30 @@ body[data-page=home] main :is(.intro-controls, .intro-slides, .home-progress, .h
 }
 .intro-arrows [data-prev]::before { transform: rotate(135deg); }
 /* Overlay all three slides so the controls and content below never jump. */
-.intro-slides { display: grid; grid-template-columns: minmax(0, 1fr); }
+.intro-slides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: clip;
+  overflow-clip-margin: 8px;
+}
 .intro-slides > section { grid-area: 1 / 1; min-width: 0; }
 .intro-slides > [inert] { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-  .intro-banner { transition: background-color .32s; }
-  .intro-slides > section:not([inert]) { animation: intro-slide-in .32s ease-out; }
+  .intro-banner[data-direction=next] { --slide-from: 106%; }
+  .intro-banner[data-direction=prev] { --slide-from: -106%; }
+  .intro-banner[data-direction] .intro-slides > section {
+    animation-duration: .42s;
+    animation-timing-function: cubic-bezier(.22, .68, .28, 1);
+  }
+  .intro-banner[data-direction] .intro-slides > :not([inert]) { animation-name: intro-slide-in; }
+  .intro-slides > [data-leaving] { animation-name: intro-slide-out; }
 }
 @keyframes intro-slide-in {
-  from { opacity: 0; transform: translateX(var(--slide-from, 0px)); }
+  from { transform: translateX(var(--slide-from)); }
+}
+@keyframes intro-slide-out {
+  from { visibility: visible; }
+  to { visibility: visible; transform: translateX(calc(-1 * var(--slide-from))); }
 }
 .mini-lab, .home-feature {
   display: grid;
@@ -279,7 +283,7 @@ body[data-page=home] main :is(.intro-controls, .intro-slides, .home-progress, .h
 .home-visuals svg { width: 100%; max-width: 460px; justify-self: center; }
 .home-visuals .text-link { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; margin-top: 16px; }
 .home-search form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.home-search .study-search input { background: var(--surface); }
+.home-search .study-search input { background: var(--panel); }
 .home-search-examples { grid-column: 1 / -1; display: flex; flex-wrap: wrap; column-gap: 20px; }
 .home-search-examples a { display: inline-flex; align-items: center; min-height: 44px; font-size: .94rem; }
 .home-progress {

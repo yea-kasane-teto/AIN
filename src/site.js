@@ -17,12 +17,13 @@ function setupIntroBanner(banner) {
   function show(next) {
     const target = (next + slides.length) % slides.length;
     if (target === index) return;
-    banner.style.setProperty('--slide-from', next > index ? '32px' : '-32px');
-    index = target;
+    banner.dataset.direction = next > index ? 'next' : 'prev';
     slides.forEach((slide, i) => {
-      slide.inert = i !== index;
-      choices[i].setAttribute('aria-pressed', String(i === index));
+      slide.toggleAttribute('data-leaving', i === index);
+      slide.inert = i !== target;
+      choices[i].setAttribute('aria-pressed', String(i === target));
     });
+    index = target;
     current.textContent = String(index + 1).padStart(2, '0');
     banner.querySelector('[role=status]').textContent = `${index + 1} / ${slides.length} · ${choices[index].textContent}`;
   }
