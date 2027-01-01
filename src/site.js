@@ -11,7 +11,6 @@ function setupIntroBanner(banner) {
   const controls = banner.querySelector('.intro-controls');
   const choices = [...controls.querySelectorAll('[aria-controls]')];
   const slides = choices.map(button => document.getElementById(button.getAttribute('aria-controls')));
-  const current = controls.querySelector('[data-current]');
   let index = 0;
 
   function show(next) {
@@ -24,8 +23,7 @@ function setupIntroBanner(banner) {
       choices[i].setAttribute('aria-pressed', String(i === target));
     });
     index = target;
-    current.textContent = String(index + 1).padStart(2, '0');
-    banner.querySelector('[role=status]').textContent = `${index + 1} / ${slides.length} · ${choices[index].textContent}`;
+    controls.querySelector('[role=status]').textContent = `${index + 1} / ${slides.length} · ${choices[index].getAttribute('aria-label')}`;
   }
 
   choices.forEach((button, i) => button.addEventListener('click', () => show(i)));
@@ -85,16 +83,13 @@ async function mountHome() {
         </section>
       </div>
       <div class="intro-controls">
+        <button type="button" data-prev aria-label="이전 소개"></button>
         <div class="intro-choices" role="group" aria-label="소개 선택">
-          <button type="button" aria-controls="intro-lab" aria-pressed="true">직접 실험</button>
-          <button type="button" aria-controls="intro-visuals" aria-pressed="false">개념 그림</button>
-          <button type="button" aria-controls="intro-search" aria-pressed="false">개념 검색</button>
+          <button type="button" aria-controls="intro-lab" aria-label="직접 실험" aria-pressed="true"></button>
+          <button type="button" aria-controls="intro-visuals" aria-label="개념 그림" aria-pressed="false"></button>
+          <button type="button" aria-controls="intro-search" aria-label="개념 검색" aria-pressed="false"></button>
         </div>
-        <div class="intro-arrows">
-          <button type="button" data-prev aria-label="이전 소개"></button>
-          <span aria-hidden="true"><strong data-current>01</strong> / 03</span>
-          <button type="button" data-next aria-label="다음 소개"></button>
-        </div>
+        <button type="button" data-next aria-label="다음 소개"></button>
         <span class="visually-hidden" role="status"></span>
       </div>
     </section>
