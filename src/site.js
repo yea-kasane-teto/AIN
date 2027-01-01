@@ -5,76 +5,7 @@ import { progressText, watchStorageNotice } from './learning/progress-view.js';
 import { mountSearch, searchExamples } from './learning/search.js';
 
 const page = document.body.dataset.page;
-const header = document.querySelector('[data-site-header]');
 const main = document.querySelector('#main-content');
-
-function setupHomeScroll() {
-  // Give each full-screen introduction a short stretch of scroll before it leaves.
-  for (const section of main.querySelectorAll(':scope > section')) {
-    const step = document.createElement('div');
-    step.className = 'home-step';
-    section.before(step);
-    step.append(section);
-  }
-  const panels = [...main.children];
-  let destination = -1;
-  let lastWheel = -Infinity;
-  let direction = 0;
-  let distance = 0;
-  let peak = 0;
-  let tail = Infinity;
-  let advanced = false;
-
-  // A second swipe can start while the first panel is still sliding into place.
-  document.addEventListener('scrollend', () => { destination = -1; });
-
-  window.addEventListener('wheel', (event) => {
-    if (!event.cancelable || event.ctrlKey || event.shiftKey || event.defaultPrevented ||
-        Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-
-    const step = Math.sign(event.deltaY);
-    const unit = event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? innerHeight :
-      event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
-    const amount = Math.abs(event.deltaY) * unit;
-    // Treat a new acceleration after the momentum tail as a fresh gesture.
-    if (event.timeStamp - lastWheel > 100 || direction !== step || amount >= tail * 2 + 2) {
-      distance = 0;
-      peak = 0;
-      tail = Infinity;
-      advanced = false;
-    }
-    lastWheel = event.timeStamp;
-    direction = step;
-    peak = Math.max(peak, amount);
-    if (advanced && amount < peak / 3) tail = Math.min(tail, amount);
-    if (advanced) {
-      event.preventDefault();
-      return;
-    }
-
-    const down = step > 0;
-    const top = header.offsetHeight;
-    const current = destination >= 0 ? destination : panels.findIndex((panel, index) => {
-      const rect = panel.getBoundingClientRect();
-      if (index === panels.length - 1) return !down && Math.abs(rect.top - top) < 2;
-      // Scroll through the sticky stretch and any extra content first.
-      // Catch a large wheel delta before it can skip across multiple panels.
-      if (rect.top > top + 1 || rect.bottom < innerHeight - 1) return false;
-      const remaining = down ? rect.bottom - innerHeight : top - rect.top;
-      return remaining < 2 || amount > remaining + 32;
-    });
-    if (current < 0) return;
-    const next = panels[current + step];
-    if (!next) return;
-
-    event.preventDefault();
-    distance += amount;
-    if (distance < 5) return;
-    advanced = true;
-    destination = current + step;
-    next.scrollIntoView({ block: down ? 'start' : 'end' });
-  }, { passive: false });
-}
 
 async function mountHome() {
   const [{ teamSection }, { mountHomeExperiment }] = await Promise.all([
@@ -132,7 +63,6 @@ async function mountHome() {
       ${teamSection()}
     </div>`);
 
-  setupHomeScroll();
   mountHomeExperiment(main.querySelector('[data-home-experiment]'), lessonLink(firstLesson, 'experiment'));
   const action = main.querySelector('[data-home-action]');
   const lastLocation = main.querySelector('[data-home-location]');

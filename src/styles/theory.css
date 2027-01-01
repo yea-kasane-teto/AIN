@@ -148,28 +148,7 @@ body[data-page=home] main:has(.home-hero) {
 @media (max-width: 600px) {
   .jump-lab { right: calc(var(--gutter) + 44px); }
 }
-html:has(.home-step) {
-  scroll-snap-type: y mandatory;
-  scroll-padding-top: var(--header-height);
-}
-body[data-page=home] :is(main, main [id]) { scroll-margin-top: 0; }
-.home-step, .home-details {
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .home-step > section {
-    position: sticky;
-    top: var(--header-height);
-  }
-  .home-step::after {
-    content: "";
-    display: block;
-    height: clamp(120px, 22svh, 260px);
-  }
-}
-/* The taller details section scrolls freely down to the footer. */
-body[data-page=home] .ain-footer { scroll-snap-align: end; }
+body[data-page=home] :is(main, main [id]) { scroll-margin-top: var(--header-height); }
 @media (prefers-reduced-motion: no-preference) {
   html:has(body[data-page=home]) { scroll-behavior: smooth; }
 }
