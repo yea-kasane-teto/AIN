@@ -9,21 +9,62 @@ const main = document.querySelector('#main-content');
 
 function setupIntroBanner(banner) {
   const controls = banner.querySelector('.intro-controls');
+  const track = banner.querySelector('.intro-slides');
   const choices = [...controls.querySelectorAll('[aria-controls]')];
   const slides = choices.map(button => document.getElementById(button.getAttribute('aria-controls')));
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0;
+  let drag;
+  let inView = false;
+  let pointerInside = false;
+  let advanceTimer;
 
-  function show(next) {
+  // Give each introduction a full reading interval after any interaction.
+  function scheduleAdvance() {
+    clearTimeout(advanceTimer);
+    if (!inView || document.hidden || reducedMotion.matches || pointerInside || drag) return;
+    if (track.matches(':focus-within') || controls.querySelector(':focus-visible')) return;
+    advanceTimer = setTimeout(() => show(index + 1, true), 6000);
+  }
+
+  new IntersectionObserver(([entry]) => {
+    inView = entry.intersectionRatio >= .25;
+    scheduleAdvance();
+  }, { threshold: .25 }).observe(track);
+  document.addEventListener('visibilitychange', scheduleAdvance);
+  reducedMotion.addEventListener('change', scheduleAdvance);
+  banner.addEventListener('focusin', scheduleAdvance);
+  banner.addEventListener('focusout', scheduleAdvance);
+  banner.addEventListener('pointerenter', () => {
+    pointerInside = true;
+    scheduleAdvance();
+  });
+  banner.addEventListener('pointerleave', () => {
+    pointerInside = false;
+    scheduleAdvance();
+  });
+
+  // Keep the previous and next introductions just outside the visible slide.
+  function positionSlides() {
+    slides.forEach((slide, i) => {
+      slide.dataset.side = i === index ? 'current' : i === (index + 1) % slides.length ? 'next' : 'prev';
+    });
+  }
+  positionSlides();
+
+  function show(next, automatic = false) {
     const target = (next + slides.length) % slides.length;
     if (target === index) return;
-    banner.dataset.direction = next > index ? 'next' : 'prev';
     slides.forEach((slide, i) => {
       slide.toggleAttribute('data-leaving', i === index);
       slide.inert = i !== target;
       choices[i].setAttribute('aria-pressed', String(i === target));
     });
     index = target;
-    controls.querySelector('[role=status]').textContent = `${index + 1} / ${slides.length} · ${choices[index].getAttribute('aria-label')}`;
+    positionSlides();
+    controls.querySelector('[role=status]').textContent = automatic ? ''
+      : `${index + 1} / ${slides.length} · ${choices[index].getAttribute('aria-label')}`;
+    scheduleAdvance();
   }
 
   choices.forEach((button, i) => button.addEventListener('click', () => show(i)));
@@ -36,20 +77,61 @@ function setupIntroBanner(banner) {
     if (choices.includes(event.target)) choices[index].focus({ preventScroll: true });
   });
 
-  // Only read horizontal swipes. Leave page scrolling, zoom and form controls to the browser.
-  let start;
-  banner.addEventListener('touchstart', event => {
-    start = event.touches.length === 1 && !event.target.closest('input, button, a, label')
-      ? event.touches[0] : null;
-  }, { passive: true });
-  banner.addEventListener('touchend', event => {
-    if (!start) return;
-    const end = event.changedTouches[0];
-    const dx = end.clientX - start.clientX;
-    const dy = end.clientY - start.clientY;
-    start = null;
-    if (Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5)) show(index + (dx < 0 ? 1 : -1));
-  }, { passive: true });
+  const isControl = target => target.closest('input, button, a, label');
+  banner.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || isControl(event.target)) return;
+    const width = (track.clientWidth + slides[index].offsetWidth) / 2;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, width, dx: 0 };
+    banner.setPointerCapture(event.pointerId);
+  });
+  banner.addEventListener('pointermove', event => {
+    if (event.pointerId !== drag?.id) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!track.hasAttribute('data-dragging')) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.3) {
+        drag = null;
+        return;
+      }
+      track.setAttribute('data-dragging', '');
+    }
+    drag.dx = Math.max(-drag.width, Math.min(dx, drag.width));
+    track.style.setProperty('--drag-x', `${drag.dx}px`);
+  });
+
+  function finishDrag(event) {
+    if (event.pointerId !== drag?.id) return;
+    const { dx, width } = drag;
+    drag = null;
+    if (!track.hasAttribute('data-dragging')) return;
+    track.removeAttribute('data-dragging');
+    track.style.removeProperty('--drag-x');
+    if (event.type === 'pointerup' && Math.abs(dx) >= Math.min(72, width * .12)) {
+      show(index + (dx < 0 ? 1 : -1));
+    } else {
+      // Return the exposed neighbor to its resting position on a short drag.
+      const side = dx < 0 ? 'next' : 'prev';
+      slides.forEach(slide => slide.toggleAttribute('data-leaving', slide.dataset.side === side));
+    }
+  }
+  banner.addEventListener('pointerup', finishDrag);
+  banner.addEventListener('pointercancel', finishDrag);
+  banner.addEventListener('lostpointercapture', finishDrag);
+
+  // A trackpad swipe emits a burst of wheel events, including momentum.
+  let distance = 0;
+  let lastWheel = -Infinity;
+  banner.addEventListener('wheel', event => {
+    if (drag || event.ctrlKey || isControl(event.target) || Math.abs(event.deltaX) <= Math.abs(event.deltaY) * 1.3) return;
+    event.preventDefault();
+    if (event.timeStamp - lastWheel > 180) distance = 0;
+    lastWheel = event.timeStamp;
+    if (Math.abs(distance) >= 48) return;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? track.clientWidth : 1;
+    distance += event.deltaX * unit;
+    if (Math.abs(distance) >= 48) show(index + Math.sign(distance));
+  }, { passive: false });
 }
 
 async function mountHome() {

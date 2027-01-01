@@ -152,7 +152,7 @@ body[data-page=home] :is(main, main [id]) { scroll-margin-top: var(--header-heig
 @media (prefers-reduced-motion: no-preference) {
   html:has(body[data-page=home]) { scroll-behavior: smooth; }
 }
-body[data-page=home] main :is(.intro-controls, .intro-slides, .home-progress, .home-areas) {
+body[data-page=home] main :is(.intro-controls, .intro-slides > section, .home-progress, .home-areas) {
   width: min(calc(100% - 2 * var(--gutter)), var(--content));
   margin-inline: auto;
 }
@@ -173,13 +173,14 @@ body[data-page=home] main :is(.intro-controls, .intro-slides, .home-progress, .h
 .intro-banner {
   padding-top: clamp(44px, 7vw, 112px);
   background: #fff;
+  touch-action: pan-y pinch-zoom;
 }
 .intro-controls, .intro-choices { display: flex; align-items: center; }
 .intro-controls {
   position: relative;
   justify-content: center;
   /* Reserve 88px on each side of the two 44px arrows for the dots and clearance. */
-  gap: clamp(0px, 100% - 264px, 108px);
+  gap: clamp(0px, 100% - 264px, 28px);
 }
 .intro-choices { position: absolute; inset-inline-start: 0; }
 .intro-controls button {
@@ -211,31 +212,31 @@ body[data-page=home] main :is(.intro-controls, .intro-slides, .home-progress, .h
   transform: rotate(-45deg);
 }
 .intro-controls [data-prev]::before { transform: rotate(135deg); }
-/* Overlay all three slides so the controls and content below never jump. */
+/* Clip at the page edges while keeping each slide aligned with the controls. */
 .intro-slides {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
   overflow: clip;
-  overflow-clip-margin: 8px;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
 }
+.intro-slides[data-dragging] { cursor: grabbing; }
+.intro-slides input[type=search] { -webkit-user-select: text; user-select: text; }
 .intro-slides > section { grid-area: 1 / 1; min-width: 0; }
 .intro-slides > [inert] { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-  .intro-banner[data-direction=next] { --slide-from: 106%; }
-  .intro-banner[data-direction=prev] { --slide-from: -106%; }
-  .intro-banner[data-direction] .intro-slides > section {
-    animation-duration: .42s;
-    animation-timing-function: cubic-bezier(.22, .68, .28, 1);
+  /* Half the track plus half the slide puts the neighbor flush with the edge. */
+  .intro-slides > [data-side=next] { --slide-x: calc(50cqw + 50%); }
+  .intro-slides > [data-side=prev] { --slide-x: calc(-50cqw - 50%); }
+  .intro-slides > section {
+    transform: translateX(calc(var(--slide-x, 0%) + var(--drag-x, 0px)));
   }
-  .intro-banner[data-direction] .intro-slides > :not([inert]) { animation-name: intro-slide-in; }
-  .intro-slides > [data-leaving] { animation-name: intro-slide-out; }
-}
-@keyframes intro-slide-in {
-  from { transform: translateX(var(--slide-from)); }
-}
-@keyframes intro-slide-out {
-  from { visibility: visible; }
-  to { visibility: visible; transform: translateX(calc(-1 * var(--slide-from))); }
+  .intro-slides[data-dragging] > [inert] { visibility: visible; }
+  .intro-slides:not([data-dragging]) > :is([data-leaving], :not([inert])) {
+    transition: transform .42s cubic-bezier(.22, .68, .28, 1), visibility .42s;
+  }
 }
 .mini-lab, .home-feature {
   display: grid;
