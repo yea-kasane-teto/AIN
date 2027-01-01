@@ -173,6 +173,7 @@ body[data-page=home] main :is(.intro-controls, .intro-slides, .home-progress, .h
 .intro-banner {
   padding-top: clamp(44px, 7vw, 112px);
   background: #fff;
+  touch-action: pan-y pinch-zoom;
 }
 .intro-controls, .intro-choices { display: flex; align-items: center; }
 .intro-controls {
@@ -217,25 +218,24 @@ body[data-page=home] main :is(.intro-controls, .intro-slides, .home-progress, .h
   grid-template-columns: minmax(0, 1fr);
   overflow: clip;
   overflow-clip-margin: 8px;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
 }
+.intro-slides[data-dragging] { cursor: grabbing; }
+.intro-slides input[type=search] { -webkit-user-select: text; user-select: text; }
 .intro-slides > section { grid-area: 1 / 1; min-width: 0; }
 .intro-slides > [inert] { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-  .intro-banner[data-direction=next] { --slide-from: 106%; }
-  .intro-banner[data-direction=prev] { --slide-from: -106%; }
-  .intro-banner[data-direction] .intro-slides > section {
-    animation-duration: .42s;
-    animation-timing-function: cubic-bezier(.22, .68, .28, 1);
+  .intro-slides > [data-side=next] { --slide-x: 106%; }
+  .intro-slides > [data-side=prev] { --slide-x: -106%; }
+  .intro-slides > section {
+    transform: translateX(calc(var(--slide-x, 0%) + var(--drag-x, 0px)));
   }
-  .intro-banner[data-direction] .intro-slides > :not([inert]) { animation-name: intro-slide-in; }
-  .intro-slides > [data-leaving] { animation-name: intro-slide-out; }
-}
-@keyframes intro-slide-in {
-  from { transform: translateX(var(--slide-from)); }
-}
-@keyframes intro-slide-out {
-  from { visibility: visible; }
-  to { visibility: visible; transform: translateX(calc(-1 * var(--slide-from))); }
+  .intro-slides[data-dragging] > [inert] { visibility: visible; }
+  .intro-slides:not([data-dragging]) > :is([data-leaving], :not([inert])) {
+    transition: transform .42s cubic-bezier(.22, .68, .28, 1), visibility .42s;
+  }
 }
 .mini-lab, .home-feature {
   display: grid;
