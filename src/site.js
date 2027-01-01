@@ -49,7 +49,8 @@ function setupIntroBanner(banner) {
   const isControl = target => target.closest('input, button, a, label');
   banner.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0 || isControl(event.target)) return;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, width: track.clientWidth, dx: 0 };
+    const width = (track.clientWidth + slides[index].offsetWidth) / 2;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, width, dx: 0 };
     banner.setPointerCapture(event.pointerId);
   });
   banner.addEventListener('pointermove', event => {
