@@ -12,8 +12,37 @@ function setupIntroBanner(banner) {
   const track = banner.querySelector('.intro-slides');
   const choices = [...controls.querySelectorAll('[aria-controls]')];
   const slides = choices.map(button => document.getElementById(button.getAttribute('aria-controls')));
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0;
   let drag;
+  let inView = false;
+  let pointerInside = false;
+  let advanceTimer;
+
+  // Give each introduction a full reading interval after any interaction.
+  function scheduleAdvance() {
+    clearTimeout(advanceTimer);
+    if (!inView || document.hidden || reducedMotion.matches || pointerInside || drag) return;
+    if (track.matches(':focus-within') || controls.querySelector(':focus-visible')) return;
+    advanceTimer = setTimeout(() => show(index + 1, true), 6000);
+  }
+
+  new IntersectionObserver(([entry]) => {
+    inView = entry.intersectionRatio >= .25;
+    scheduleAdvance();
+  }, { threshold: .25 }).observe(track);
+  document.addEventListener('visibilitychange', scheduleAdvance);
+  reducedMotion.addEventListener('change', scheduleAdvance);
+  banner.addEventListener('focusin', scheduleAdvance);
+  banner.addEventListener('focusout', scheduleAdvance);
+  banner.addEventListener('pointerenter', () => {
+    pointerInside = true;
+    scheduleAdvance();
+  });
+  banner.addEventListener('pointerleave', () => {
+    pointerInside = false;
+    scheduleAdvance();
+  });
 
   // Keep the previous and next introductions just outside the visible slide.
   function positionSlides() {
@@ -23,7 +52,7 @@ function setupIntroBanner(banner) {
   }
   positionSlides();
 
-  function show(next) {
+  function show(next, automatic = false) {
     const target = (next + slides.length) % slides.length;
     if (target === index) return;
     slides.forEach((slide, i) => {
@@ -33,7 +62,9 @@ function setupIntroBanner(banner) {
     });
     index = target;
     positionSlides();
-    controls.querySelector('[role=status]').textContent = `${index + 1} / ${slides.length} · ${choices[index].getAttribute('aria-label')}`;
+    controls.querySelector('[role=status]').textContent = automatic ? ''
+      : `${index + 1} / ${slides.length} · ${choices[index].getAttribute('aria-label')}`;
+    scheduleAdvance();
   }
 
   choices.forEach((button, i) => button.addEventListener('click', () => show(i)));
