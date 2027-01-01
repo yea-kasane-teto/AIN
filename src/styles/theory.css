@@ -175,7 +175,13 @@ body[data-page=home] main :is(.intro-controls, .intro-slides, .home-progress, .h
   background: #fff;
 }
 .intro-controls, .intro-choices { display: flex; align-items: center; }
-.intro-controls { justify-content: center; gap: 12px; }
+.intro-controls {
+  position: relative;
+  justify-content: center;
+  /* Reserve 88px on each side of the two 44px arrows for the dots and clearance. */
+  gap: clamp(0px, 100% - 264px, 108px);
+}
+.intro-choices { position: absolute; inset-inline-start: 0; }
 .intro-controls button {
   display: grid;
   place-items: center;
