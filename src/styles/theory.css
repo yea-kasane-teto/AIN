@@ -17,7 +17,7 @@
   letter-spacing: normal;
 }
 .site-header .global-links a:is(:hover, [aria-current]) { color: var(--light); text-decoration: none; }
-.site-header .global-links a[aria-current] { text-decoration: underline; text-underline-offset: 8px; }
+body[data-page=search] .site-header .global-links a[aria-current] { text-decoration: underline; text-underline-offset: 8px; }
 .site-header > a:not(.skip-link) { color: var(--light); }
 .site-header :focus-visible, .home-hero :focus-visible { outline-color: var(--orbit-gold); }
 .ain-footer { min-height: 100px; }
