@@ -179,7 +179,7 @@ body[data-page=home] main :is(.intro-controls, .intro-slides, .home-progress, .h
   position: relative;
   justify-content: center;
   /* Reserve 88px on each side of the two 44px arrows for the dots and clearance. */
-  gap: clamp(0px, 100% - 264px, 108px);
+  gap: clamp(0px, 100% - 264px, 28px);
 }
 .intro-choices { position: absolute; inset-inline-start: 0; }
 .intro-controls button {
