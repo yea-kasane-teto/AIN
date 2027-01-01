@@ -29,10 +29,14 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
+      - name: Version scripts, styles and fonts for this release
+        id: site
+        run: node scripts/prepare-pages.cjs
+
       - name: Upload site
         uses: actions/upload-pages-artifact@v4
         with:
-          path: .
+          path: ${{ steps.site.outputs.path }}
 
       - name: Deploy to GitHub Pages
         id: deployment
