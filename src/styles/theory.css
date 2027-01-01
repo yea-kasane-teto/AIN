@@ -171,7 +171,7 @@ body[data-page=home] main :is(.intro-controls, .intro-slides, .home-progress, .h
 
 /* Home lesson previews */
 .intro-banner {
-  padding-top: clamp(12px, 2vw, 32px);
+  padding-top: clamp(44px, 7vw, 112px);
   background: #fff;
 }
 .intro-controls, .intro-choices { display: flex; align-items: center; }
