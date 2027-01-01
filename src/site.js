@@ -63,19 +63,6 @@ async function mountHome() {
   const publicAreas = areas.filter((area) => areaLessons(area.id).length);
   main.insertAdjacentHTML('beforeend', `
     <section class="intro-banner" id="lab" aria-label="AIN 학습 방법" aria-roledescription="슬라이드 쇼">
-      <div class="intro-controls">
-        <div class="intro-choices" role="group" aria-label="소개 선택">
-          <button type="button" aria-controls="intro-lab" aria-pressed="true">직접 실험</button>
-          <button type="button" aria-controls="intro-visuals" aria-pressed="false">개념 그림</button>
-          <button type="button" aria-controls="intro-search" aria-pressed="false">개념 검색</button>
-        </div>
-        <div class="intro-arrows">
-          <button type="button" data-prev aria-label="이전 소개"></button>
-          <span aria-hidden="true"><strong data-current>01</strong> / 03</span>
-          <button type="button" data-next aria-label="다음 소개"></button>
-        </div>
-        <span class="visually-hidden" role="status"></span>
-      </div>
       <div class="intro-slides">
         <section class="mini-lab" id="intro-lab" data-home-experiment aria-labelledby="home-lab-title"></section>
         <section class="home-feature home-visuals" id="intro-visuals" aria-labelledby="home-visuals-title" inert>
@@ -96,6 +83,19 @@ async function mountHome() {
             </div>
           </form>
         </section>
+      </div>
+      <div class="intro-controls">
+        <div class="intro-choices" role="group" aria-label="소개 선택">
+          <button type="button" aria-controls="intro-lab" aria-pressed="true">직접 실험</button>
+          <button type="button" aria-controls="intro-visuals" aria-pressed="false">개념 그림</button>
+          <button type="button" aria-controls="intro-search" aria-pressed="false">개념 검색</button>
+        </div>
+        <div class="intro-arrows">
+          <button type="button" data-prev aria-label="이전 소개"></button>
+          <span aria-hidden="true"><strong data-current>01</strong> / 03</span>
+          <button type="button" data-next aria-label="다음 소개"></button>
+        </div>
+        <span class="visually-hidden" role="status"></span>
       </div>
     </section>
     <div class="home-details">
