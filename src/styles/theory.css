@@ -152,7 +152,7 @@ body[data-page=home] :is(main, main [id]) { scroll-margin-top: var(--header-heig
 @media (prefers-reduced-motion: no-preference) {
   html:has(body[data-page=home]) { scroll-behavior: smooth; }
 }
-body[data-page=home] main :is(.mini-lab, .home-feature, .home-progress, .home-areas) {
+body[data-page=home] main :is(.intro-controls, .intro-slides, .home-progress, .home-areas) {
   width: min(calc(100% - 2 * var(--gutter)), var(--content));
   margin-inline: auto;
 }
@@ -170,21 +170,72 @@ body[data-page=home] main :is(.mini-lab, .home-feature, .home-progress, .home-ar
 }
 
 /* Home lesson previews */
+.intro-banner {
+  overflow: clip;
+  padding-top: clamp(12px, 2vw, 32px);
+  background: #edf5ff;
+}
+.intro-banner:has(.home-visuals:not([inert])) {
+  background: #e6f6f1;
+  --accent: #096861;
+  --accent-hover: #054843;
+}
+.intro-banner:has(.home-search:not([inert])) {
+  background: #f1efff;
+  --accent: #5944ad;
+  --accent-hover: #3e3083;
+}
+.intro-controls, .intro-choices, .intro-arrows { display: flex; align-items: center; }
+.intro-controls { justify-content: space-between; border-bottom: 1px solid #21223526; }
+.intro-choices { gap: clamp(16px, 3vw, 44px); }
+.intro-controls button {
+  min-height: 48px;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  font-weight: 600;
+}
+.intro-controls button:hover, .intro-choices [aria-pressed=true] { color: var(--accent); }
+.intro-choices button { padding-block: 12px; }
+.intro-choices [aria-pressed=true] { box-shadow: inset 0 -3px currentColor; }
+.intro-arrows { gap: 8px; font-size: .88rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.intro-arrows strong { color: var(--ink); }
+.intro-arrows button { display: grid; place-items: center; width: 44px; color: var(--ink); }
+.intro-arrows button::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.intro-arrows [data-prev]::before { transform: rotate(135deg); }
+/* Overlay all three slides so the controls and content below never jump. */
+.intro-slides { display: grid; grid-template-columns: minmax(0, 1fr); }
+.intro-slides > section { grid-area: 1 / 1; min-width: 0; }
+.intro-slides > [inert] { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .intro-banner { transition: background-color .32s; }
+  .intro-slides > section:not([inert]) { animation: intro-slide-in .32s ease-out; }
+}
+@keyframes intro-slide-in {
+  from { opacity: 0; transform: translateX(var(--slide-from, 0px)); }
+}
 .mini-lab, .home-feature {
   display: grid;
   grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
   align-content: center;
-  min-height: calc(100svh - var(--header-height));
-  padding: clamp(24px, 5svh, 64px) 0;
+  padding: clamp(36px, 5vw, 76px) 0;
 }
 .mini-lab {
   grid-template-areas: "heading graph" "inputs graph" "footer graph";
   gap: 20px clamp(32px, 6vw, 96px);
-  background: var(--background);
+  background: transparent;
   color: var(--ink);
   border-radius: 0;
   --plot-muted: var(--muted);
-  --plot-line: var(--border);
+  --plot-line: #cbd9e9;
   --plot-after: var(--accent);
   --plot-target: inherit;
 }
@@ -208,7 +259,7 @@ body[data-page=home] main :is(.mini-lab, .home-feature, .home-progress, .home-ar
 }
 .lab-reset:hover { color: var(--accent); background: var(--accent-soft); }
 .mini-plot { grid-area: graph; align-self: center; min-width: 0; }
-.mini-plot canvas { height: clamp(252px, 22vw, 332px); }
+.mini-plot canvas { height: clamp(228px, 20vw, 292px); }
 .mini-plot figcaption { margin: 0; font-size: .88rem; }
 .mini-controls { grid-area: inputs; border: 0; padding: 0; }
 .mini-rate output { font-size: 1.4rem; }
@@ -224,12 +275,11 @@ body[data-page=home] main :is(.mini-lab, .home-feature, .home-progress, .home-ar
 .home-feature {
   align-items: center;
   gap: clamp(32px, 6vw, 96px);
-  border-top: 1px solid var(--border);
 }
-.home-visuals { grid-template-columns: minmax(0, 57fr) minmax(0, 43fr); }
-.home-visuals svg { order: -1; width: 100%; max-width: 460px; justify-self: center; }
+.home-visuals svg { width: 100%; max-width: 460px; justify-self: center; }
 .home-visuals .text-link { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; margin-top: 16px; }
 .home-search form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.home-search .study-search input { background: var(--surface); }
 .home-search-examples { grid-column: 1 / -1; display: flex; flex-wrap: wrap; column-gap: 20px; }
 .home-search-examples a { display: inline-flex; align-items: center; min-height: 44px; font-size: .94rem; }
 .home-progress {
@@ -383,14 +433,14 @@ body[data-page=search] .page-heading { margin-bottom: var(--space-lg); }
 body[data-page=about] .action-row, .missing-page .action-row { margin-top: 28px; }
 
 @media (max-width: 960px) {
+  .mini-lab, .home-feature { padding-block: 28px 36px; }
   .mini-lab {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "heading" "graph" "inputs" "footer";
     gap: 16px;
   }
-  .mini-plot canvas { height: clamp(232px, 40vw, 304px); }
+  .mini-plot canvas { height: clamp(172px, 36vw, 248px); }
   .home-feature { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .home-visuals svg { order: 0; }
   .mini-readouts > div { display: flex; justify-content: space-between; align-items: baseline; }
   .mini-readouts > div:first-child { padding-right: 20px; }
   .lesson-intro { padding-right: 0; min-height: 0; }
@@ -425,6 +475,12 @@ body[data-page=about] .action-row, .missing-page .action-row { margin-top: 28px;
   .about-section { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
 @media (max-width: 600px) {
+  .intro-choices { font-size: .9rem; gap: clamp(10px, 4vw, 20px); }
+  .intro-arrows { gap: 0; margin-right: -10px; }
+  .intro-arrows span { display: none; }
+  .intro-arrows button { width: 40px; }
+  .intro-arrows button::before { width: 9px; height: 9px; }
+  .mini-lab { gap: 10px; }
   .mini-readouts { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .mini-readouts > div:first-child, .mini-readouts > div + div { padding: 0; border: 0; }
   .mini-plot figcaption { font-size: .85rem; column-gap: 12px; }

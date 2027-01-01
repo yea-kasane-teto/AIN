@@ -7,6 +7,52 @@ import { mountSearch, searchExamples } from './learning/search.js';
 const page = document.body.dataset.page;
 const main = document.querySelector('#main-content');
 
+function setupIntroBanner(banner) {
+  const controls = banner.querySelector('.intro-controls');
+  const choices = [...controls.querySelectorAll('[aria-controls]')];
+  const slides = choices.map(button => document.getElementById(button.getAttribute('aria-controls')));
+  const current = controls.querySelector('[data-current]');
+  let index = 0;
+
+  function show(next) {
+    const target = (next + slides.length) % slides.length;
+    if (target === index) return;
+    banner.style.setProperty('--slide-from', next > index ? '32px' : '-32px');
+    index = target;
+    slides.forEach((slide, i) => {
+      slide.inert = i !== index;
+      choices[i].setAttribute('aria-pressed', String(i === index));
+    });
+    current.textContent = String(index + 1).padStart(2, '0');
+    banner.querySelector('[role=status]').textContent = `${index + 1} / ${slides.length} · ${choices[index].textContent}`;
+  }
+
+  choices.forEach((button, i) => button.addEventListener('click', () => show(i)));
+  controls.querySelector('[data-prev]').addEventListener('click', () => show(index - 1));
+  controls.querySelector('[data-next]').addEventListener('click', () => show(index + 1));
+  controls.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    show(index + (event.key === 'ArrowLeft' ? -1 : 1));
+    if (choices.includes(event.target)) choices[index].focus({ preventScroll: true });
+  });
+
+  // Only read horizontal swipes. Leave page scrolling, zoom and form controls to the browser.
+  let start;
+  banner.addEventListener('touchstart', event => {
+    start = event.touches.length === 1 && !event.target.closest('input, button, a, label')
+      ? event.touches[0] : null;
+  }, { passive: true });
+  banner.addEventListener('touchend', event => {
+    if (!start) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5)) show(index + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+}
+
 async function mountHome() {
   const [{ teamSection }, { mountHomeExperiment }] = await Promise.all([
     import('./components/team.js'),
@@ -15,24 +61,41 @@ async function mountHome() {
   const firstLesson = lessons[0];
   const publicAreas = areas.filter((area) => areaLessons(area.id).length);
   main.insertAdjacentHTML('beforeend', `
-    <section class="mini-lab" id="lab" data-home-experiment aria-labelledby="home-lab-title"></section>
-    <section class="home-feature home-visuals" aria-labelledby="home-visuals-title">
-      <div>
-        <h2 id="home-visuals-title">그림으로 더 쉽게 이해하는 AI 개념</h2>
-        <a class="text-link" href="${lessonLink(firstLesson, 'concepts')}">AI 기초 수업 보기 <span aria-hidden="true">→</span></a>
-      </div>
-      ${conceptDiagram()}
-    </section>
-    <section class="home-feature home-search" aria-labelledby="home-search-title">
-      <h2 id="home-search-title">궁금한 AI 개념을 검색해 보세요</h2>
-      <form class="study-search" role="search" action="./search.html" aria-labelledby="home-search-title">
-        <label class="visually-hidden" for="home-query">찾고 싶은 AI 개념</label>
-        <input id="home-query" type="search" name="q" placeholder="예: 역전파, 벡터 내적" required>
-        <button class="ain-button" type="submit">검색</button>
-        <div class="home-search-examples">
-          ${searchExamples.map(term => `<a href="./search.html?q=${encodeURIComponent(term)}">${term}</a>`).join('')}
+    <section class="intro-banner" id="lab" aria-label="AIN 학습 방법" aria-roledescription="슬라이드 쇼">
+      <div class="intro-controls">
+        <div class="intro-choices" role="group" aria-label="소개 선택">
+          <button type="button" aria-controls="intro-lab" aria-pressed="true">직접 실험</button>
+          <button type="button" aria-controls="intro-visuals" aria-pressed="false">개념 그림</button>
+          <button type="button" aria-controls="intro-search" aria-pressed="false">개념 검색</button>
         </div>
-      </form>
+        <div class="intro-arrows">
+          <button type="button" data-prev aria-label="이전 소개"></button>
+          <span aria-hidden="true"><strong data-current>01</strong> / 03</span>
+          <button type="button" data-next aria-label="다음 소개"></button>
+        </div>
+        <span class="visually-hidden" role="status"></span>
+      </div>
+      <div class="intro-slides">
+        <section class="mini-lab" id="intro-lab" data-home-experiment aria-labelledby="home-lab-title"></section>
+        <section class="home-feature home-visuals" id="intro-visuals" aria-labelledby="home-visuals-title" inert>
+          <div>
+            <h2 id="home-visuals-title">그림으로 더 쉽게 이해하는 AI 개념</h2>
+            <a class="text-link" href="${lessonLink(firstLesson, 'concepts')}">AI 기초 수업 보기 <span aria-hidden="true">→</span></a>
+          </div>
+          ${conceptDiagram()}
+        </section>
+        <section class="home-feature home-search" id="intro-search" aria-labelledby="home-search-title" inert>
+          <h2 id="home-search-title">궁금한 AI 개념을 검색해 보세요</h2>
+          <form class="study-search" role="search" action="./search.html" aria-labelledby="home-search-title">
+            <label class="visually-hidden" for="home-query">찾고 싶은 AI 개념</label>
+            <input id="home-query" type="search" name="q" placeholder="예: 역전파, 벡터 내적" required>
+            <button class="ain-button" type="submit">검색</button>
+            <div class="home-search-examples">
+              ${searchExamples.map(term => `<a href="./search.html?q=${encodeURIComponent(term)}">${term}</a>`).join('')}
+            </div>
+          </form>
+        </section>
+      </div>
     </section>
     <div class="home-details">
       <section class="home-areas" id="roadmap" aria-labelledby="areas-title">
@@ -64,6 +127,7 @@ async function mountHome() {
     </div>`);
 
   mountHomeExperiment(main.querySelector('[data-home-experiment]'), lessonLink(firstLesson, 'experiment'));
+  setupIntroBanner(main.querySelector('.intro-banner'));
   const action = main.querySelector('[data-home-action]');
   const lastLocation = main.querySelector('[data-home-location]');
   const count = main.querySelector('[data-complete-count]');
