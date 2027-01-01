@@ -5,75 +5,51 @@ import { progressText, watchStorageNotice } from './learning/progress-view.js';
 import { mountSearch, searchExamples } from './learning/search.js';
 
 const page = document.body.dataset.page;
-const header = document.querySelector('[data-site-header]');
 const main = document.querySelector('#main-content');
 
-function setupHomeScroll() {
-  // Give each full-screen introduction a short stretch of scroll before it leaves.
-  for (const section of main.querySelectorAll(':scope > section')) {
-    const step = document.createElement('div');
-    step.className = 'home-step';
-    section.before(step);
-    step.append(section);
-  }
-  const panels = [...main.children];
-  let destination = -1;
-  let lastWheel = -Infinity;
-  let direction = 0;
-  let distance = 0;
-  let peak = 0;
-  let tail = Infinity;
-  let advanced = false;
+function setupIntroBanner(banner) {
+  const controls = banner.querySelector('.intro-controls');
+  const choices = [...controls.querySelectorAll('[aria-controls]')];
+  const slides = choices.map(button => document.getElementById(button.getAttribute('aria-controls')));
+  let index = 0;
 
-  // A second swipe can start while the first panel is still sliding into place.
-  document.addEventListener('scrollend', () => { destination = -1; });
-
-  window.addEventListener('wheel', (event) => {
-    if (!event.cancelable || event.ctrlKey || event.shiftKey || event.defaultPrevented ||
-        Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-
-    const step = Math.sign(event.deltaY);
-    const unit = event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? innerHeight :
-      event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
-    const amount = Math.abs(event.deltaY) * unit;
-    // Treat a new acceleration after the momentum tail as a fresh gesture.
-    if (event.timeStamp - lastWheel > 100 || direction !== step || amount >= tail * 2 + 2) {
-      distance = 0;
-      peak = 0;
-      tail = Infinity;
-      advanced = false;
-    }
-    lastWheel = event.timeStamp;
-    direction = step;
-    peak = Math.max(peak, amount);
-    if (advanced && amount < peak / 3) tail = Math.min(tail, amount);
-    if (advanced) {
-      event.preventDefault();
-      return;
-    }
-
-    const down = step > 0;
-    const top = header.offsetHeight;
-    const current = destination >= 0 ? destination : panels.findIndex((panel, index) => {
-      const rect = panel.getBoundingClientRect();
-      if (index === panels.length - 1) return !down && Math.abs(rect.top - top) < 2;
-      // Scroll through the sticky stretch and any extra content first.
-      // Catch a large wheel delta before it can skip across multiple panels.
-      if (rect.top > top + 1 || rect.bottom < innerHeight - 1) return false;
-      const remaining = down ? rect.bottom - innerHeight : top - rect.top;
-      return remaining < 2 || amount > remaining + 32;
+  function show(next) {
+    const target = (next + slides.length) % slides.length;
+    if (target === index) return;
+    banner.dataset.direction = next > index ? 'next' : 'prev';
+    slides.forEach((slide, i) => {
+      slide.toggleAttribute('data-leaving', i === index);
+      slide.inert = i !== target;
+      choices[i].setAttribute('aria-pressed', String(i === target));
     });
-    if (current < 0) return;
-    const next = panels[current + step];
-    if (!next) return;
+    index = target;
+    controls.querySelector('[role=status]').textContent = `${index + 1} / ${slides.length} · ${choices[index].getAttribute('aria-label')}`;
+  }
 
+  choices.forEach((button, i) => button.addEventListener('click', () => show(i)));
+  controls.querySelector('[data-prev]').addEventListener('click', () => show(index - 1));
+  controls.querySelector('[data-next]').addEventListener('click', () => show(index + 1));
+  controls.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
-    distance += amount;
-    if (distance < 5) return;
-    advanced = true;
-    destination = current + step;
-    next.scrollIntoView({ block: down ? 'start' : 'end' });
-  }, { passive: false });
+    show(index + (event.key === 'ArrowLeft' ? -1 : 1));
+    if (choices.includes(event.target)) choices[index].focus({ preventScroll: true });
+  });
+
+  // Only read horizontal swipes. Leave page scrolling, zoom and form controls to the browser.
+  let start;
+  banner.addEventListener('touchstart', event => {
+    start = event.touches.length === 1 && !event.target.closest('input, button, a, label')
+      ? event.touches[0] : null;
+  }, { passive: true });
+  banner.addEventListener('touchend', event => {
+    if (!start) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5)) show(index + (dx < 0 ? 1 : -1));
+  }, { passive: true });
 }
 
 async function mountHome() {
@@ -84,24 +60,38 @@ async function mountHome() {
   const firstLesson = lessons[0];
   const publicAreas = areas.filter((area) => areaLessons(area.id).length);
   main.insertAdjacentHTML('beforeend', `
-    <section class="mini-lab" id="lab" data-home-experiment aria-labelledby="home-lab-title"></section>
-    <section class="home-feature home-visuals" aria-labelledby="home-visuals-title">
-      <div>
-        <h2 id="home-visuals-title">그림으로 더 쉽게 이해하는 AI 개념</h2>
-        <a class="text-link" href="${lessonLink(firstLesson, 'concepts')}">AI 기초 수업 보기 <span aria-hidden="true">→</span></a>
+    <section class="intro-banner" id="lab" aria-label="AIN 학습 방법" aria-roledescription="슬라이드 쇼">
+      <div class="intro-slides">
+        <section class="mini-lab" id="intro-lab" data-home-experiment aria-labelledby="home-lab-title"></section>
+        <section class="home-feature home-visuals" id="intro-visuals" aria-labelledby="home-visuals-title" inert>
+          <div>
+            <h2 id="home-visuals-title">그림으로 더 쉽게 이해하는 AI 개념</h2>
+            <a class="text-link" href="${lessonLink(firstLesson, 'concepts')}">AI 기초 수업 보기 <span aria-hidden="true">→</span></a>
+          </div>
+          ${conceptDiagram()}
+        </section>
+        <section class="home-feature home-search" id="intro-search" aria-labelledby="home-search-title" inert>
+          <h2 id="home-search-title">궁금한 AI 개념을 검색해 보세요</h2>
+          <form class="study-search" role="search" action="./search.html" aria-labelledby="home-search-title">
+            <label class="visually-hidden" for="home-query">찾고 싶은 AI 개념</label>
+            <input id="home-query" type="search" name="q" placeholder="예: 역전파, 벡터 내적" required>
+            <button class="ain-button" type="submit">검색</button>
+            <div class="home-search-examples">
+              ${searchExamples.map(term => `<a href="./search.html?q=${encodeURIComponent(term)}">${term}</a>`).join('')}
+            </div>
+          </form>
+        </section>
       </div>
-      ${conceptDiagram()}
-    </section>
-    <section class="home-feature home-search" aria-labelledby="home-search-title">
-      <h2 id="home-search-title">궁금한 AI 개념을 검색해 보세요</h2>
-      <form class="study-search" role="search" action="./search.html" aria-labelledby="home-search-title">
-        <label class="visually-hidden" for="home-query">찾고 싶은 AI 개념</label>
-        <input id="home-query" type="search" name="q" placeholder="예: 역전파, 벡터 내적" required>
-        <button class="ain-button" type="submit">검색</button>
-        <div class="home-search-examples">
-          ${searchExamples.map(term => `<a href="./search.html?q=${encodeURIComponent(term)}">${term}</a>`).join('')}
+      <div class="intro-controls">
+        <button type="button" data-prev aria-label="이전 소개"></button>
+        <div class="intro-choices" role="group" aria-label="소개 선택">
+          <button type="button" aria-controls="intro-lab" aria-label="직접 실험" aria-pressed="true"></button>
+          <button type="button" aria-controls="intro-visuals" aria-label="개념 그림" aria-pressed="false"></button>
+          <button type="button" aria-controls="intro-search" aria-label="개념 검색" aria-pressed="false"></button>
         </div>
-      </form>
+        <button type="button" data-next aria-label="다음 소개"></button>
+        <span class="visually-hidden" role="status"></span>
+      </div>
     </section>
     <div class="home-details">
       <section class="home-areas" id="roadmap" aria-labelledby="areas-title">
@@ -132,8 +122,8 @@ async function mountHome() {
       ${teamSection()}
     </div>`);
 
-  setupHomeScroll();
   mountHomeExperiment(main.querySelector('[data-home-experiment]'), lessonLink(firstLesson, 'experiment'));
+  setupIntroBanner(main.querySelector('.intro-banner'));
   const action = main.querySelector('[data-home-action]');
   const lastLocation = main.querySelector('[data-home-location]');
   const count = main.querySelector('[data-complete-count]');
